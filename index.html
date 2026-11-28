@@ -3068,6 +3068,20 @@ html.hc .fgPerson .fgLabel,html.hc .fgPerson .fgPPhone{color:var(--hc-fg);}
 .fieldGrid .fgCell .fgAlt .fgLabel{color:var(--phone-green-ink);opacity:.85;}
 .fgPhones .fgAlt .fgValue{font-size:.95em;}
 @media (max-width:600px){ .fgPhones .fgAlt .fgValue{font-size:.92em;} }
+/* Wider screens: the two numbers sit side by side so the phone card stays
+   the same height as the cards around it. */
+@media (min-width:601px){
+  .fgPhones{flex-direction:row;}
+  .fgPhones .fgHit{flex:1 1 0;min-width:0;}
+  .fgPhones .fgHit + .fgHit{border-top:0;border-left:1px solid color-mix(in srgb,var(--phone-green-ink) 20%,transparent);}
+  .fieldGrid .fgCell.fgPhones .fgHit{container-type:inline-size;padding-left:16px;padding-right:12px;}
+  .fieldGrid .fgCell.fgPhones .fgHit .fgValue{white-space:nowrap;overflow:hidden;font-size:min(1em, calc((100cqi - 22px) / 8.3));}
+}
+/* A narrow half drops the little phone mark so the number can stay larger. */
+@container (max-width:190px){
+  .fieldGrid .fgCell.fgPhones .fgHit .fgValue{font-size:min(1em, calc(100cqi / 8.3));}
+  .fieldGrid .fgCell.fgPhones .fgHit .fgValue .ic{display:none;}
+}
 /* Edit form: the customer, then the other people on the job in pink sections */
 .ceMain{display:flex;flex-direction:column;gap:10px;}
 /* Each group is tinted to match the card it fills on the job screen. */
@@ -5987,7 +6001,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112639;
+var APP_BUILD=2026112641;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
