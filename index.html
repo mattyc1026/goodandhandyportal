@@ -5986,7 +5986,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112637;
+var APP_BUILD=2026112638;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -15401,7 +15401,7 @@ var EM={folder:'inbox', q:'', list:null, next:null, busy:false, err:'', thread:n
 var EM_TOK=null, EM_TC=null, EM_SIG=null, EM_ME='', EM_POLL=null, EM_WO={};
 try{ const t=JSON.parse(localStorage.getItem('gh_gmail_tok')||'null'); if(t && t.exp>Date.now()+60000) EM_TOK=t; }catch(e){}
 
-function gmailReady(){ return !!(GMAIL_CLIENT_ID && CURRENT_USER && CURRENT_USER.isAdmin && !window.GH_TRAINING); }
+function gmailReady(){ return !!(GMAIL_CLIENT_ID && CURRENT_USER && !window.GH_TRAINING); }
 function gmailSignedIn(){ return !!(EM_TOK && EM_TOK.exp>Date.now()+30000); }
 function gmailEverConnected(){ try{ return localStorage.getItem('gh_gmail_ok')==='1'; }catch(e){ return false; } }
 
