@@ -4376,7 +4376,8 @@ html.hc .emRow.unread,html.hc .fieldSec--email{background:var(--hc-bg);}
 .fgEmailRow{display:flex;align-items:center;}
 .fgEmailRow .fgHit{flex:1 1 auto;min-width:0;}
 .fgChev{position:relative;flex:0 0 auto;width:30px;height:30px;margin-right:24px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:var(--cyan-ink);color:#fff;}
-html.dark .fgChev{color:var(--paper);}
+html.dark .fgChev,html.dark .fieldSecChev{color:#000;}
+html.dark .fgChev .ic,html.dark .fieldSecChev .ic{color:#000;}
 @media (max-width:600px){ .fgChev{width:26px;height:26px;} }
 .fgChev .ic{width:17px;height:17px;stroke-width:2.6;transform:rotate(-90deg);transition:transform .2s;}
 .fgEmail.open .fgChev .ic{transform:rotate(90deg);}
@@ -5986,7 +5987,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112638;
+var APP_BUILD=2026112639;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
