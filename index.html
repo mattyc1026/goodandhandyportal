@@ -4713,9 +4713,6 @@ html.dark .calcUpHead label{color:var(--ink);}
 .calcUpChip.on{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 14%,var(--paper));color:var(--orange);}
 .calcUpAmt{flex:1 1 140px;min-width:0;}
 .calcUpAmt input{min-width:0;width:100%;}
-.calcPartsHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 -6px;flex-wrap:wrap;}
-.calcPartsHead > span{font-weight:800;color:var(--navy);}
-.calcPart{margin-top:14px;}
 .calcGas{border-top:1px solid var(--line);padding-top:12px;}
 .calcGas summary{cursor:pointer;font-weight:700;color:var(--navy);display:flex;justify-content:space-between;gap:10px;align-items:center;list-style:none;}
 .calcGas summary::-webkit-details-marker{display:none;}
@@ -6082,7 +6079,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112643;
+var APP_BUILD=2026112644;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -16441,7 +16438,7 @@ let CALC=null;   // {woId, invoice, miles, receipts}
 function openExpenseCalc(woId){
   if(!CURRENT_USER || !CURRENT_USER.isAdmin) return;
   closeSettingsMenus();
-  CALC={woId:null, invoice:'', partial:'', materials:'', miles:'', receipts:'', expMode:'partial', back:woId||null,
+  CALC={woId:null, invoice:'', materials:'', miles:'', receipts:'', back:woId||null,
     upWho:'scott', upItems:{gas:true, receipts:true, materials:false}, upCustom:null};
   if(woId) calcPickJob(woId, true);
   renderExpenseCalc();
@@ -16494,8 +16491,6 @@ function renderExpenseCalc(){
         <div class="calcInputs">
           <div class="field calcBig"><label for="calcInv">Invoice Total</label>
             <div class="calcMoney"><span>$</span><input id="calcInv" type="text" inputmode="decimal" autocomplete="off" value="${esc(CALC.invoice)}" oninput="calcInput('invoice',this)"></div></div>
-          <div class="field calcBig"><label for="calcPart">Partial Payment</label>
-            <div class="calcMoney"><span>$</span><input id="calcPart" type="text" inputmode="decimal" autocomplete="off" value="${esc(CALC.partial||'')}" oninput="calcInput('partial',this)"></div></div>
           <div class="field calcBig"><label for="calcMat">Materials</label>
             <div class="calcMoney"><span>$</span><input id="calcMat" type="text" inputmode="decimal" autocomplete="off" value="${esc(CALC.materials)}" oninput="calcInput('materials',this)"></div>
             <div class="calcHint">Don't include materials already in Receipts.</div></div>
@@ -16508,7 +16503,6 @@ function renderExpenseCalc(){
         </div>
         <div class="calcUp" id="calcUpBox">${calcUpHTML()}</div>
         <div class="calcResult" id="calcResult"></div>
-        <div id="calcParts"></div>
         <details class="calcGas">
           <summary>Settings <span id="calcGasSum">${cs.mpg} mpg · ${fmtMoney(cs.gas)}/gal · ${cs.tax}% tax</span></summary>
           <div class="calcInputs two">
@@ -16582,75 +16576,6 @@ function renderCalcResult(){
     row('Remaining','',fmtMoney(b.left+b.alyssa.pay),'calcLeft'+(b.left+b.alyssa.pay<0?' neg':''))+
     row('Alyssa',aSub+(back('alyssa')?` + ${fmtMoney(back('alyssa'))} paid back`:''),'−'+fmtMoney(b.alyssa.pay),'calcOut')+
     `<div class="calcSplit">${calcPayHTML('Matthew', b.matthew, back('matthew'))}${calcPayHTML('Scott', b.scott, back('scott'))}</div>`;
-  renderCalcParts(b, num(CALC.partial), up);
-}
-/* Splits one breakdown across a partial payment already received and the
-   balance still to come. Alyssa's pay and the tax fund go by each payment's
-   share of the invoice (same % on each). Materials, gas and receipts come
-   out of the partial payment first or the balance first (anything one can't
-   cover moves to the other), or are split by each payment's share. The two sections
-   always add up to the full breakdown. */
-function calcSplitPayments(b, partial, mode){
-  const r2=v=>Math.round(v*100)/100;
-  const P=r2(partial), B=r2(b.inv-P);
-  const share=b.inv>0 ? P/b.inv : 0;
-  const aP=r2(b.alyssa.pay*share), tP=r2(b.tax*share);
-  const items=[['materials',b.materials],['gas',b.gasCost],['receipts',b.receipts]];
-  const first={}, rest={};
-  if(mode==='prop'){
-    items.forEach(([k,v])=>{ first[k]=r2(v*share); rest[k]=r2(v-first[k]); });
-  } else if(mode==='balance'){
-    // The balance covers expenses first; anything it can't cover moves back
-    // to the partial payment.
-    let avail=Math.max(0, r2(B-r2(b.alyssa.pay-aP)-r2(b.tax-tP)));
-    items.forEach(([k,v])=>{ const take=r2(Math.min(v, avail)); rest[k]=take; first[k]=r2(v-take); avail=r2(avail-take); });
-  } else {
-    let avail=Math.max(0, r2(P-aP-tP));
-    items.forEach(([k,v])=>{ const take=r2(Math.min(v, avail)); first[k]=take; rest[k]=r2(v-take); avail=r2(avail-take); });
-  }
-  const sec=(amt, alyssa, tax, ex)=>{
-    const left=r2(amt-alyssa-tax-ex.materials-ex.gas-ex.receipts);
-    const half=r2(left/2);
-    return {amt, alyssa, tax, materials:ex.materials, gas:ex.gas, receipts:ex.receipts, left, matthew:half, scott:r2(left-half)};
-  };
-  return [sec(P, aP, tP, first), sec(B, r2(b.alyssa.pay-aP), r2(b.tax-tP), rest)];
-}
-function calcSetExpMode(m){ if(!CALC) return; CALC.expMode=m; renderCalcResult(); }
-function renderCalcParts(b, partial, up){
-  const el=document.getElementById('calcParts');
-  if(!el) return;
-  if(!(partial>0) || !(b.inv>partial)){ el.innerHTML=''; return; }
-  const mode=(CALC.expMode==='prop' || CALC.expMode==='balance') ? CALC.expMode : 'partial';
-  const [p, r]=calcSplitPayments(b, partial, mode);
-  /* The payback follows the costs: each section pays back what it took out. */
-  const r2=v=>Math.round(v*100)/100;
-  const custom=CALC.upCustom!==null && CALC.upCustom!==undefined;
-  const it=CALC.upItems||{};
-  const exTot=b.materials+b.gasCost+b.receipts;
-  const upOf=x=>custom ? (exTot>0 ? up*(x.materials+x.gas+x.receipts)/exTot : 0) : ((it.gas?x.gas:0)+(it.receipts?x.receipts:0)+(it.materials?x.materials:0));
-  p.up=r2(up ? upOf(p) : 0); r.up=r2(up-p.up);
-  const row=(label, val, cls)=>`<div class="calcRow ${cls||''}"><span class="calcLbl">${label}</span><span class="calcVal">${val}</span></div>`;
-  const out=v=>(v ? '\u2212' : '')+fmtMoney(v);
-  const card=(title, x)=>`<div class="calcResult calcPart">
-      ${row(title, fmtMoney(x.amt), 'calcTop')}
-      ${row('Materials', out(x.materials), x.materials?'calcOut':'')}
-      ${row('Gas', out(x.gas), x.gas?'calcOut':'')}
-      ${row('Receipts', out(x.receipts), x.receipts?'calcOut':'')}
-      ${row('Tax Fund', out(x.tax), 'calcOut')}
-      ${row('Remaining', fmtMoney(x.left+x.alyssa), 'calcLeft'+(x.left+x.alyssa<0?' neg':''))}
-      ${row('Alyssa', out(x.alyssa), 'calcOut')}
-      <div class="calcSplit">${calcPayHTML('Matthew', x.matthew, CALC.upWho==='matthew'?x.up:0)}${calcPayHTML('Scott', x.scott, CALC.upWho==='scott'?x.up:0)}</div>
-    </div>`;
-  el.innerHTML=`<div class="calcPartsHead">
-      <span>Expenses</span>
-      <div class="segSwitch small" role="group" aria-label="Where expenses come out">
-        <button type="button" class="${mode==='partial'?'on':''}" aria-pressed="${mode==='partial'}" onclick="calcSetExpMode('partial')">From Partial</button>
-        <button type="button" class="${mode==='balance'?'on':''}" aria-pressed="${mode==='balance'}" onclick="calcSetExpMode('balance')">From Balance</button>
-        <button type="button" class="${mode==='prop'?'on':''}" aria-pressed="${mode==='prop'}" onclick="calcSetExpMode('prop')">Proportional</button>
-      </div>
-    </div>
-    ${card('Partial Payment', p)}
-    ${card('Balance', r)}`;
 }
 function isImageDoc(d){
   if(d.type) return d.type.startsWith('image/');
