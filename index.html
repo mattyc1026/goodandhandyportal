@@ -4276,47 +4276,51 @@ html.dark .dkView{color:var(--cream);}
 /* ---- Email ---- */
 .hdrIcon{position:relative;}
 .hdrBadge{position:absolute;top:-4px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--orange);color:#fff;font-size:.68rem;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--navy2);}
-/* Email reads like texting: a fixed header, a scrolling middle, and either
-   the folder bar, the reply box or the send row pinned along the bottom. */
-.modal.emModal{max-width:680px;width:100%;height:min(880px, calc(100vh - 60px));display:flex;flex-direction:column;overflow:hidden;position:relative;padding:0;}
-.emModal .modalBody.emScroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0;background:var(--paper);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
-.emModal.threadView .emScroll,.emModal.composing .emScroll{background:var(--well);}
-.emHd{flex:0 0 auto;position:relative;display:flex;align-items:center;gap:10px;padding:14px 14px 12px 16px;border-bottom:1px solid var(--line);background:var(--paper);min-height:64px;box-sizing:border-box;}
-.emMark{flex:0 0 auto;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#118a9c,#0b5a66);}
-.emMark .ic{width:20px;height:20px;}
-.emTitle{flex:1;min-width:0;margin:0;font-family:var(--f-display);font-weight:400;font-size:1.6em;line-height:1.1;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.emTitle.sm{font-size:1.25em;text-align:center;}
-html.dark .emTitle{color:var(--ink);}
-.emHdGap{flex:1;}
-.emHdBtn{flex:0 0 auto;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--well);color:var(--navy);display:grid;place-items:center;cursor:pointer;font-size:1em;}
+/* Email: a navy header like the customer card, folder pills, each email its
+   own card, an orange Compose button, and Reply pinned under an open email. */
+.modal.emModal{max-width:680px;width:100%;height:min(880px, calc(100vh - 60px));display:flex;flex-direction:column;overflow:hidden;position:relative;padding:0;background:var(--well);}
+.emModal .modalBody.emScroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0;background:var(--well);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.emHd{flex:0 0 auto;position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 18px 18px;color:#fff;background:linear-gradient(135deg,#1b3f73,#0f2647 70%);border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(15,38,71,.18);z-index:2;}
+.emHdTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.emHdTitles{min-width:0;}
+.emTitle{margin:0;font-family:var(--f-display);font-weight:400;font-size:2em;line-height:1.05;color:#fff;overflow-wrap:anywhere;}
+.emAcct{font-size:.8em;opacity:.75;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.emHd .emHdBtn,.emHdBtn{flex:0 0 auto;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:1em;}
 .emHdBtn .ic{width:19px;height:19px;}
-.emHdBtn.on{background:var(--cyan);border-color:var(--cyan-ink);color:var(--cyan-ink);}
-html.dark .emHdBtn{color:var(--ink);}
-.emBack{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;padding:8px 6px 8px 0;}
-.emBack .ic{width:18px;height:18px;stroke-width:2.4;}
-html.dark .emBack{color:var(--ink);}
-.emSearchRow{flex:0 0 auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--paper);}
+.emBack{display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:#fff;opacity:.85;font:inherit;font-weight:700;font-size:.9em;cursor:pointer;padding:6px 6px 6px 0;}
+.emBack .ic{width:17px;height:17px;stroke-width:2.4;}
 .emSearch{position:relative;display:flex;align-items:center;}
-.emSearch .ic{position:absolute;left:14px;width:16px;height:16px;color:var(--muted);pointer-events:none;}
-.emSearch input{width:100%;border-radius:999px;padding:11px 38px 11px 38px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;-webkit-appearance:none;appearance:none;}
-.emSearch input:focus{outline:none;border-color:var(--cyan-ink);background:var(--paper);}
+.emSearch .ic{position:absolute;left:15px;width:16px;height:16px;color:rgba(255,255,255,.7);pointer-events:none;}
+.emSearch input{width:100%;border-radius:999px;padding:11px 40px 11px 40px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.12);color:#fff;font:inherit;-webkit-appearance:none;appearance:none;}
+.emSearch input::placeholder{color:rgba(255,255,255,.6);}
+.emSearch input:focus{outline:none;background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45);}
 .emSearch input::-webkit-search-cancel-button{display:none;}
-.emSearchX{position:absolute;right:8px;border:0;background:none;color:var(--muted);cursor:pointer;padding:4px;display:flex;}
-.emSearchX .ic{position:static;}
+.emSearchX{position:absolute;right:8px;border:0;background:none;color:#fff;cursor:pointer;padding:6px;display:flex;}
+.emSearchX .ic{position:static;color:#fff;}
+.emSubject{margin:2px 0 0;font-family:var(--f-display);font-weight:400;font-size:1.65em;line-height:1.15;color:#fff;overflow-wrap:anywhere;}
+.emWoChips{display:flex;flex-wrap:wrap;gap:8px;}
+.emWoChip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:.82em;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.emWoChip .ic{width:15px;height:15px;flex:0 0 auto;}
+.emPills{flex:0 0 auto;display:flex;gap:7px;padding:14px 16px 6px;overflow-x:auto;scrollbar-width:none;}
+.emPills::-webkit-scrollbar{display:none;}
+.emPills button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--navy);font:inherit;font-size:.88em;font-weight:700;cursor:pointer;white-space:nowrap;}
+html.dark .emPills button{color:var(--ink);}
+.emPills button.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+.emTabN{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--orange);color:#fff;font-size:.72em;font-weight:800;line-height:18px;text-align:center;}
+.emPills button.on .emTabN{background:#fff;color:var(--orange);}
 .emErr{background:var(--red);color:var(--redb);border:1px solid var(--redb);border-radius:12px;padding:10px 12px;margin:12px 14px 0;font-weight:600;}
 .emConnect{display:flex;flex-direction:column;align-items:center;gap:12px;padding:56px 16px;text-align:center;}
-.emConnectIc{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#118a9c,#0b5a66);}
+.emConnectIc{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#1b3f73,#0f2647);}
 .emConnectIc .ic{width:30px;height:30px;}
 
 /* the list */
-.emDay{padding:16px 18px 6px;font-size:.7em;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);}
-.emList{background:var(--paper);}
-.emRow{position:relative;display:flex;border-bottom:1px solid var(--line-soft);}
-.emRow.unread::before{content:'';position:absolute;left:6px;top:30px;width:8px;height:8px;border-radius:50%;background:var(--orange);}
-.emRowMain{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:13px 14px 13px 20px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
-.emRowMain:active{background:var(--well);}
+.emDay{padding:14px 20px 6px;font-size:.7em;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);}
+.emList{padding:0 14px;}
+.emRow{position:relative;display:flex;margin:0 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh-1);}
+.emRow.unread{border-left:5px solid var(--cyan-ink);background:linear-gradient(100deg,var(--cyan),var(--paper) 62%);}
+.emRowMain{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:13px 14px 13px 15px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
+.emRowMain:active{background:color-mix(in srgb,var(--well) 60%,transparent);}
 .emAv{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--av);color:#fff;font-weight:800;font-size:.82em;letter-spacing:.02em;display:grid;place-items:center;}
-.emAv.sm{width:22px;height:22px;font-size:.56em;}
 .emRowTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
 .emL1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0;}
 .emWho{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--ink);}
@@ -4325,90 +4329,66 @@ html.dark .emBack{color:var(--ink);}
 .emWhen{flex:0 0 auto;font-size:.78em;color:var(--muted);white-space:nowrap;}
 .emSubj{font-size:.93em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .emSnip{font-size:.87em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.emRow:not(:has(.emChips)) .emSnip,.emChips{padding-right:30px;}
+.emRow:not(:has(.emChips)) .emSnip,.emChips{padding-right:26px;}
 .emRow.unread .emWho,.emRow.unread .emSubj{font-weight:800;}
-.emRow.unread .emWhen{color:var(--orange);font-weight:800;}
-.emChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.emRow.unread .emWhen{color:var(--cyan-ink);font-weight:800;}
+.emChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
 .emChip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:var(--blue);color:var(--blueb);font-size:.72em;font-weight:800;}
 .emChip .ic{width:12px;height:12px;}
-.emChipFile{background:var(--well);color:var(--muted);border:1px solid var(--line-soft);}
+.emChipFile{background:var(--well);color:var(--muted);}
 html.dark .emChip{color:var(--ink);}
-.emStar{position:absolute;right:8px;bottom:10px;border:0;background:none;color:var(--line);cursor:pointer;padding:6px;display:flex;}
+.emStar{position:absolute;right:8px;bottom:8px;border:0;background:none;color:var(--line);cursor:pointer;padding:6px;display:flex;}
 .emStar .ic{width:17px;height:17px;}
 .emStar.on{color:#f2b01e;}
 .emStar.on .ic{fill:currentColor;}
 .emEmpty{padding:40px 20px;text-align:center;color:var(--muted);}
-.emMore{display:block;width:calc(100% - 32px);margin:14px 16px 0;}
-.emFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 18px 110px;font-size:.8em;color:var(--muted);}
-.emFoot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.emFab{position:absolute;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:3;width:58px;height:58px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:var(--orange);color:#fff;cursor:pointer;box-shadow:0 10px 24px color-mix(in srgb,var(--orange) 45%,transparent),0 2px 6px rgba(0,0,0,.15);transition:transform .15s var(--e-out,ease);}
-.emFab:active{transform:scale(.94);}
-.emFab .ic{width:24px;height:24px;}
-.emTabBar{flex:0 0 auto;display:flex;justify-content:space-around;gap:2px;border-top:1px solid var(--line);background:var(--paper);padding:6px 6px calc(8px + env(safe-area-inset-bottom));}
-.emTabBar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:.68em;font-weight:700;cursor:pointer;}
-.emTabIc{position:relative;display:grid;place-items:center;width:52px;height:30px;border-radius:999px;transition:background .2s;}
-.emTabIc .ic{width:21px;height:21px;}
-.emTabBar button.on{color:var(--orange);}
-.emTabBar button.on .emTabIc{background:color-mix(in srgb,var(--orange) 15%,transparent);}
-.emTabN{position:absolute;top:-4px;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--orange);color:#fff;font-size:.62rem;font-weight:800;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--paper);}
+.emMore{display:block;width:calc(100% - 28px);margin:6px 14px 0;}
+.emFoot{display:flex;justify-content:center;padding:16px 18px 104px;font-size:.8em;}
+.emFab{position:absolute;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:3;height:56px;padding:0 24px;border-radius:999px;border:0;display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#fff;font:inherit;font-weight:800;font-size:1em;cursor:pointer;box-shadow:0 10px 24px color-mix(in srgb,var(--orange) 45%,transparent),0 2px 6px rgba(0,0,0,.15);transition:transform .15s var(--e-out,ease);}
+.emFab:active{transform:scale(.96);}
+.emFab .ic{width:20px;height:20px;}
 
-/* a conversation */
-.emSubject{margin:18px 18px 10px;font-family:var(--f-display);font-weight:400;font-size:1.5em;line-height:1.2;color:var(--navy);overflow-wrap:anywhere;}
-html.dark .emSubject{color:var(--ink);}
-.emWoChips{display:flex;flex-direction:column;gap:8px;margin:0 14px 4px;}
-.emWoChip{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;border-radius:16px;background:linear-gradient(135deg,#1b3f73,#0f2647 75%);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--sh-1);}
-.emWoChip > .ic{width:20px;height:20px;opacity:.85;flex:0 0 auto;}
-.emWoTxt{flex:1;min-width:0;display:flex;flex-direction:column;}
-.emWoTxt small{font-size:.64em;font-weight:800;letter-spacing:.09em;text-transform:uppercase;opacity:.7;}
-.emWoTxt b{font-family:var(--f-display);font-weight:400;font-size:1.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.emWoChip .emWoGo{width:16px;height:16px;transform:rotate(180deg);opacity:.7;}
-.emMsgs{display:flex;flex-direction:column;gap:16px;padding:12px 14px 22px;}
-.emMsgB{display:flex;flex-direction:column;align-items:flex-start;max-width:86%;min-width:0;}
-.emMsgB.out{align-self:flex-end;align-items:flex-end;}
-.emMsgB:has(.emFull){max-width:100%;align-self:stretch;}
-.emMeta2{display:flex;align-items:center;gap:6px;margin:0 6px 5px;font-size:.74em;font-weight:600;color:var(--muted);}
-.emBubble{max-width:100%;box-sizing:border-box;padding:11px 15px;border-radius:20px;font-size:.95em;line-height:1.5;overflow-wrap:anywhere;}
-.emMsgB.in .emBubble{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:6px;}
-.emMsgB.out .emBubble{background:linear-gradient(135deg,#1b3f73,#0f2647);color:#fff;border-bottom-right-radius:6px;}
-.emBubble.clamp{display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;}
-.emTo{margin:5px 8px 0;font-size:.72em;color:var(--muted);}
-.emMinis{display:flex;gap:6px;margin-top:6px;}
-.emMini{border:1px solid var(--line);background:var(--paper);color:var(--navy);font:inherit;font-size:.74em;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer;}
-html.dark .emMini{color:var(--ink);}
-.emFull{align-self:stretch;margin-top:8px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;}
-.emFrame{display:block;width:100%;border:0;min-height:60px;background:#fff;}
-.emMsgB .emFiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
-.emMsgB.out .emFiles{justify-content:flex-end;}
-.emFile{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:.82em;cursor:pointer;}
+/* an open email */
+.emMsgs{display:flex;flex-direction:column;gap:12px;padding:14px 14px 22px;}
+.emMsgCard{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh-1);}
+.emMsgHd{display:flex;align-items:center;gap:11px;width:100%;padding:12px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
+.emMsgCard.open .emMsgHd{border-bottom:1px solid var(--line-soft);}
+.emMsgWho{flex:1;min-width:0;display:flex;flex-direction:column;}
+.emMsgWho b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.emMsgWho small{font-size:.8em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.emMsgBody{padding:12px 14px 14px;}
+.emText{font-size:.95em;line-height:1.55;overflow-wrap:anywhere;}
+.emFrame{display:block;width:100%;border:0;min-height:40px;background:#fff;border-radius:8px;}
+.emMsgBody .emFiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.emFile{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 11px;border-radius:12px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;font-size:.82em;cursor:pointer;}
 .emFile > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;}
 .emFile small{color:var(--muted);}
 .emFile button{border:0;background:none;color:var(--muted);cursor:pointer;display:flex;padding:0 0 0 2px;}
+.emActBar{flex:0 0 auto;position:relative;display:flex;align-items:center;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);}
+.emActBar .btn,.emSendRow .btn{flex-direction:row;flex-wrap:nowrap;white-space:nowrap;}
+.emActBar .btn{min-height:48px;border-radius:14px;gap:7px;font-size:.86em;padding:0 16px;}
+.emActBar .emReply{flex:1 0 auto;}
+.emActBar .emFwd{flex:0 1 auto;min-width:0;overflow:hidden;padding:0 14px;}
+.emActBar .emMoreBtn{width:48px;height:48px;border-radius:14px;background:var(--well);border:1px solid var(--line);color:var(--navy);}
+html.dark .emActBar .emMoreBtn{color:var(--ink);}
+html.dark .emFrame{padding:4px 8px;box-sizing:border-box;}
+.emActBar .emMoreBtn.on{border-color:var(--orange);color:var(--orange);}
 .emMenuShade{position:fixed;inset:0;z-index:6;}
-.emMenu{position:absolute;right:12px;top:calc(100% - 6px);z-index:7;min-width:220px;display:flex;flex-direction:column;padding:6px;border-radius:16px;border:1px solid var(--line);background:var(--paper);box-shadow:var(--sh-4);}
+.emMenu{position:absolute;right:12px;bottom:calc(100% + 6px);z-index:7;min-width:220px;display:flex;flex-direction:column;padding:6px;border-radius:16px;border:1px solid var(--line);background:var(--paper);box-shadow:var(--sh-4);}
 #emailModal .emMenu .btn.secondary{justify-content:flex-start;text-align:left;gap:10px;width:100%;min-height:0;padding:11px 12px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--ink);font-size:.9em;}
-.emMenu .btn.secondary:hover{background:var(--well);}
+#emailModal .emMenu .btn.secondary:hover{background:var(--well);}
 .emMenu .btn .ic{width:18px;height:18px;}
 .emStarBtn.on .ic{color:#f2b01e;fill:#f2b01e;}
-.emDanger,.emMenu .btn.secondary.emDanger{color:var(--redb) !important;}
+.emDanger,#emailModal .emMenu .btn.secondary.emDanger{color:var(--redb) !important;}
 
-/* the docked reply box and the send row */
-.emDock{flex:0 0 auto;background:var(--paper);border-top:1px solid var(--line);padding:10px 12px calc(12px + env(safe-area-inset-bottom));}
-.emDockChips{display:flex;gap:6px;margin:0 0 8px 52px;}
-.emDockChips button{border:1px solid var(--line);background:var(--paper);color:var(--navy);font:inherit;font-size:.78em;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer;}
-html.dark .emDockChips button{color:var(--ink);}
-.emDockRow{display:flex;align-items:flex-end;gap:8px;}
-#emQuick{flex:1;min-width:0;height:auto;min-height:46px;max-height:140px;resize:none;box-sizing:border-box;padding:11px 16px;border-radius:23px;overflow-y:auto;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;font-size:.95em;line-height:1.4;}
-#emQuick:focus{outline:none;border-color:var(--cyan-ink);background:var(--paper);}
-.emDockIc{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;padding:0;background:none;color:var(--navy);display:grid;place-items:center;cursor:pointer;}
-.emDockIc .ic{width:23px;height:23px;}
+/* the send row */
+.emDock{flex:0 0 auto;background:var(--paper);border-top:1px solid var(--line);padding:12px 14px calc(14px + env(safe-area-inset-bottom));}
+.emDockIc{flex:0 0 auto;width:48px;height:48px;border-radius:14px;border:1px solid var(--line);padding:0;background:var(--well);color:var(--navy);display:grid;place-items:center;cursor:pointer;}
+.emDockIc .ic{width:21px;height:21px;}
 html.dark .emDockIc{color:var(--ink);}
-.emSendBtn{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;padding:0;background:var(--orange);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px color-mix(in srgb,var(--orange) 40%,transparent);}
-.emSendBtn .ic{width:20px;height:20px;}
-.emSendBtn:disabled,#emQuick:disabled{opacity:.55;}
 .emDock.emSendRow{display:flex;align-items:center;gap:8px;}
-.emSendRow .btn{min-height:46px;border-radius:14px;gap:6px;padding:0 18px;font-size:.9em;}
+.emSendRow .btn{min-height:48px;border-radius:14px;gap:6px;padding:0 18px;font-size:.92em;}
 .emSendRow .emSendMain{flex:1;}
-.emSendRow .emDockIc{border:1px solid var(--line);}
 .emDock.inline{padding:12px 0 0;border:0;background:none;}
 
 /* writing */
@@ -4445,8 +4425,9 @@ html.dark .emDockIc{color:var(--ink);}
 .emWoPreview{padding:0 16px 12px;font-size:.85em;color:var(--muted);}
 .emWoPreview .admCount{margin:0 4px 0 0;}
 html.hc .fieldSec--email,html.hc .emModal .emScroll{background:var(--hc-bg);}
-html.hc .emMsgB.out .emBubble,html.hc .emWoChip{background:var(--hc-bg);color:var(--hc-fg);border:2px solid var(--hc-fg);}
-html.hc .emMsgB.in .emBubble{border:2px solid var(--hc-fg);}
+html.hc .emHd{background:var(--hc-bg);color:var(--hc-fg);border-bottom:2px solid var(--hc-fg);}
+html.hc .emTitle,html.hc .emSubject,html.hc .emBack,html.hc .emWoChip{color:var(--hc-fg);}
+html.hc .emRow,html.hc .emMsgCard{border:2px solid var(--hc-fg);}
 @media (max-width:900px){
   .overlay .modal.emModal{height:100vh;height:100dvh;min-height:0;max-height:none;overflow:hidden;border-radius:0;}
   .emModal .modalBody.emScroll{flex:1 1 auto;overflow-y:auto;padding:0;}
@@ -6097,7 +6078,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112651;
+var APP_BUILD=2026112653;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -15879,7 +15860,6 @@ function renderEmailAny(){
 function emFolderName(){ return EM.folder==='search' ? 'Search' : ((EM_FOLDERS.find(f=>f[0]===EM.folder)||[])[1]||'Inbox'); }
 /* Email reads like texting: a folder bar along the bottom, a round Compose
    button, and conversations as bubbles with a reply box docked underneath. */
-const EM_TAB_ICONS={inbox:'inbox', starred:'star', sent:'send', drafts:'file', trash:'trash'};
 const EM_AV_COLORS=['#1E88E5','#C98B2B','#76B041','#931314','#7E57C2','#0b7285','#d9480f','#5c6f91'];
 function emMeEmail(){ return String(EM_ME||GMAIL_ACCOUNT).toLowerCase(); }
 function emAvatar(name, email, cls){
@@ -15908,29 +15888,27 @@ function renderEmail(){
   if(EM.compose && EM.compose.inWo && !document.getElementById('emailModal')){ if(OPEN_WO_ID===EM.compose.inWo) renderWorkOrderModal(EM.compose.inWo); return; }
   const prev=document.querySelector('#emailModal .emScroll');
   const keep=prev ? prev.scrollTop : 0;
-  const quickFocus=document.activeElement && document.activeElement.id==='emQuick';
   const signed=gmailSignedIn();
   const composing=signed && EM.compose && !EM.compose.quick;
   const X=`<button class="closeX emHdBtn" onclick="closeEmail()" aria-label="Close">${icon('x')}</button>`;
   let head, body, foot='';
   if(!signed){
-    head=`<div class="emHd"><span class="emMark">${icon('mail')}</span><h2 class="emTitle">Email</h2>${X}</div>`;
+    head=`<div class="emHd"><div class="emHdTop"><div class="emHdTitles"><h2 class="emTitle">Email</h2></div>${X}</div></div>`;
     body=emConnectHTML();
   } else if(composing){
     const c=EM.compose;
     const t=c.mode==='reply'||c.mode==='replyall' ? 'Reply' : c.mode==='forward' ? 'Forward' : c.draftId ? 'Draft' : 'New Email';
-    head=`<div class="emHd"><button type="button" class="emBack" onclick="emComposeBack()">${icon('chevron')}Back</button><h2 class="emTitle sm">${esc(t)}</h2>${X}</div>`;
+    head=`<div class="emHd"><div class="emHdTop"><button type="button" class="emBack" onclick="emComposeBack()">${icon('chevron')}Back</button>${X}</div><h2 class="emTitle">${esc(t)}</h2></div>`;
     body=emComposeHTML(); foot=emComposeDockHTML();
   } else if(EM.thread){
-    head=`<div class="emHd"><button type="button" class="emBack" onclick="emBackToList()">${icon('chevron')}${esc(emFolderName())}</button><span class="emHdGap"></span>${EM.thread.loading?'':`<button type="button" class="emHdBtn${EM.menu?' on':''}" onclick="emToggleMenu()" aria-label="More actions" aria-expanded="${!!EM.menu}">${icon('more')}</button>`}${X}${EM.menu?emMenuHTML():''}</div>`;
-    body=emThreadHTML(); foot=EM.thread.loading ? '' : emDockHTML();
+    head=`<div class="emHd"><div class="emHdTop"><button type="button" class="emBack" onclick="emBackToList()">${icon('chevron')}${esc(emFolderName())}</button>${X}</div>${emThreadHeadHTML()}</div>`;
+    body=emThreadHTML(); foot=EM.thread.loading ? '' : emActBarHTML();
   } else {
-    const searching=EM.folder==='search' || EM.searchOpen;
-    head=`<div class="emHd"><span class="emMark">${icon('mail')}</span><h2 class="emTitle">${esc(emFolderName())}</h2>
-      <button type="button" class="emHdBtn${searching?' on':''}" onclick="emToggleSearch()" aria-label="Search email" aria-expanded="${searching}">${icon('search')}</button>${X}</div>
-      ${searching ? `<div class="emSearchRow"><label class="emSearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" enterkeyhint="search" id="emSearchInput" value="${esc(EM.folder==='search'?EM.q:'')}" aria-label="Search email" onkeydown="if(event.key==='Enter'){event.preventDefault();emSearch(this.value);}else if(event.key==='Escape'){this.value='';emSearch('');}">${EM.folder==='search'?`<button type="button" class="emSearchX" onclick="emSearch('')" aria-label="Clear search">${icon('x')}</button>`:''}</label></div>` : ''}`;
+    head=`<div class="emHd"><div class="emHdTop"><div class="emHdTitles"><h2 class="emTitle">Email</h2><div class="emAcct">${esc(EM_ME||GMAIL_ACCOUNT)}</div></div>${X}</div>
+      <label class="emSearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" enterkeyhint="search" id="emSearchInput" value="${esc(EM.folder==='search'?EM.q:'')}" placeholder="Search mail" aria-label="Search mail" onkeydown="if(event.key==='Enter'){event.preventDefault();emSearch(this.value);}else if(event.key==='Escape'){this.value='';emSearch('');}">${EM.folder==='search'?`<button type="button" class="emSearchX" onclick="emSearch('')" aria-label="Clear search">${icon('x')}</button>`:''}</label></div>
+      ${emPillsHTML()}`;
     body=emListHTML();
-    foot=`<button type="button" class="emFab emNewBtn" onclick="emCompose({mode:'new'})" aria-label="Compose">${icon('pencil')}</button>${emTabBarHTML()}`;
+    foot=`<button type="button" class="emFab emNewBtn" onclick="emCompose({mode:'new'})">${icon('pencil')}Compose</button>`;
   }
   root.innerHTML=`
   <div class="overlay" id="emailModal" onclick="if(event.target===this)closeEmail()">
@@ -15943,17 +15921,11 @@ function renderEmail(){
   const nb=document.querySelector('#emailModal .emScroll');
   if(EM.scrollLast && nb){
     EM.scrollLast=false; EM.scrollTop=false;
-    const last=[...nb.querySelectorAll('.emMsgB')].pop();
+    const last=[...nb.querySelectorAll('.emMsgCard')].pop();
     requestAnimationFrame(()=>{ if(last) nb.scrollTop=Math.max(0, last.offsetTop-nb.offsetTop-12); });
   } else if(EM.scrollTop){ if(nb) nb.scrollTop=0; EM.scrollTop=false; }
   else if(nb && prev) nb.scrollTop=keep;
-  if(quickFocus){ const q=document.getElementById('emQuick'); if(q){ q.focus(); q.selectionStart=q.selectionEnd=q.value.length; } }
-  if(EM.searchOpen && EM.folder!=='search' && EM.searchFocus){ EM.searchFocus=false; const si=document.getElementById('emSearchInput'); if(si) si.focus(); }
   emSizeFrames();
-}
-function emToggleSearch(){
-  if(EM.folder==='search'){ emSearch(''); EM.searchOpen=false; return; }
-  EM.searchOpen=!EM.searchOpen; EM.searchFocus=EM.searchOpen; renderEmail();
 }
 function emConnectHTML(){
   return `<div class="emConnect">
@@ -15962,8 +15934,8 @@ function emConnectHTML(){
     <button type="button" class="btn" onclick="gmailConnect(()=>{renderEmail(); emLoad();})">Connect Gmail</button>
   </div>`;
 }
-function emTabBarHTML(){
-  return `<nav class="emTabBar emTabs" role="tablist" aria-label="Folders">${EM_FOLDERS.map(([k,l])=>`<button type="button" role="tab" aria-selected="${EM.folder===k}" class="${EM.folder===k?'on':''}" onclick="emFolder('${k}')"><span class="emTabIc">${icon(EM_TAB_ICONS[k]||'mail')}${k==='inbox'&&EM.unread?`<b class="emTabN">${EM.unread>99?'99+':EM.unread}</b>`:''}</span><span>${l}</span></button>`).join('')}</nav>`;
+function emPillsHTML(){
+  return `<div class="emPills emTabs" role="tablist" aria-label="Folders">${EM_FOLDERS.map(([k,l])=>`<button type="button" role="tab" aria-selected="${EM.folder===k}" class="${EM.folder===k?'on':''}" onclick="emFolder('${k}')">${l}${k==='inbox'&&EM.unread?`<b class="emTabN">${EM.unread>99?'99+':EM.unread}</b>`:''}</button>`).join('')}</div>`;
 }
 function emListHTML(){
   let rows;
@@ -15975,7 +15947,7 @@ function emListHTML(){
   }
   return `<div class="emList">${rows}</div>
     ${EM.next ? `<button type="button" class="btn secondary emMore" ${EM.busy?'disabled':''} onclick="emLoad(true)">${EM.busy?'Loading…':'Load More'}</button>` : ''}
-    <div class="emFoot"><span>${esc(EM_ME||GMAIL_ACCOUNT)}</span><button type="button" class="editLink" onclick="gmailDisconnect()">Disconnect</button></div>`;
+    <div class="emFoot"><button type="button" class="editLink" onclick="gmailDisconnect()">Disconnect</button></div>`;
 }
 function emRowHTML(t, woId){
   const toSide=t.draft || (woId ? (EM_WOF[woId]||'all')==='sent' : EM.folder==='sent');
@@ -16084,83 +16056,60 @@ async function emInlineImages(){
   }
   if(changed && EM.thread===th) renderEmail();
 }
-/* The words of a message without the quoted history under it or our own
-   signature, so a conversation reads like one. */
-function emBubbleText(m){
-  let t=String(m.text || emHtmlToText(m.html) || m.snippet || '').replace(/\r\n/g,'\n');
-  const cuts=[/\n[^\n]*On [^\n]{4,160}(\n[^\n]{0,120})?wrote:\s*\n/i, /\n-{2,}\s*Original Message\s*-{2,}/i, /\n_{8,}\s*\nFrom:/i, /\nFrom: [^\n]+\n(Sent|Date): /i, /\n-- ?\n/];
-  cuts.forEach(re=>{ const k=('\n'+t).search(re); if(k>0) t=t.slice(0, k-1); });
-  t=t.split('\n').filter(l=>!/^\s*>/.test(l)).join('\n');
-  if(EM_SIG){ const sg=emHtmlToText(EM_SIG).trim(); if(sg){ const k=t.lastIndexOf(sg); if(k>0) t=t.slice(0,k); } }
-  return t.replace(/\n{3,}/g,'\n\n').trim() || String(m.snippet||'').trim();
+function emThreadWos(){
+  const ws=new Map();
+  (EM.thread.messages||[]).forEach(m=>[m.from, m.to, m.cc].forEach(v=>emAddrList(v).forEach(a=>{ const w=emWoForEmail(emParseAddr(a).email); if(w) ws.set(w.id,w); })));
+  return [...ws.values()];
 }
+function emThreadHeadHTML(){
+  const th=EM.thread;
+  if(th.loading) return '';
+  const chips=emThreadWos().map(w=>`<button type="button" class="emWoChip" onclick="emGoWo(${w.id})">${icon('clipboard')}${esc((w.customer||{}).name||'Work Order')} · #${esc(String(w.code||w.id))}</button>`).join('');
+  return `<h2 class="emSubject">${esc(th.subject)}</h2>${chips?`<div class="emWoChips">${chips}</div>`:''}`;
+}
+/* Each message is its own card. The newest and any unread start open;
+   tap a card's top line to open or close it. */
 function emThreadHTML(){
   const th=EM.thread;
   if(th.loading) return `<div class="emEmpty">Loading…</div>`;
-  const me=emMeEmail();
-  const ws=new Map();
-  th.messages.forEach(m=>[m.from, m.to, m.cc].forEach(v=>emAddrList(v).forEach(a=>{ const w=emWoForEmail(emParseAddr(a).email); if(w) ws.set(w.id,w); })));
-  const woCards=[...ws.values()].map(w=>`<button type="button" class="emWoChip" onclick="emGoWo(${w.id})">${icon('clipboard')}<span class="emWoTxt"><small>Work Order #${esc(String(w.code||w.id))}</small><b>${esc((w.customer||{}).name||'Work Order')}</b></span>${icon('chevron','emWoGo')}</button>`).join('');
-  const msgs=th.messages.map(m=>{
+  const cards=th.messages.map(m=>{
     const f=emParseAddr(m.from);
-    const mine=f.email.toLowerCase()===me;
     const open=!!EM.open[m.id];
-    const txt=emBubbleText(m);
-    const long=txt.length>420 || txt.split('\n').length>9;
-    const meta=`<div class="emMeta2" title="${esc(emFullDate(m.ms))}">${mine?'':emAvatar(f.name, f.email, 'sm')}<span>${esc(mine?'You':(f.name||f.email))} · ${esc(emDate(m.ms))}</span></div>`;
-    const to=open ? `<div class="emTo">To ${esc(emWho(m.to))}${m.cc?` · Cc ${esc(emWho(m.cc))}`:''}</div>` : '';
-    const bubble=`<div class="emBubble${long&&!open?' clamp':''}" ${long?`role="button" tabindex="0" onclick="emToggleMsg('${m.id}')"`:''}>${emTextToHtml(txt)}</div>`;
-    const more=(long ? `<button type="button" class="emMini" onclick="emToggleMsg('${m.id}')">${open?'Show Less':'Show More'}</button>` : '')
-      + (m.html ? `<button type="button" class="emMini" onclick="emToggleFull('${m.id}')">${EM.full&&EM.full[m.id]?'Hide Full Email':'Full Email'}</button>` : '');
-    const full=m.html && EM.full && EM.full[m.id] ? `<div class="emFull"><iframe class="emFrame" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" data-mid="${m.id}" title="Message"></iframe></div>` : '';
     const files=(m.files||[]).length ? `<div class="emFiles">${m.files.map((x,i)=>`<button type="button" class="emFile" onclick="emOpenFile('${m.id}',${i})">${icon('file')}<span>${esc(x.name)}</span><small>${esc(emSize(x.size))}</small></button>`).join('')}</div>` : '';
-    return `<div class="emMsgB ${mine?'out':'in'}">${meta}${bubble}${to}${files}${more?`<div class="emMinis">${more}</div>`:''}${full}</div>`;
+    const content=m.html ? `<iframe class="emFrame" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" data-mid="${m.id}" title="Message"></iframe>` : `<div class="emText">${emTextToHtml(m.text||'')}</div>`;
+    return `<div class="emMsgCard${open?' open':''}">
+      <button type="button" class="emMsgHd" onclick="emToggleMsg('${m.id}')" aria-expanded="${open}">
+        ${emAvatar(f.name, f.email)}
+        <span class="emMsgWho"><b>${esc(f.name||f.email)}</b><small>${open ? `to ${esc(emWho(m.to))}${m.cc?`, cc ${esc(emWho(m.cc))}`:''}` : esc(m.snippet||'')}</small></span>
+        <span class="emWhen" title="${esc(emFullDate(m.ms))}">${esc(emDate(m.ms))}</span>
+      </button>
+      ${open ? `<div class="emMsgBody">${content}${files}</div>` : ''}
+    </div>`;
   }).join('');
-  return `<h3 class="emSubject">${esc(th.subject)}</h3>${woCards?`<div class="emWoChips">${woCards}</div>`:''}<div class="emMsgs">${msgs}</div>`;
+  return `<div class="emMsgs">${cards}</div>`;
 }
-function emToggleFull(id){ EM.full=EM.full||{}; EM.full[id]=!EM.full[id]; renderEmail(); }
 function emToggleMenu(){ EM.menu=!EM.menu; renderEmail(); }
 function emMenuHTML(){
   const th=EM.thread; if(!th || th.loading) return '';
   const inInbox=th.labels.includes('INBOX'), inTrash=th.labels.includes('TRASH'), starred=th.labels.includes('STARRED');
   const item=(fn,ic,label,cls)=>`<button type="button" class="btn secondary${cls?' '+cls:''}" onclick="EM.menu=false;${fn}">${icon(ic)}${label}</button>`;
   return `<div class="emMenuShade" onclick="emToggleMenu()"></div><div class="emMenu emActs" role="menu">
-    ${item("emCompose({mode:'reply'})",'undo','Reply')}
     ${item("emCompose({mode:'replyall'})",'undo','Reply All')}
-    ${item("emCompose({mode:'forward'})",'send','Forward')}
     ${inInbox ? item("emThreadMove('archive')",'archive','Archive') : (!inTrash ? item("emThreadMove('inbox')",'inbox','Move to Inbox') : '')}
     ${item("emThreadMove('unread')",'mail','Mark Unread')}
     ${item(`emStarThread('${th.id}',${!starred})`,'star',starred?'Unstar':'Star', starred?'emStarBtn on':'emStarBtn')}
     ${inTrash ? item("emThreadMove('untrash')",'undo','Restore') : item("emThreadMove('trash')",'trash','Trash','emDanger')}
   </div>`;
 }
-/* The reply box docked under a conversation. Typing and sending replies
-   right there; the paperclip opens the full reply with attachments. */
-function emDockHTML(){
-  const th=EM.thread, me=emMeEmail();
-  const lastIn=[...th.messages].reverse().find(m=>emParseAddr(m.from).email.toLowerCase()!==me) || th.messages[th.messages.length-1] || {};
-  const p=emParseAddr(lastIn.from||'');
-  const nm=(p.name||p.email||'').split(/\s+/)[0];
-  const c=EM.compose && EM.compose.quick ? EM.compose : null;
-  const val=c ? c.body : (EM.quickText||'');
-  const many=emAddrList(lastIn.to).length+emAddrList(lastIn.cc).length>1;
-  return `<div class="emDock">
-    <div class="emDockChips">${many?`<button type="button" onclick="emCompose({mode:'replyall', body:EM.quickText||''})">Reply All</button>`:''}<button type="button" onclick="emCompose({mode:'forward'})">Forward</button></div>
-    <div class="emDockRow">
-      <button type="button" class="emDockIc" onclick="emQuickExpand()" aria-label="Attach files">${icon('clip-phone')}</button>
-      <textarea id="emQuick" rows="1" ${c?'disabled':''} aria-label="Reply" placeholder="Reply to ${esc(nm||'them')}" oninput="EM.quickText=this.value;this.style.height='auto';this.style.height=Math.min(this.scrollHeight,140)+'px'">${esc(val)}</textarea>
-      <button type="button" class="emSendBtn" ${c?'disabled':''} onclick="emQuickSend()" aria-label="Send">${icon('send')}</button>
-    </div>
+/* Reply is always at the bottom of an open email; everything else is
+   under the ••• button. */
+function emActBarHTML(){
+  return `<div class="emActBar">
+    ${EM.menu?emMenuHTML():''}
+    <button type="button" class="btn emReply" onclick="emCompose({mode:'reply'})">${icon('undo')}Reply</button>
+    <button type="button" class="btn secondary emFwd" onclick="emCompose({mode:'forward'})">${icon('send')}Forward</button>
+    <button type="button" class="emHdBtn emMoreBtn${EM.menu?' on':''}" onclick="emToggleMenu()" aria-label="More actions" aria-expanded="${!!EM.menu}">${icon('more')}</button>
   </div>`;
-}
-function emQuickExpand(){ const t=EM.quickText||''; EM.quickText=''; emCompose({mode:'reply', body:t}); }
-function emQuickSend(){
-  const t=String(EM.quickText||'').trim();
-  if(!t){ const q=document.getElementById('emQuick'); if(q) q.focus(); return; }
-  const c=emMakeCompose({mode:'reply', body:t});
-  c.quick=true; c.dirty=true;
-  EM.compose=c; EM.quickText='';
-  emSend();
 }
 function emSizeFrames(){
   document.querySelectorAll('#emailModal .emFrame').forEach(fr=>{
