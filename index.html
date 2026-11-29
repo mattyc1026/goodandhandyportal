@@ -4593,6 +4593,8 @@ html.dark .sumTabs button.on{color:var(--paper);}
 .sumSub{font-size:.85em;color:var(--muted);font-weight:500;margin-top:1px;overflow-wrap:anywhere;}
 .sumLink{background:none;border:none;padding:0;font:inherit;font-weight:700;color:var(--navy);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
 .sumInvLink{display:inline-flex;align-items:center;gap:6px;}
+.sumRowActs{display:inline-flex;gap:14px;align-items:center;}
+.sumClear{color:var(--muted) !important;}
 .sumInvLink .ic{flex:0 0 auto;width:15px;height:15px;color:var(--cyan-ink);}
 .sumTag{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--well);color:var(--muted);font-size:.8em;font-weight:800;margin-left:4px;}
 .sumTag.warn{background:#fbe9e7;color:#a3321f;}
@@ -6092,7 +6094,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112648;
+var APP_BUILD=2026112649;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -14807,7 +14809,7 @@ function sumModel(year){
     /* Only jobs that count as Completed, whether that was worked out or set
        by hand. A job marked Not Completed never shows here. */
     const finished = (w.invoiceSent || w.jobComplete || inJobHistoryList(w)) && historyOutcome(w).key==='done';
-    return finished && !(w.payments||[]).some(p=>p.type!=='reimb' && p.amount>0);
+    return finished && !w.noPayCleared && !(w.payments||[]).some(p=>p.type!=='reimb' && p.amount>0);
   });
   return {year, months, T, payments:payments.sort((a,b)=>a.date.localeCompare(b.date)),
     receipts:receipts.sort((a,b)=>a.date.localeCompare(b.date)), passthrough:passthrough.sort((a,b)=>a.date.localeCompare(b.date)),
@@ -15027,6 +15029,18 @@ function sumReturnCheck(closedWo){
     openSummary(); SUM.tab=r.tab; SUM.year=r.year; SUM.expFilter=r.expFilter||''; renderSummary();
   }, 0);
 }
+/* Takes a job off the no-payment list without logging an amount. */
+function sumClearUnpaid(id){
+  const w=getWO(id); if(!w) return;
+  askYesNo(`Clear ${(w.customer||{}).name||'this job'} from the list without logging a payment?`, ok=>{
+    if(!ok) return;
+    w.noPayCleared=true;
+    addAdminLog(w, 'Cleared from Finished Jobs With No Payment Logged.');
+    saveDB(DB);
+    renderSummary();
+    toast('Cleared.');
+  }, {yes:'Clear', no:'Cancel'});
+}
 /* The newest document labeled Invoice on a job. */
 function sumInvoiceDoc(w){
   return (w.docs||[]).filter(d=>d.tag==='Invoice' && (d.url||d.dataUrl)).sort((a,b)=>(b.uploadedAt||0)-(a.uploadedAt||0))[0] || null;
@@ -15149,7 +15163,7 @@ function sumIncomeHTML(M){
   const payRows=M.payments.slice().reverse().map(p=>sTr([esc(isoShow(p.date)), `<button type="button" class="sumLink" onclick="sumOpenJob(${p.wo.id},true)">${esc(p.customer||'(No name)')}</button>`, esc(p.method)+(p.reimb?' <span class="sumTag">Reimb.</span>':''), sMoney(p.amount), `<button type="button" class="editLink" onclick="editPayment(${p.wo.id},'${p.id}','sum')">Edit</button>`]));
   const unRows=M.unlogged.map(w=>{ const inv=sumInvoiceDoc(w);
     return sTr([`<button type="button" class="sumLink sumInvLink" onclick="${inv?`viewDoc(${w.id},'${inv.id}')`:`sumPickInvoice(${w.id})`}">${inv?icon('file'):''}${esc((w.customer||{}).name||'(No name)')}</button>`,
-      `<button type="button" class="sumLink" onclick="sumOpenJob(${w.id},true)">#${esc(woCode(w))}</button>`, esc(stageLabelFor(w)), `<button type="button" class="editLink" onclick="editPayment(${w.id},null,'sum')">+ Add</button>`]); });
+      `<button type="button" class="sumLink" onclick="sumOpenJob(${w.id},true)">#${esc(woCode(w))}</button>`, esc(stageLabelFor(w)), `<span class="sumRowActs"><button type="button" class="editLink" onclick="editPayment(${w.id},null,'sum')">+ Add</button><button type="button" class="editLink sumClear" onclick="sumClearUnpaid(${w.id})">Clear</button></span>`]); });
   return `<div class="sumTiles">
       ${sumTile('Income Received', sMoney(M.T.income), 'inc')}
       ${sumTile('Payments', M.payments.filter(p=>!p.reimb).length)}
