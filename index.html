@@ -4592,6 +4592,8 @@ html.dark .sumTabs button.on{color:var(--paper);}
 .sumTable tr.income td,.sumTable tr.cogs td{font-weight:700;}
 .sumSub{font-size:.85em;color:var(--muted);font-weight:500;margin-top:1px;overflow-wrap:anywhere;}
 .sumLink{background:none;border:none;padding:0;font:inherit;font-weight:700;color:var(--navy);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.sumInvLink{display:inline-flex;align-items:center;gap:6px;}
+.sumInvLink .ic{flex:0 0 auto;width:15px;height:15px;color:var(--cyan-ink);}
 .sumTag{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--well);color:var(--muted);font-size:.8em;font-weight:800;margin-left:4px;}
 .sumTag.warn{background:#fbe9e7;color:#a3321f;}
 .sumWarn{color:#a3321f;font-weight:800;}
@@ -6090,7 +6092,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112646;
+var APP_BUILD=2026112647;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -15002,10 +15004,68 @@ function setReceiptCat(woId, docId, part, val){
   saveDB(DB);
   renderSummary();
 }
+/* A job opened from the Summary goes back to the Summary when it closes,
+   on the same tab. */
+let SUM_RETURN=null;
 function sumOpenJob(id, admin){
+  const back=SUM ? {tab:SUM.tab, year:SUM.year, expFilter:SUM.expFilter} : null;
   closeModal();
   openWorkOrder(id);
   if(admin && !WO_ADMIN_VIEW) toggleAdminView(id);
+  SUM_RETURN=back ? Object.assign({woId:id}, back) : null;
+}
+function sumReturnCheck(closedWo){
+  const r=SUM_RETURN;
+  if(!r) return;
+  if(closedWo!==r.woId){ SUM_RETURN=null; return; }
+  SUM_RETURN=null;
+  setTimeout(()=>{
+    const root=document.getElementById('modalRoot');
+    if(root && root.innerHTML.trim()) return;
+    openSummary(); SUM.tab=r.tab; SUM.year=r.year; SUM.expFilter=r.expFilter||''; renderSummary();
+  }, 0);
+}
+/* The newest document labeled Invoice on a job. */
+function sumInvoiceDoc(w){
+  return (w.docs||[]).filter(d=>d.tag==='Invoice' && (d.url||d.dataUrl)).sort((a,b)=>(b.uploadedAt||0)-(a.uploadedAt||0))[0] || null;
+}
+/* Pick which of a job's documents is the invoice, right from the Summary.
+   The pick is labeled Invoice so it opens from the list after that. */
+function sumPickInvoice(woId){
+  const wo=getWO(woId), root=document.getElementById('confirmRoot');
+  if(!wo || !root) return;
+  const docs=(wo.docs||[]).filter(d=>d.url||d.dataUrl).slice().sort((a,b)=>(b.uploadedAt||0)-(a.uploadedAt||0));
+  root.innerHTML=`<div class="confirmBox" onclick="if(event.target===this)emPickClose()"><div class="confirmCard emPickCard" role="dialog" aria-modal="true" aria-label="Pick the Invoice">
+    <h3>Pick the Invoice</h3>
+    <div class="amtName">${esc((wo.customer||{}).name||'')} #${esc(woCode(wo))}</div>
+    ${docs.length ? `<div class="emPickList">${docs.map(d=>{ const pic=isImageDoc(d) ? `<img src="${esc(d.url||d.dataUrl)}" alt="">` : icon('file','lg');
+      return `<button type="button" class="emPickRow" onclick="sumSetInvoice(${wo.id},'${d.id}')"><span class="emPickPic">${pic}</span>
+        <span class="emPickTxt"><b>${esc(d.name||'Document')}</b><small>${esc([d.tag, docShortDate(d.date)].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')}</div>`
+      : `<div class="emEmpty">No documents on this job.</div>`}
+    <div class="btnRow"><label class="btn secondary">${icon('upload')}Upload Invoice<input type="file" hidden accept="application/pdf,image/*" onchange="sumUploadInvoice(${wo.id},this)"></label><button class="btn secondary" onclick="emPickClose()">Cancel</button></div>
+  </div></div>`;
+}
+function sumSetInvoice(woId, docId){
+  const wo=getWO(woId), d=wo && getDoc(wo, docId);
+  if(!d) return;
+  const old=d.tag||'';
+  d.tag='Invoice';
+  if(old!=='Invoice') addAdminLog(wo, `Photo "${d.name}" label changed from ${old||'none'} to Invoice.`);
+  saveDB(DB);
+  emPickClose();
+  if(document.getElementById('sumModal')) renderSummary();
+  toast('Labeled "Invoice".');
+}
+async function sumUploadInvoice(woId, input){
+  const r=await handleDocUpload(woId, input, {tag:'Invoice', quiet:true});
+  if(r && r.added){
+    const wo=getWO(woId);
+    addAdminLog(wo, `Uploaded the invoice "${(wo.docs||[]).slice(-1)[0].name}".`);
+    saveDB(DB);
+    emPickClose();
+    if(document.getElementById('sumModal')) renderSummary();
+    toast('Invoice uploaded.');
+  }
 }
 function addMileRate(){
   const d=document.getElementById('mrDate').value, c=parseMoney(document.getElementById('mrRate').value);
@@ -15085,7 +15145,9 @@ function sumIncomeHTML(M){
   const methodRows=Object.keys(byMethod).sort((a,b)=>byMethod[b]-byMethod[a]).map(k=>sTr([esc(k), sMoney(byMethod[k])]));
   const custRows=Object.keys(byCust).sort((a,b)=>byCust[b].amount-byCust[a].amount).map(k=>sTr([esc(k), Object.keys(byCust[k].jobs).length, sMoney(byCust[k].amount)]));
   const payRows=M.payments.slice().reverse().map(p=>sTr([esc(isoShow(p.date)), `<button type="button" class="sumLink" onclick="sumOpenJob(${p.wo.id},true)">${esc(p.customer||'(No name)')}</button>`, esc(p.method)+(p.reimb?' <span class="sumTag">Reimb.</span>':''), sMoney(p.amount), `<button type="button" class="editLink" onclick="editPayment(${p.wo.id},'${p.id}','sum')">Edit</button>`]));
-  const unRows=M.unlogged.map(w=>sTr([`<button type="button" class="sumLink" onclick="sumOpenJob(${w.id},true)">${esc((w.customer||{}).name||'(No name)')}</button>`, '#'+esc(woCode(w)), esc(stageLabelFor(w)), `<button type="button" class="editLink" onclick="editPayment(${w.id},null,'sum')">+ Add</button>`]));
+  const unRows=M.unlogged.map(w=>{ const inv=sumInvoiceDoc(w);
+    return sTr([`<button type="button" class="sumLink sumInvLink" onclick="${inv?`viewDoc(${w.id},'${inv.id}')`:`sumPickInvoice(${w.id})`}">${inv?icon('file'):''}${esc((w.customer||{}).name||'(No name)')}</button>`,
+      `<button type="button" class="sumLink" onclick="sumOpenJob(${w.id},true)">#${esc(woCode(w))}</button>`, esc(stageLabelFor(w)), `<button type="button" class="editLink" onclick="editPayment(${w.id},null,'sum')">+ Add</button>`]); });
   return `<div class="sumTiles">
       ${sumTile('Income Received', sMoney(M.T.income), 'inc')}
       ${sumTile('Payments', M.payments.filter(p=>!p.reimb).length)}
@@ -18926,6 +18988,8 @@ var MODAL_PRESENTED=false;
   }).observe(root, {childList:true});
 })();
 function closeModal(){
+  const closedWo=OPEN_WO_ID;
+  try{ sumReturnCheck(closedWo); }catch(e){}
   try{ if(typeof EM!=='undefined' && EM.compose && EM.compose.inWo){ if(emComposeDirty() && gmailSignedIn()) emSaveDraft(true); else EM.compose=null; } }catch(e){}
   const root=document.getElementById('modalRoot');
   MODAL_PRESENTED=false;
