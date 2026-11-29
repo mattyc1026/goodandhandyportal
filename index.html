@@ -6094,7 +6094,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112649;
+var APP_BUILD=2026112650;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -14834,6 +14834,33 @@ function paymentsAdminHTML(wo){
   </div>`;
 }
 let PAY_EDIT=null;   // {woId, id, back}
+/* A new payment is dated to the job's last scheduled work day, so it lands
+   in the month the work was done. Never later than today. */
+function payDefaultDate(wo){
+  const today=isoToday();
+  let last=null;
+  (wo.scheduleDates||[]).forEach(d=>{ if((d.type||'full')==='presite') return; const e=d.endDate||d.startDate; if(e && (!last || e>last)) last=e; });
+  if(!last) last=lastScheduledDay(wo);
+  return last && last<today ? last : today;
+}
+/* Payments logged from the Summary on 11/29/2026 all took that day's date.
+   Once, they move to the job's last scheduled work day. Payments that were
+   edited by hand are left alone. */
+function fixSummaryPaymentDates(){
+  if(!DB.calc) DB.calc={};
+  if(DB.calc.payDateFix1) return;
+  const day='2026-11-29';
+  const toIso=ms=>{ const d=new Date(ms); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  let n=0;
+  (DB.workOrders||[]).forEach(w=>(w.payments||[]).forEach(p=>{
+    if(p.editedAt || !p.at || p.date!==day || toIso(p.at)!==day) return;
+    const d=payDefaultDate(w);
+    if(d && d<day){ p.date=d; n++; addAdminLog(w, `Payment ${fmtMoney(p.amount)} moved to ${isoShow(d)}, the job's last scheduled day.`); }
+  }));
+  DB.calc.payDateFix1=true;
+  saveDB(DB);
+  if(n) toast(`${n} payment${n===1?'':'s'} moved to ${n===1?'its':'their'} job's scheduled month.`);
+}
 function editPayment(woId, id, back){
   const wo=getWO(woId);
   if(!wo || !CURRENT_USER || !CURRENT_USER.isAdmin) return;
@@ -14845,7 +14872,7 @@ function editPayment(woId, id, back){
     <div class="amtName">${esc((wo.customer||{}).name||'')} &middot; #${esc(woCode(wo))}</div>
     <label class="amtField"><span>$</span><input id="payAmt" type="text" inputmode="decimal" autocomplete="off" value="${p?esc(Number(p.amount).toFixed(2)):''}" aria-label="Amount"></label>
     <div class="moneyGrid">
-      <label class="moneyFld"><span>Date</span><input id="payDate" type="date" value="${esc(p?p.date:isoToday())}"></label>
+      <label class="moneyFld"><span>Date</span><input id="payDate" type="date" value="${esc(p?p.date:payDefaultDate(wo))}"></label>
       <label class="moneyFld"><span>Method</span><select id="payMethod">${PAY_METHODS.map(m=>`<option ${p&&p.method===m?'selected':(!p&&m==='Zelle'?'selected':'')}>${m}</option>`).join('')}</select></label>
     </div>
     <div class="segSwitch moneySeg" role="group" aria-label="Type">
@@ -14990,6 +15017,7 @@ function openSummary(){
   if(!CURRENT_USER || !CURRENT_USER.isAdmin) return;
   closeSettingsMenus();
   SUM={year:new Date().getFullYear(), tab:'overview', expFilter:''};
+  try{ fixSummaryPaymentDates(); }catch(e){}
   renderSummary();
 }
 function summaryYear(step){
