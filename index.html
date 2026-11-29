@@ -6092,7 +6092,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112647;
+var APP_BUILD=2026112648;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -14804,7 +14804,9 @@ function sumModel(year){
   const uncatCount=receipts.filter(r=>!r.cat).length;
   /* Finished jobs with no payment logged, any year. */
   const unlogged=(DB.workOrders||[]).filter(w=>{
-    const finished = w.invoiceSent || (inJobHistoryList(w) && historyOutcome(w).key==='done');
+    /* Only jobs that count as Completed, whether that was worked out or set
+       by hand. A job marked Not Completed never shows here. */
+    const finished = (w.invoiceSent || w.jobComplete || inJobHistoryList(w)) && historyOutcome(w).key==='done';
     return finished && !(w.payments||[]).some(p=>p.type!=='reimb' && p.amount>0);
   });
   return {year, months, T, payments:payments.sort((a,b)=>a.date.localeCompare(b.date)),
