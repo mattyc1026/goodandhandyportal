@@ -4317,7 +4317,14 @@ html.dark .emPills button{color:var(--ink);}
 .emDay{padding:14px 20px 6px;font-size:.7em;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);}
 .emList{padding:0 14px;}
 .emRow{position:relative;display:flex;margin:0 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh-1);}
-.emRow.unread{border-left:5px solid var(--cyan-ink);background:linear-gradient(100deg,var(--cyan),var(--paper) 62%);}
+.emRow.unread{border-left:5px solid var(--cyan-ink);}
+.emRowSlide{position:relative;z-index:1;flex:1;min-width:0;display:flex;background:var(--paper);touch-action:pan-y;transition:transform .22s var(--e-out,ease);will-change:transform;}
+.emRow.unread .emRowSlide{background:linear-gradient(100deg,var(--cyan),var(--paper) 62%);}
+.emRow.swiping,.emRow.open{background:#d64545;}
+.emSwipeDel{position:absolute;top:0;right:0;bottom:0;width:96px;z-index:0;border:0;padding:0;background:#d64545;color:#fff;font:inherit;font-size:.78em;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;}
+.emSwipeDel .ic{width:20px;height:20px;}
+.emRow.gone{margin-bottom:0;border-width:0;box-shadow:none;transition:height .22s ease, margin .22s ease;}
+@media (prefers-reduced-motion:reduce){ .emRowSlide,.emRow.gone{transition:none;} }
 .emRowMain{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:13px 14px 13px 15px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
 .emRowMain:active{background:color-mix(in srgb,var(--well) 60%,transparent);}
 .emAv{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--av);color:#fff;font-weight:800;font-size:.82em;letter-spacing:.02em;display:grid;place-items:center;}
@@ -6079,7 +6086,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112655;
+var APP_BUILD=2026112656;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -15959,7 +15966,10 @@ function emRowHTML(t, woId){
     !woId && t.wo ? `<span class="emChip">${icon('clipboard')}#${esc(String(t.wo.code))}</span>` : '',
     t.files ? `<span class="emChip emChipFile">${icon('file')}File</span>` : ''
   ].join('');
-  return `<div class="emRow${t.unread?' unread':''}${t.starred?' starred':''}">
+  const canDel=!(woId ? (EM_WOF[woId]||'all')==='trash' : EM.folder==='trash');
+  return `<div class="emRow${t.unread?' unread':''}${t.starred?' starred':''}"${canDel?` data-swipe="${t.draft?'d:'+esc(t.draftId):'t:'+esc(t.id)}" data-wo="${woId||''}"`:''}>
+    ${canDel?`<button type="button" class="emSwipeDel" tabindex="-1" onclick="emSwipeDelete(this.closest('.emRow'))">${icon('trash')}Delete</button>`:''}
+    <div class="emRowSlide">
     <button type="button" class="emRowMain" onclick="${click}">
       ${av}
       <span class="emRowTxt">
@@ -15970,8 +15980,81 @@ function emRowHTML(t, woId){
       </span>
     </button>
     ${t.draft||woId ? '' : `<button type="button" class="emStar${t.starred?' on':''}" onclick="emStarThread('${t.id}',${!t.starred})" aria-label="${t.starred?'Unstar':'Star'}">${icon('star')}</button>`}
+    </div>
   </div>`;
 }
+/* Swipe an email left: part way shows a Delete button, all the way throws it
+   away. Emails go to Trash; drafts are deleted. Nothing asks first. */
+async function emSwipeDelete(row){
+  if(!row || !row.dataset.swipe || row.dataset.deleting) return;
+  row.dataset.deleting='1';
+  const key=row.dataset.swipe, kind=key[0], id=key.slice(2), woId=Number(row.dataset.wo)||null;
+  const sl=row.querySelector('.emRowSlide');
+  if(sl){ sl.style.transition='transform .2s ease'; sl.style.transform='translateX(-110%)'; }
+  row.style.height=row.offsetHeight+'px';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ row.classList.add('gone'); row.style.height='0px'; }));
+  const drop=list=>list ? list.filter(t=>kind==='d' ? t.draftId!==id : t.id!==id) : list;
+  setTimeout(()=>{
+    EM.list=drop(EM.list);
+    if(woId && EM_WO[woId]) EM_WO[woId].list=drop(EM_WO[woId].list);
+    if(woId){ if(OPEN_WO_ID===woId) renderWorkOrderModal(woId); }
+    else if(document.getElementById('emailModal')) renderEmail();
+  }, 260);
+  try{
+    if(kind==='d') await gapi(`drafts/${id}`, {method:'DELETE'});
+    else await gapi(`threads/${id}/trash`, {method:'POST', body:{}});
+    toast(kind==='d' ? 'Draft deleted.' : 'Moved to Trash.');
+    if(!woId) Object.keys(EM_WO).forEach(k=>delete EM_WO[k]);
+    refreshEmailUnread();
+  }catch(e){
+    gmailFail(e);
+    if(woId){ delete EM_WO[woId]; if(OPEN_WO_ID===woId) renderWorkOrderModal(woId); }
+    else emLoad();
+  }
+}
+(function emSwipeSetup(){
+  const W=96; let S=null, openRow=null;
+  const shut=r=>{ if(!r) return; const sl=r.querySelector('.emRowSlide'); if(sl){ sl.style.transition=''; sl.style.transform=''; } r.classList.remove('open','swiping'); if(openRow===r) openRow=null; };
+  document.addEventListener('pointerdown', e=>{
+    const t=e.target;
+    const sl=t && t.closest && t.closest('.emRow[data-swipe] .emRowSlide');
+    if(openRow && !(t.closest && (t.closest('.emSwipeDel') || (sl && sl.parentElement===openRow)))) shut(openRow);
+    if(!sl || (e.pointerType==='mouse' && e.button!==0)) return;
+    const row=sl.parentElement;
+    if(row.dataset.deleting) return;
+    S={row, sl, x:e.clientX, y:e.clientY, base:row.classList.contains('open')?-W:0, dx:0, lock:null, id:e.pointerId};
+  }, true);
+  document.addEventListener('pointermove', e=>{
+    if(!S || e.pointerId!==S.id) return;
+    const dx=e.clientX-S.x, dy=e.clientY-S.y;
+    if(!S.lock){
+      if(Math.abs(dx)<8 && Math.abs(dy)<8) return;
+      S.lock=Math.abs(dx)>Math.abs(dy) ? 'x' : 'y';
+      if(S.lock==='x'){ S.sl.style.transition='none'; S.row.classList.add('swiping'); try{ S.sl.setPointerCapture(e.pointerId); }catch(_){} }
+    }
+    if(S.lock!=='x') return;
+    S.dx=Math.min(0, S.base+dx);
+    S.sl.style.transform=`translateX(${S.dx}px)`;
+  }, {passive:true});
+  const end=e=>{
+    if(!S || e.pointerId!==S.id) return;
+    const s=S; S=null;
+    if(s.lock!=='x') return;
+    s.row.dataset.noclick='1'; setTimeout(()=>{ delete s.row.dataset.noclick; }, 350);
+    s.sl.style.transition='';
+    if(-s.dx > s.row.offsetWidth*0.55){ emSwipeDelete(s.row); return; }
+    if(-s.dx > W*0.5){ if(openRow && openRow!==s.row) shut(openRow); s.sl.style.transform=`translateX(${-W}px)`; s.row.classList.add('open'); openRow=s.row; }
+    else shut(s.row);
+  };
+  document.addEventListener('pointerup', end, true);
+  document.addEventListener('pointercancel', end, true);
+  document.addEventListener('click', e=>{
+    const r=e.target && e.target.closest && e.target.closest('.emRow');
+    if(!r || e.target.closest('.emSwipeDel')) return;
+    if(r.dataset.noclick){ e.stopPropagation(); e.preventDefault(); return; }
+    if(r.classList.contains('open')){ e.stopPropagation(); e.preventDefault(); shut(r); }
+  }, true);
+})();
 function emFolder(k){ EM.folder=k; EM.q=''; EM.thread=null; EM.list=null; EM.next=null; EM.err=''; EM.scrollTop=true; renderEmail(); emLoad(); }
 function emSearch(q){
   q=String(q||'').trim();
