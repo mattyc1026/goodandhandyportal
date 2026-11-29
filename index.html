@@ -4467,6 +4467,7 @@ html.hc .fgChev{background:var(--hc-bg);color:var(--hc-fg);border:1px solid var(
 .emAttach{background:none;font-family:inherit;}
 .emAttach .ic{width:1.4em;height:1.4em;stroke-width:1.7;}
 .emPickCard{max-width:460px;width:100%;}
+.emPickSearch{width:100%;box-sizing:border-box;margin:4px 0 2px;border-radius:999px;padding:10px 16px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:inherit;}
 .emPickList{display:flex;flex-direction:column;gap:6px;max-height:min(55vh,420px);overflow:auto;margin:6px 0 12px;text-align:left;}
 .emPickRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
 .emPickRow.on{border-color:var(--cyan-ink);background:color-mix(in srgb,var(--cyan) 60%,var(--paper));}
@@ -6078,7 +6079,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112653;
+var APP_BUILD=2026112655;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -16221,7 +16222,7 @@ function emComposeHTML(){
     ${sig}
     ${c.quote ? `<details class="emQuote"><summary>${c.mode==='forward'?'Forwarded message':'Earlier message'}</summary><div>${emHtmlToText(c.quote).split('\n').map(esc).join('<br>')}</div></details>` : ''}
     <div class="emFiles">${(c.files||[]).map((f,i)=>`<span class="emFile">${icon('file')}<span>${esc(f.name)}</span><small>${esc(emSize(f.size))}</small><button type="button" onclick="emDropFile(${i})" aria-label="Remove ${esc(f.name)}">${icon('x')}</button></span>`).join('')}
-      <label class="emAttach">${icon('clip-phone')}From Device<input type="file" multiple hidden onchange="emAddFiles(this)"></label>${emDocsWo() ? `<button type="button" class="emAttach" onclick="emPickDocs()">${icon('clip-folder')}From Docs</button>` : ''}</div>
+      <label class="emAttach">${icon('clip-phone')}From Device<input type="file" multiple hidden onchange="emAddFiles(this)"></label><button type="button" class="emAttach" onclick="emPickDocs()">${icon('clip-folder')}From Docs</button></div>
     ${c.inWo ? emComposeDockHTML() : ''}
   </div>`;
 }
@@ -16248,12 +16249,41 @@ function emAddFiles(inp){
   }))).then(()=>{ c.dirty=true; renderEmail(); });
 }
 /* Attaching from the work order's Docs. */
-function emDocsWo(){ const c=EM.compose; const id=c && (c.inWo || EM.returnWo); const wo=id && getWO(id); return wo && (wo.docs||[]).some(d=>d.url||d.dataUrl) ? wo : null; }
+/* Which job's documents From Docs shows: the job this email was started
+   from, else the job of whoever it's going to, else the open conversation's
+   job. With none of those, a list of jobs to pick from comes up first. */
+function emHasDocs(wo){ return !!wo && (wo.docs||[]).some(d=>d.url||d.dataUrl); }
+function emDocsWo(){
+  const c=EM.compose; if(!c) return null;
+  const id=c.inWo || EM.returnWo; let wo=id && getWO(id);
+  if(emHasDocs(wo)) return wo;
+  for(const a of [...emAddrList(c.to), ...emAddrList(c.cc)]){ wo=emWoForEmail(emParseAddr(a).email); if(emHasDocs(wo)) return wo; }
+  if(EM.thread && typeof emThreadWos==='function'){ wo=(emThreadWos()||[]).find(emHasDocs); if(wo) return wo; }
+  return null;
+}
 var EM_PICK=null;
-function emPickDocs(){
-  const wo=emDocsWo(); if(!wo) return;
-  EM_PICK={woId:wo.id, sel:{}};
+function emPickDocs(woId){
+  const wo=woId ? getWO(woId) : emDocsWo();
+  if(!wo){ emPickJob(); return; }
+  EM_PICK={woId:wo.id, sel:{}, chosen:!!woId};
   renderEmPickDocs();
+}
+function emPickJob(q){
+  const root=document.getElementById('confirmRoot'); if(!root) return;
+  q=String(q||'').trim().toLowerCase();
+  const jobs=(DB.workOrders||[]).filter(emHasDocs)
+    .filter(w=>!q || [(w.customer||{}).name, (w.customer||{}).address, woCode(w)].join(' ').toLowerCase().includes(q))
+    .sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
+  const list=jobs.map(w=>`<button type="button" class="emPickRow" onclick="emPickDocs(${w.id})"><span class="emPickPic">${icon('clipboard','lg')}</span>
+    <span class="emPickTxt"><b>${esc((w.customer||{}).name||'(No name)')}</b><small>${esc(['#'+woCode(w), (w.customer||{}).address].filter(Boolean).join(' · '))}</small></span></button>`).join('');
+  const had=document.getElementById('emPickJobQ');
+  root.innerHTML=`<div class="confirmBox" onclick="if(event.target===this)emPickClose()"><div class="confirmCard emPickCard" role="dialog" aria-modal="true" aria-label="Choose a job">
+    <h3>From Docs</h3>
+    <input type="search" id="emPickJobQ" class="emPickSearch" value="${esc(q)}" aria-label="Search jobs" placeholder="Search jobs" oninput="emPickJob(this.value)">
+    <div class="emPickList">${list || `<div class="emEmpty">No matching jobs.</div>`}</div>
+    <div class="btnRow"><button class="btn secondary" onclick="emPickClose()">Cancel</button></div>
+  </div></div>`;
+  if(had){ const i=document.getElementById('emPickJobQ'); i.focus(); i.selectionStart=i.selectionEnd=i.value.length; }
 }
 function renderEmPickDocs(){
   const P=EM_PICK, root=document.getElementById('confirmRoot');
@@ -16267,7 +16297,7 @@ function renderEmPickDocs(){
       return `<button type="button" class="emPickRow${on?' on':''}" aria-pressed="${on}" onclick="emPickToggle('${d.id}')">
         <span class="wrapBox">${icon('check')}</span><span class="emPickPic">${pic}</span>
         <span class="emPickTxt"><b>${esc(d.name||'Document')}</b>${d.tag||d.size?`<small>${esc([d.tag, d.size?emSize(d.size):''].filter(Boolean).join(' · '))}</small>`:''}</span></button>`; }).join('')}</div>
-    <div class="btnRow"><button class="btn" ${n?'':'disabled'} onclick="emPickAttach()">${n?`Attach ${n}`:'Attach'}</button><button class="btn secondary" onclick="emPickClose()">Cancel</button></div>
+    <div class="btnRow"><button class="btn" ${n?'':'disabled'} onclick="emPickAttach()">${n?`Attach ${n}`:'Attach'}</button><button class="btn secondary" onclick="emPickJob()">Other Job</button><button class="btn secondary" onclick="emPickClose()">Cancel</button></div>
   </div></div>`;
 }
 function emPickToggle(id){ if(!EM_PICK) return; if(EM_PICK.sel[id]) delete EM_PICK.sel[id]; else EM_PICK.sel[id]=1; const l=document.querySelector('.emPickList'), top=l?l.scrollTop:0; renderEmPickDocs(); const l2=document.querySelector('.emPickList'); if(l2) l2.scrollTop=top; }
