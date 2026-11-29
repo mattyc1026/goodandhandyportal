@@ -4702,6 +4702,17 @@ html.dark .sumTile.notdone{background:#33243a;border-color:#523a5b;} html.dark .
 .calcPay b{font-size:1.35em;font-family:var(--f-data,inherit);font-variant-numeric:tabular-nums;}
 .calcPay.neg b{color:#ffb4a8;}
 .calcPay small{font-size:.72em;font-weight:600;opacity:.8;text-align:center;}
+.calcPay i{font-style:normal;font-size:.7em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffb36b;}
+.calcSplit.one{grid-template-columns:1fr;border-top:1px solid rgba(255,255,255,.2);}
+.calcPaidGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.calcPaidGrid .field{margin:0;min-width:0;}
+.calcPaidGrid .calcMoney{padding:0 8px;}
+.calcPaidGrid input{min-width:0;width:100%;}
+@media (max-width:600px){
+  .calcPaidGrid{grid-template-columns:max-content minmax(0,1fr);align-items:center;column-gap:14px;row-gap:8px;}
+  .calcPaidGrid .field{display:contents;}
+  .calcPaidGrid .field > label{margin:0;}
+}
 .calcUp{margin:14px 0 4px;padding:12px 14px;border-radius:var(--radius-md,14px);border:1px solid var(--line);background:var(--well);display:flex;flex-direction:column;gap:10px;}
 .calcUpHead{display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .calcUpHead label{font-weight:800;font-size:.9em;color:var(--navy);}
@@ -6079,7 +6090,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112644;
+var APP_BUILD=2026112646;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -16439,7 +16450,7 @@ function openExpenseCalc(woId){
   if(!CURRENT_USER || !CURRENT_USER.isAdmin) return;
   closeSettingsMenus();
   CALC={woId:null, invoice:'', materials:'', miles:'', receipts:'', back:woId||null,
-    upWho:'scott', upItems:{gas:true, receipts:true, materials:false}, upCustom:null};
+    upWho:'scott', upItems:{gas:true, receipts:true, materials:false}, upCustom:null, paid:{matthew:'', scott:'', alyssa:''}};
   if(woId) calcPickJob(woId, true);
   renderExpenseCalc();
 }
@@ -16455,6 +16466,13 @@ function calcPickJob(id, quiet){
     const r=receiptTotal(wo);
     CALC.miles=String(milesLogged(wo));
     CALC.receipts=r.sum.toFixed(2);
+    /* Payouts already recorded in the Summary for this job start the
+       Already Paid boxes. */
+    CALC.paid={matthew:'', scott:'', alyssa:''};
+    payoutsList().filter(p=>p.woId===wo.id).forEach(p=>{
+      const k=String(p.payee||'').toLowerCase();
+      if(k in CALC.paid) CALC.paid[k]=(Math.round(((parseMoney(CALC.paid[k])||0)+(Number(p.amount)||0))*100)/100).toFixed(2);
+    });
   }
   if(!quiet) renderExpenseCalc();
 }
@@ -16502,6 +16520,11 @@ function renderExpenseCalc(){
             ${r?`<div class="calcHint${r.missing?' warn':''}">${r.count} receipt${r.count===1?'':'s'}${r.missing?`, ${r.missing} with no amount`:''}</div>`:''}</div>
         </div>
         <div class="calcUp" id="calcUpBox">${calcUpHTML()}</div>
+        <div class="calcUp calcPaid">
+          <div class="calcUpHead"><label>Already Paid</label></div>
+          <div class="calcPaidGrid">${[['matthew','Matthew'],['scott','Scott'],['alyssa','Alyssa']].map(([k,l])=>`<div class="field"><label for="calcPaid_${k}">${l}</label>
+            <div class="calcMoney"><span>$</span><input id="calcPaid_${k}" type="text" inputmode="decimal" autocomplete="off" value="${esc((CALC.paid||{})[k]||'')}" oninput="CALC.paid=Object.assign({},CALC.paid,{${k}:this.value});renderCalcResult()"></div></div>`).join('')}</div>
+        </div>
         <div class="calcResult" id="calcResult"></div>
         <details class="calcGas">
           <summary>Settings <span id="calcGasSum">${cs.mpg} mpg · ${fmtMoney(cs.gas)}/gal · ${cs.tax}% tax</span></summary>
@@ -16549,9 +16572,14 @@ function calcUpToggle(k){
   renderCalcResult();
 }
 function calcUpChipsOff(){ document.querySelectorAll('.calcUpChip.on').forEach(c=>{ c.classList.remove('on'); c.setAttribute('aria-pressed','false'); }); CALC.upItems={}; }
-function calcPayHTML(name, share, back){
+function calcPaidAmt(k){ const n=parseMoney((CALC.paid||{})[k]); return (n===null||isNaN(n)||n<0) ? 0 : Math.round(n*100)/100; }
+/* A payout box: the total for the job, and when some of it has already been
+   paid, what is still owed. */
+function calcPayHTML(name, share, back, paid){
   const tot=Math.round((share+back)*100)/100;
-  return `<div class="calcPay${tot<0?' neg':''}"><span>${name}</span><b>${fmtMoney(tot)}</b>${back?`<small>${fmtMoney(share)} share + ${fmtMoney(back)} paid back</small>`:''}</div>`;
+  const owed=Math.round((tot-(paid||0))*100)/100;
+  const lines=[back?`${fmtMoney(share)} share + ${fmtMoney(back)} paid back`:'', paid?`${fmtMoney(tot)} total − ${fmtMoney(paid)} paid`:''].filter(Boolean);
+  return `<div class="calcPay${(paid?owed:tot)<0?' neg':''}"><span>${name}</span><b>${fmtMoney(paid?owed:tot)}</b>${paid?'<i>Still Owed</i>':''}${lines.map(l=>`<small>${l}</small>`).join('')}</div>`;
 }
 function renderCalcResult(){
   const el=document.getElementById('calcResult');
@@ -16575,7 +16603,8 @@ function renderCalcResult(){
     row('Tax Fund',`${b.taxPct}% of invoice`,'−'+fmtMoney(b.tax),'calcOut')+
     row('Remaining','',fmtMoney(b.left+b.alyssa.pay),'calcLeft'+(b.left+b.alyssa.pay<0?' neg':''))+
     row('Alyssa',aSub+(back('alyssa')?` + ${fmtMoney(back('alyssa'))} paid back`:''),'−'+fmtMoney(b.alyssa.pay),'calcOut')+
-    `<div class="calcSplit">${calcPayHTML('Matthew', b.matthew, back('matthew'))}${calcPayHTML('Scott', b.scott, back('scott'))}</div>`;
+    `<div class="calcSplit">${calcPayHTML('Matthew', b.matthew, back('matthew'), calcPaidAmt('matthew'))}${calcPayHTML('Scott', b.scott, back('scott'), calcPaidAmt('scott'))}</div>`+
+    (calcPaidAmt('alyssa') || back('alyssa') ? `<div class="calcSplit one">${calcPayHTML('Alyssa', b.alyssa.pay, back('alyssa'), calcPaidAmt('alyssa'))}</div>` : '');
 }
 function isImageDoc(d){
   if(d.type) return d.type.startsWith('image/');
