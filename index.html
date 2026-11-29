@@ -4595,6 +4595,9 @@ html.dark .sumTabs button.on{color:var(--paper);}
 .sumInvLink{display:inline-flex;align-items:center;gap:6px;}
 .sumRowActs{display:inline-flex;gap:14px;align-items:center;}
 .sumClear{color:var(--muted) !important;}
+.sumCleared{margin-top:22px;}
+.sumCleared > summary{cursor:pointer;font-weight:800;color:var(--muted);padding:8px 2px;}
+.sumCleared .sumTable tr.cleared td{color:var(--muted);}
 .sumInvLink .ic{flex:0 0 auto;width:15px;height:15px;color:var(--cyan-ink);}
 .sumTag{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--well);color:var(--muted);font-size:.8em;font-weight:800;margin-left:4px;}
 .sumTag.warn{background:#fbe9e7;color:#a3321f;}
@@ -6094,7 +6097,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112650;
+var APP_BUILD=2026112651;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -14648,6 +14651,27 @@ function estPeriods(y){
   ];
 }
 
+/* Items on screen in the Summary, so a Clear or Restore button can point
+   straight at the record it changes. Reset on every Summary render. */
+let SUM_REFS=[];
+function sumRef(o){ SUM_REFS.push(o); return SUM_REFS.length-1; }
+const SUM_CLEAR_NAMES={sumCleared:'', sumCleared2:'', sumClearedPt:'', noPayCleared:''};
+function sumClear(ref, field, restore){
+  const o=SUM_REFS[ref]; if(!o || !(field in SUM_CLEAR_NAMES)) return;
+  if(restore) delete o[field]; else o[field]=true;
+  const w=(DB.workOrders||[]).find(x=>x===o || (x.payments||[]).includes(o) || (x.docs||[]).includes(o) || (x.scheduleDates||[]).some(e=>(e.dayLogs||[]).some(l=>logSessions(l).includes(o)||logTrips(l).includes(o))));
+  if(w) addAdminLog(w, restore ? 'Put back into the Summary.' : 'Cleared from the Summary.');
+  saveDB(DB);
+  renderSummary();
+  toast(restore ? 'Restored.' : 'Cleared.');
+}
+function sumClearBtn(ref, field){ return `<button type="button" class="editLink sumClear" onclick="sumClear(${ref},'${field||'sumCleared'}')">Clear</button>`; }
+function sumClearedHTML(M, tab){
+  const list=M.cleared.filter(c=>c.tab===tab);
+  if(!list.length) return '';
+  const rows=list.map(c=>sTr([`${esc(c.name)}<div class="sumSub">${esc([c.date?isoShow(c.date):'', c.sub].filter(Boolean).join(' · '))}</div>`, c.amount!=null?sMoney(c.amount):'', `<button type="button" class="editLink" onclick="sumClear(${c.ref},'${c.field}',true)">Restore</button>`], 'cleared'));
+  return `<details class="sumCleared"><summary>Cleared (${list.length})</summary>${sTable(['Item','Amount',''], rows)}</details>`;
+}
 /* Everything for one year, computed once per render. */
 function sumModel(year){
   const Y=String(year);
@@ -14657,9 +14681,12 @@ function sumModel(year){
   const months=Array.from({length:12}, month);
   const years={}; years[new Date().getFullYear()]=true;
   const seeYear=iso=>{ const y=Number(String(iso||'').slice(0,4)); if(y>2000) years[y]=true; };
-  const payments=[], receipts=[], passthrough=[], mileage=[], payouts=[];
+  const payments=[], receipts=[], passthrough=[], mileage=[], payouts=[], cleared=[];
   const jobs={};
-  const job=wo=>jobs[wo.id] || (jobs[wo.id]={wo, income:0, reimbIn:0, expenses:0, passthrough:0, contractor:0, miles:0, mileDed:0, hours:0, done:null});
+  /* Anything cleared from a Summary list stops counting; it is kept in a
+     Cleared list on its tab so it can be put back. */
+  const clr=(tab, obj, field, row)=>cleared.push(Object.assign({tab, ref:sumRef(obj), field}, row));
+  const job=wo=>jobs[wo.id] || (jobs[wo.id]={wo, ref:sumRef(wo), income:0, reimbIn:0, expenses:0, passthrough:0, contractor:0, miles:0, mileDed:0, hours:0, done:null});
   let noAmount=0;
   const veh=vehMethod();
   /* The part of a receipt that counts as a deduction: none until it has a
@@ -14667,9 +14694,11 @@ function sumModel(year){
   const deductPart=(cat, amount)=>!cat ? 0 : cat==='meals' ? amount*0.5 : (cat==='fuel'||cat==='vehicle') ? (veh==='actual'?amount:0) : amount;
   (DB.workOrders||[]).forEach(wo=>{
     const c=wo.customer||{};
+    if(wo.sumCleared){ clr('jobs', wo, 'sumCleared', {date:'', name:c.name||'(No name)', sub:'#'+woCode(wo), amount:null, woId:wo.id}); return; }
     (wo.payments||[]).forEach(p=>{
       seeYear(p.date);
       if(!inY(p.date)) return;
+      if(p.sumCleared){ clr('income', p, 'sumCleared', {date:p.date, name:c.name||'(No name)', sub:(p.type==='reimb'?'Reimbursement':'Payment')+(p.method?' · '+p.method:''), amount:p.amount, woId:wo.id}); return; }
       const reimb=p.type==='reimb';
       payments.push({date:p.date, wo, customer:c.name||'', method:p.method||'', reimb, amount:sR2(p.amount), note:p.note||'', id:p.id});
       const m=months[mIdx(p.date)];
@@ -14682,8 +14711,11 @@ function sumModel(year){
       if(!isR && !isRb && !isCov) return;
       seeYear(iso);
       if(!inY(iso)) return;
+      const flag=part=>part==='amount2' ? 'sumCleared2' : part==='pt' ? 'sumClearedPt' : 'sumCleared';
+      const gone=(part, amount, sub)=>{ if(!d[flag(part)]) return false; clr('expenses', d, flag(part), {date:iso, name:c.name||'(No name)', sub:(d.name||'')+(sub?' · '+sub:''), amount, woId:wo.id}); return true; };
       const add=(amount, pre, cat, part)=>{
-        receipts.push({date:iso, wo, customer:c.name||'', name:d.name||'', amount:sR2(amount), pre:(typeof pre==='number'?sR2(pre):null), cat:cat||'', docId:d.id, part});
+        if(gone(part, amount, 'Receipt')) return;
+        receipts.push({date:iso, wo, customer:c.name||'', name:d.name||'', amount:sR2(amount), pre:(typeof pre==='number'?sR2(pre):null), cat:cat||'', docId:d.id, part, ref:sumRef(d), field:flag(part)});
         const m=months[mIdx(iso)];
         m.expenses+=amount;
         m.deductible+=deductPart(cat, amount);
@@ -14695,15 +14727,17 @@ function sumModel(year){
         if(typeof d.amount==='number') add(d.amount, null, d.cat, 'amount'); else noAmount++;
       } else if(isRb){
         if(typeof d.amount==='number'){
-          passthrough.push({date:iso, wo, customer:c.name||'', name:d.name||'', kind:'Reimbursable Purchase', amount:sR2(d.amount)});
-          job(wo).passthrough+=d.amount;
+          if(!gone('pt', d.amount, 'Reimbursable Purchase')){
+            passthrough.push({date:iso, wo, customer:c.name||'', name:d.name||'', kind:'Reimbursable Purchase', amount:sR2(d.amount), ref:sumRef(d), field:'sumClearedPt'});
+            job(wo).passthrough+=d.amount;
+          }
         } else noAmount++;
         if(d.tag2==='Receipt'){
           if(typeof d.amount2==='number') add(d.amount2, d.amount2Pre, d.cat2, 'amount2'); else noAmount++;
         }
       } else if(isCov){
-        if(typeof d.amount==='number'){
-          passthrough.push({date:iso, wo, customer:c.name||'', name:d.name||'', kind:'Covered Receipt', amount:sR2(d.amount)});
+        if(typeof d.amount==='number' && !gone('pt', d.amount, 'Covered Receipt')){
+          passthrough.push({date:iso, wo, customer:c.name||'', name:d.name||'', kind:'Covered Receipt', amount:sR2(d.amount), ref:sumRef(d), field:'sumClearedPt'});
           job(wo).passthrough+=d.amount;
         }
       }
@@ -14715,15 +14749,16 @@ function sumModel(year){
       const h=dayLogHours(log);
       const m=months[mIdx(iso)];
       if(h!=null){ m.hours+=h; job(wo).hours+=h; }
-      const drive=(miles, purpose, by)=>{
+      const drive=(miles, purpose, by, src)=>{
         if(typeof miles!=='number' || !(miles>0)) return;
         const rate=mileRateOn(iso), ded=sR2(miles*rate);
-        mileage.push({date:iso, wo, customer:c.name||'', address:c.address||'', purpose, miles, rate, ded, by:by||''});
+        if(src && src.sumCleared){ clr('vehicle', src, 'sumCleared', {date:iso, name:c.name||'(No name)', sub:purpose+' · '+miles+' mi', amount:ded, woId:wo.id}); return; }
+        mileage.push({date:iso, wo, customer:c.name||'', address:c.address||'', purpose, miles, rate, ded, by:by||'', ref:src?sumRef(src):null});
         m.miles+=miles; m.mileDed+=ded;
         job(wo).miles+=miles; job(wo).mileDed+=ded;
       };
-      logSessions(log).forEach(s=>drive(s.miles, entry && entry.type==='presite' ? 'Pre-site inspection' : 'Job work', s.in && s.in.by));
-      logTrips(log).forEach(t=>drive(t.miles, 'Additional trip', t.by));
+      logSessions(log).forEach(s=>drive(s.miles, entry && entry.type==='presite' ? 'Pre-site inspection' : 'Job work', s.in && s.in.by, s));
+      logTrips(log).forEach(t=>drive(t.miles, 'Additional trip', t.by, t));
     });
     if(inJobHistoryList(wo) && wo.movedToHistoryAt){
       const iso=isoOfMs(wo.movedToHistoryAt);
@@ -14739,8 +14774,10 @@ function sumModel(year){
     seeYear(p.date);
     if(!inY(p.date)) return;
     const wo=p.woId ? getWO(p.woId) : null;
+    if(wo && wo.sumCleared) return;
     const kind=p.kind || defaultPayoutKind(p.payee);
-    payouts.push(Object.assign({}, p, {kind, wo, amount:sR2(p.amount)}));
+    if(p.sumCleared){ clr('payouts', p, 'sumCleared', {date:p.date, name:p.payee==='Other'?(p.other||'Other'):p.payee, sub:payoutKindName(kind), amount:p.amount}); return; }
+    payouts.push(Object.assign({}, p, {kind, wo, amount:sR2(p.amount), ref:sumRef(p)}));
     const m=months[mIdx(p.date)];
     m[kind]+=p.amount||0;
     if(wo && kind==='contractor') job(wo).contractor+=p.amount||0;
@@ -14809,12 +14846,13 @@ function sumModel(year){
     /* Only jobs that count as Completed, whether that was worked out or set
        by hand. A job marked Not Completed never shows here. */
     const finished = (w.invoiceSent || w.jobComplete || inJobHistoryList(w)) && historyOutcome(w).key==='done';
-    return finished && !w.noPayCleared && !(w.payments||[]).some(p=>p.type!=='reimb' && p.amount>0);
+    return finished && !w.noPayCleared && !w.sumCleared && !(w.payments||[]).some(p=>p.type!=='reimb' && p.amount>0);
   });
+  (DB.workOrders||[]).forEach(w=>{ if(w.noPayCleared && !w.sumCleared) clr('income', w, 'noPayCleared', {date:'', name:(w.customer||{}).name||'(No name)', sub:'Finished job with no payment logged', amount:null, woId:w.id}); });
   return {year, months, T, payments:payments.sort((a,b)=>a.date.localeCompare(b.date)),
     receipts:receipts.sort((a,b)=>a.date.localeCompare(b.date)), passthrough:passthrough.sort((a,b)=>a.date.localeCompare(b.date)),
     mileage, payouts:payouts.sort((a,b)=>String(a.date).localeCompare(String(b.date))), jobs:Object.values(jobs), byCat, byPayee:Object.values(byPayee).sort((a,b)=>b.amount-a.amount),
-    lines, uncategorized, totalExp, cogs, net, vehStd, vehAct, vehicle, veh, periods, noAmount, uncatCount, unlogged,
+    lines, uncategorized, totalExp, cogs, net, vehStd, vehAct, vehicle, veh, periods, noAmount, uncatCount, unlogged, cleared,
     years:Object.keys(years).map(Number).sort((a,b)=>a-b), monthDeduct};
 }
 
@@ -15060,14 +15098,7 @@ function sumReturnCheck(closedWo){
 /* Takes a job off the no-payment list without logging an amount. */
 function sumClearUnpaid(id){
   const w=getWO(id); if(!w) return;
-  askYesNo(`Clear ${(w.customer||{}).name||'this job'} from the list without logging a payment?`, ok=>{
-    if(!ok) return;
-    w.noPayCleared=true;
-    addAdminLog(w, 'Cleared from Finished Jobs With No Payment Logged.');
-    saveDB(DB);
-    renderSummary();
-    toast('Cleared.');
-  }, {yes:'Clear', no:'Cancel'});
+  SUM_REFS.push(w); sumClear(SUM_REFS.length-1, 'noPayCleared');
 }
 /* The newest document labeled Invoice on a job. */
 function sumInvoiceDoc(w){
@@ -15188,7 +15219,7 @@ function sumIncomeHTML(M){
   });
   const methodRows=Object.keys(byMethod).sort((a,b)=>byMethod[b]-byMethod[a]).map(k=>sTr([esc(k), sMoney(byMethod[k])]));
   const custRows=Object.keys(byCust).sort((a,b)=>byCust[b].amount-byCust[a].amount).map(k=>sTr([esc(k), Object.keys(byCust[k].jobs).length, sMoney(byCust[k].amount)]));
-  const payRows=M.payments.slice().reverse().map(p=>sTr([esc(isoShow(p.date)), `<button type="button" class="sumLink" onclick="sumOpenJob(${p.wo.id},true)">${esc(p.customer||'(No name)')}</button>`, esc(p.method)+(p.reimb?' <span class="sumTag">Reimb.</span>':''), sMoney(p.amount), `<button type="button" class="editLink" onclick="editPayment(${p.wo.id},'${p.id}','sum')">Edit</button>`]));
+  const payRows=M.payments.slice().reverse().map(p=>sTr([esc(isoShow(p.date)), `<button type="button" class="sumLink" onclick="sumOpenJob(${p.wo.id},true)">${esc(p.customer||'(No name)')}</button>`, esc(p.method)+(p.reimb?' <span class="sumTag">Reimb.</span>':''), sMoney(p.amount), `<span class="sumRowActs"><button type="button" class="editLink" onclick="editPayment(${p.wo.id},'${p.id}','sum')">Edit</button>${sumClearBtn(sumRef((p.wo.payments||[]).find(x=>x.id===p.id)))}</span>`]));
   const unRows=M.unlogged.map(w=>{ const inv=sumInvoiceDoc(w);
     return sTr([`<button type="button" class="sumLink sumInvLink" onclick="${inv?`viewDoc(${w.id},'${inv.id}')`:`sumPickInvoice(${w.id})`}">${inv?icon('file'):''}${esc((w.customer||{}).name||'(No name)')}</button>`,
       `<button type="button" class="sumLink" onclick="sumOpenJob(${w.id},true)">#${esc(woCode(w))}</button>`, esc(stageLabelFor(w)), `<span class="sumRowActs"><button type="button" class="editLink" onclick="editPayment(${w.id},null,'sum')">+ Add</button><button type="button" class="editLink sumClear" onclick="sumClearUnpaid(${w.id})">Clear</button></span>`]); });
@@ -15200,7 +15231,8 @@ function sumIncomeHTML(M){
     ${sumH('By Method')}${sTable(['Method','Amount'], methodRows, sTr(['Total', sMoney(M.T.income)],'tot'))}
     ${sumH('By Customer')}${sTable(['Customer','Jobs','Amount'], custRows)}
     ${sumH('Payments')}${sTable(['Date','Customer','Method','Amount',''], payRows)}
-    ${M.unlogged.length ? sumH('Finished Jobs With No Payment Logged')+sTable(['Customer','Job','Stage',''], unRows) : ''}`;
+    ${M.unlogged.length ? sumH('Finished Jobs With No Payment Logged')+sTable(['Customer','Job','Stage',''], unRows) : ''}
+    ${sumClearedHTML(M,'income')}`;
 }
 function sumExpensesHTML(M){
   const cats=EXP_CATS.map(c=>c[0]).concat(['']).filter(k=>M.byCat[k]);
@@ -15210,8 +15242,8 @@ function sumExpensesHTML(M){
   const rRows=list.map(r=>sTr([esc(isoShow(r.date)), `<button type="button" class="sumLink" onclick="sumOpenJob(${r.wo.id})">${esc(r.customer||'(No name)')}</button><div class="sumSub">${esc(r.name)}</div>`,
     `<select class="catSel sm${r.cat?'':' none'}" aria-label="Category" onchange="setReceiptCat(${r.wo.id},'${r.docId}','${r.part}',this.value)">
       <option value="" ${!r.cat?'selected':''}>Uncategorized</option>${EXP_CATS.map(([k,l])=>`<option value="${k}" ${r.cat===k?'selected':''}>${esc(l)}</option>`).join('')}</select>`,
-    sMoney(r.amount)]));
-  const ptRows=M.passthrough.slice().reverse().map(p=>sTr([esc(isoShow(p.date)), `<button type="button" class="sumLink" onclick="sumOpenJob(${p.wo.id})">${esc(p.customer||'(No name)')}</button><div class="sumSub">${esc(p.name)}</div>`, esc(p.kind), sMoney(p.amount)]));
+    sMoney(r.amount), sumClearBtn(r.ref, r.field)]));
+  const ptRows=M.passthrough.slice().reverse().map(p=>sTr([esc(isoShow(p.date)), `<button type="button" class="sumLink" onclick="sumOpenJob(${p.wo.id})">${esc(p.customer||'(No name)')}</button><div class="sumSub">${esc(p.name)}</div>`, esc(p.kind), sMoney(p.amount), sumClearBtn(p.ref, p.field)]));
   const ptTotal=sR2(M.passthrough.reduce((t,p)=>t+p.amount,0));
   return `<div class="sumTiles">
       ${sumTile('Expenses', sMoney(M.T.expenses))}
@@ -15221,14 +15253,15 @@ function sumExpensesHTML(M){
     </div>
     ${sumH('By Category')}${sTable(['Category','Schedule C','Count','Sales Tax','Amount'], catRows, sTr(['Total','', M.receipts.length, '', sMoney(M.T.expenses)],'tot'))}
     ${sumH('Receipts', `<div class="segSwitch small"><button type="button" class="${!filt?'on':''}" onclick="SUM.expFilter='';renderSummary()">All</button><button type="button" class="${filt?'on':''}" onclick="SUM.expFilter='uncat';renderSummary()">Uncategorized</button></div>`)}
-    ${sTable(['Date','Job','Category','Amount'], rRows, null, 'rcpt')}
+    ${sTable(['Date','Job','Category','Amount',''], rRows, null, 'rcpt')}
     ${sumH('Paid By Others')}
-    ${sTable(['Date','Job','Type','Amount'], ptRows, M.passthrough.length?sTr(['Total','','',sMoney(ptTotal)],'tot'):null)}`;
+    ${sTable(['Date','Job','Type','Amount',''], ptRows, M.passthrough.length?sTr(['Total','','',sMoney(ptTotal),''],'tot'):null)}
+    ${sumClearedHTML(M,'expenses')}`;
 }
 function sumVehicleHTML(M){
   const T=M.T;
   const monthRows=M.months.map((m,k)=>sTr([MONTHS[k], sMiles(m.miles), sMoneyOr(m.mileDed)], m.miles?'':'empty'));
-  const logRows=M.mileage.slice().reverse().map(x=>sTr([esc(isoShow(x.date)), `<button type="button" class="sumLink" onclick="sumOpenJob(${x.wo.id})">${esc(x.customer||'(No name)')}</button><div class="sumSub">${esc(x.address)}</div>`, esc(x.purpose), sMiles(x.miles), sMoney(x.ded)]));
+  const logRows=M.mileage.slice().reverse().map(x=>sTr([esc(isoShow(x.date)), `<button type="button" class="sumLink" onclick="sumOpenJob(${x.wo.id})">${esc(x.customer||'(No name)')}</button><div class="sumSub">${esc(x.address)}</div>`, esc(x.purpose), sMiles(x.miles), sMoney(x.ded), x.ref!=null?sumClearBtn(x.ref):'']));
   const rates=mileRates();
   const custom=(DB.calc && Array.isArray(DB.calc.mileRates)) ? DB.calc.mileRates.map(r=>r[0]) : [];
   const rateRows=rates.map(([d,r])=>sTr([esc(isoShow(d)), (r*100).toFixed(1)+'¢', custom.includes(d) ? `<button type="button" class="editLink" onclick="removeMileRate('${d}')">Remove</button>` : '']));
@@ -15244,7 +15277,8 @@ function sumVehicleHTML(M){
       ${sumTile('Line 9 Car & Truck', sMoney(M.vehicle), 'wide inc')}
     </div>
     ${sumH('By Month')}${sTable(['Month','Miles','Deduction'], monthRows, sTr(['Total', sMiles(T.miles)||'0', sMoney(T.mileDed)],'tot'))}
-    ${sumH('Mileage Log')}${sTable(['Date','Job','Purpose','Miles','Deduction'], logRows)}
+    ${sumH('Mileage Log')}${sTable(['Date','Job','Purpose','Miles','Deduction',''], logRows)}
+    ${sumClearedHTML(M,'vehicle')}
     ${sumH('IRS Mileage Rates')}${sTable(['Starts','Per Mile',''], rateRows)}
     <div class="mrAdd">
       <label class="moneyFld"><span>Starts</span><input id="mrDate" type="date"></label>
@@ -15256,7 +15290,7 @@ function sumVehicleHTML(M){
 function sumPayoutsHTML(M){
   const T=M.T;
   const payeeRows=M.byPayee.map(b=>sTr([esc(b.name)+(b.needs1099?' <span class="sumTag warn">1099-NEC</span>':''), esc(payoutKindName(b.kind)), b.count, sMoney(b.amount)]));
-  const rows=M.payouts.slice().reverse().map(p=>sTr([esc(isoShow(p.date)), esc(p.payee==='Other'?(p.other||'Other'):p.payee)+`<div class="sumSub">${esc(payoutKindName(p.kind))}${p.wo?' &middot; '+esc((p.wo.customer||{}).name||'')+' #'+esc(woCode(p.wo)):''}${p.note?' &middot; '+esc(p.note):''}</div>`, esc(p.method||''), sMoney(p.amount), `<button type="button" class="editLink" onclick="editPayout('${p.id}')">Edit</button>`]));
+  const rows=M.payouts.slice().reverse().map(p=>sTr([esc(isoShow(p.date)), esc(p.payee==='Other'?(p.other||'Other'):p.payee)+`<div class="sumSub">${esc(payoutKindName(p.kind))}${p.wo?' &middot; '+esc((p.wo.customer||{}).name||'')+' #'+esc(woCode(p.wo)):''}${p.note?' &middot; '+esc(p.note):''}</div>`, esc(p.method||''), sMoney(p.amount), `<span class="sumRowActs"><button type="button" class="editLink" onclick="editPayout('${p.id}')">Edit</button>${sumClearBtn(p.ref)}</span>`]));
   return `<div class="sumAddRow"><button type="button" class="btn" onclick="editPayout()">+ Add Payout</button></div>
     <div class="sumTiles">
       ${sumTile('Contract Labor', sMoney(T.contractor))}
@@ -15265,14 +15299,15 @@ function sumPayoutsHTML(M){
       ${sumTile('Payouts', M.payouts.length)}
     </div>
     ${sumH('By Person')}${sTable(['Paid To','Type','Count','Total'], payeeRows)}
-    ${sumH('Payouts')}${sTable(['Date','Paid To','Method','Amount',''], rows)}`;
+    ${sumH('Payouts')}${sTable(['Date','Paid To','Method','Amount',''], rows)}
+    ${sumClearedHTML(M,'payouts')}`;
 }
 function sumJobsHTML(M){
   const list=M.jobs.slice().sort((a,b)=>(b.income-a.income) || ((b.wo.id||0)-(a.wo.id||0)));
   const rows=list.map(j=>{
     const ded=sR2(j.expenses+j.contractor+(M.veh==='standard'?j.mileDed:0));
     return sTr([`<button type="button" class="sumLink" onclick="sumOpenJob(${j.wo.id})">${esc((j.wo.customer||{}).name||'(No name)')}</button><div class="sumSub">#${esc(woCode(j.wo))}${j.done===true?' &middot; Completed':j.done===false?' &middot; Not Completed':''}</div>`,
-      sMoneyOr(j.income), sMoneyOr(j.expenses), sMoneyOr(j.contractor), sMiles(j.miles), sHours(j.hours), (j.income||ded)?sMoney(sR2(j.income-ded)):'']);
+      sMoneyOr(j.income), sMoneyOr(j.expenses), sMoneyOr(j.contractor), sMiles(j.miles), sHours(j.hours), (j.income||ded)?sMoney(sR2(j.income-ded)):'', sumClearBtn(j.ref)]);
   });
   return `<div class="sumTiles">
       ${sumTile('Completed', M.T.done, 'done')}
@@ -15280,7 +15315,8 @@ function sumJobsHTML(M){
       ${sumTile('Jobs With Activity', M.jobs.length)}
       ${sumTile('Avg Income Per Paid Job', sMoney(M.jobs.filter(j=>j.income>0).length ? M.T.income/M.jobs.filter(j=>j.income>0).length : 0))}
     </div>
-    ${sumH('By Job')}${sTable(['Job','Income','Expenses','Labor','Miles','Hours','Net'], rows)}`;
+    ${sumH('By Job')}${sTable(['Job','Income','Expenses','Labor','Miles','Hours','Net',''], rows)}
+    ${sumClearedHTML(M,'jobs')}`;
 }
 function sumTaxesHTML(M){
   const lineRows=M.lines.map(([n,l,v,cls])=>sTr([esc(n), esc(l), sMoney(v)], cls||''));
@@ -15306,6 +15342,7 @@ function sumTaxesHTML(M){
 }
 function renderSummary(){
   if(!SUM.year) SUM.year=new Date().getFullYear();
+  SUM_REFS=[];
   const M=sumModel(SUM.year), ys=M.years, i=ys.indexOf(SUM.year);
   const body={overview:sumOverviewHTML, income:sumIncomeHTML, expenses:sumExpensesHTML, vehicle:sumVehicleHTML, payouts:sumPayoutsHTML, jobs:sumJobsHTML, taxes:sumTaxesHTML}[SUM.tab] || sumOverviewHTML;
   const prevBody=document.querySelector('#sumModal .modalBody');
