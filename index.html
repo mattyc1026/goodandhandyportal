@@ -4936,13 +4936,18 @@ html.hc .woNext{color:var(--hc-fg);}
 }
 .dashToggle:hover{background:rgba(255,255,255,.14);}
 .dashToggle svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none;}
+/* Closed, the panel is also hidden, not just slid off screen. Safari on
+   iPhone otherwise stops drawing the dashboard inside it after the first
+   close, leaving an invisible panel whose links still work when tapped. */
 #dashPanel{
   position:fixed;top:0;left:0;bottom:0;width:var(--dashW);
   background:#0f2a47;z-index:40;
-  transform:translateX(-100%);transition:transform .25s ease;
+  transform:translateX(-100%);transition:transform .25s ease, visibility 0s linear .25s;
+  visibility:hidden;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;
   box-shadow:2px 0 18px rgba(0,0,0,.25);
 }
-#dashPanel iframe{display:block;width:100%;height:100%;border:0;}
+body.dashOpen #dashPanel{visibility:visible;transition:transform .25s ease, visibility 0s;}
+#dashPanel iframe{display:block;width:100%;height:100%;border:0;transform:translateZ(0);}
 #appScreen{transition:margin-left .25s ease;}
 #dashBackdrop{display:none;}
 @media (min-width:901px){
@@ -6086,7 +6091,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112656;
+var APP_BUILD=2026112657;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -13809,10 +13814,12 @@ function storageUsedNow(){
    an exported or synced record reads the same everywhere. */
 /* Covered Receipt: kept for the job's records, but someone else paid it, so
    the expenses calculator leaves it out. */
-const DOC_TAGS=['Pre-Site','Before','During','After','Pre-Existing Damage','Damage/Issue','Receipt','Covered Receipt','Reimbursement','Estimate','Invoice'];
+const DOC_TAGS=['Pre-Site','Before','During','After','Pre-Existing Damage','Damage/Issue','Receipt','Covered Receipt','Reimbursement','Estimate','Change Order','Invoice'];
 /* A PDF with "estimate" in its name is labeled Estimate when it is added. */
 function looksLikeEstimate(name, type){ return /estimate/i.test(name||'') && (/pdf/i.test(type||'') || /\.pdf$/i.test(name||'')); }
 /* A PDF named as an invoice gets the Invoice label on upload. */
+/* A PDF named as a change order gets the Change Order label on upload. */
+function looksLikeChangeOrder(name, type){ return /change[\s_-]*order/i.test(name||'') && (/pdf/i.test(type||'') || /\.pdf$/i.test(name||'')); }
 function looksLikeInvoice(name, type){ return /invoice/i.test(name||'') && (/pdf/i.test(type||'') || /\.pdf$/i.test(name||'')); }
 /* Every estimate in a job's Docs, newest first: labeled Estimate, or an
    unlabeled PDF named as one. */
@@ -17175,7 +17182,7 @@ async function handleDocUpload(id, inputEl, opts){
         wo.docs.push({
           id: docId, name: name, type: file.type||'', size: blob.size,
           url, storagePath, uploadedBy: CURRENT_USER.displayName, date: ts.date, uploadedAt: Date.now(),
-          tag: DOC_TAGS.includes(opts.tag) ? opts.tag : (looksLikeEstimate(file.name, file.type) ? 'Estimate' : looksLikeInvoice(file.name, file.type) ? 'Invoice' : ''),
+          tag: DOC_TAGS.includes(opts.tag) ? opts.tag : (looksLikeChangeOrder(file.name, file.type) ? 'Change Order' : looksLikeEstimate(file.name, file.type) ? 'Estimate' : looksLikeInvoice(file.name, file.type) ? 'Invoice' : ''),
           ...(opts.extraFor ? (opts.extraFor(file.name)||{}) : {})
         });
         addedIds.push(docId);
@@ -22992,10 +22999,18 @@ if(window.GH_TRAINING){
   const frame=document.getElementById('dashFrame');
   const btn=document.getElementById('dashToggle');
 
+  /* Makes Safari draw the dashboard again each time the panel opens. */
+  function repaint(){
+    if(!frame) return;
+    frame.style.opacity='0.99';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ frame.style.opacity=''; }));
+    setTimeout(()=>{ frame.style.opacity='0.99'; requestAnimationFrame(()=>{ frame.style.opacity=''; }); }, 300);
+  }
   window.setDashOpen=function(open){
     document.body.classList.toggle('dashOpen', !!open);
     if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     if(open && frame && !frame.getAttribute('src')) frame.setAttribute('src', DASH_URL);
+    else if(open) repaint();
     if(!isPhone()){ try{ localStorage.setItem(KEY, open ? '1' : '0'); }catch(e){} }
   };
 
