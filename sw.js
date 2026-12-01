@@ -74,3 +74,31 @@ self.addEventListener('fetch', e=>{
     })());
   }
 });
+
+// Notifications sent by the portal's notification service.
+self.addEventListener('push', e=>{
+  let d={};
+  try{ d=e.data ? e.data.json() : {}; }catch(err){ d={body: e.data ? e.data.text() : ''}; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Good & Handy', {
+    body: d.body || '',
+    tag: d.tag || undefined,
+    renotify: !!d.tag,
+    icon: PAGE+'apple-touch-icon.png?v=2',
+    badge: PAGE+'apple-touch-icon.png?v=2',
+    data: {woId: d.woId || null}
+  }));
+});
+self.addEventListener('notificationclick', e=>{
+  e.notification.close();
+  const woId=e.notification.data && e.notification.data.woId;
+  e.waitUntil((async()=>{
+    const wins=await clients.matchAll({type:'window', includeUncontrolled:true});
+    const win=wins.find(w=>w.url.indexOf(PAGE)===0);
+    if(win){
+      await win.focus();
+      if(woId) win.postMessage({type:'open_wo', woId});
+      return;
+    }
+    await clients.openWindow(PAGE+(woId ? '?wo='+woId : ''));
+  })());
+});
