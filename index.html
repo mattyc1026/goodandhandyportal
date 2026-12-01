@@ -4534,6 +4534,18 @@ header.top .brand{display:flex;align-items:center;gap:12px;}
 .umRow.hidden{display:none;}
 .umBack{color:var(--navy);border-bottom:1px solid var(--line);border-radius:0;margin-bottom:4px;}
 .umBack .umChev{width:15px;height:15px;}
+.settingsRow.notifOpen{width:100%;border:0;border-bottom:1px solid var(--line-soft);background:none;font:inherit;cursor:pointer;text-align:left;justify-content:flex-start;gap:8px;}
+.settingsRow.notifOpen span{flex:1;}
+.settingsRow.notifOpen:hover{background:var(--well);}
+.notifOpen .notifState{font-size:.8em;font-weight:600;color:var(--muted);}
+.notifOpen .umChev{width:15px;height:15px;transform:rotate(180deg);color:var(--muted);}
+.notifMenu{width:min(360px, calc(100vw - 24px));min-width:0;}
+.notifMenu .rolodexBtn{flex-shrink:0;min-width:54px;padding:0 12px;border-radius:999px;font:inherit;font-size:.8em;font-weight:700;color:var(--ink);}
+.notifMenu .rolodexBtn.on{color:#fff;}
+.notifMenu .notifGroup{padding-top:12px;}
+.notifMenu .notifGroup span{font-weight:700;}
+.notifMenu .notifItem{padding-left:22px;}
+.notifMenu .notifItem span{font-weight:500;}
 html.dark .umBack{color:var(--ink);}
 .textSizeRow{flex-direction:column;align-items:stretch !important;gap:8px !important;}
 .tsMarks{display:flex;justify-content:space-between;align-items:flex-end;padding:0 3px;color:var(--muted);}
@@ -5191,6 +5203,18 @@ window._bootSafety = setTimeout(function(){
             <button class="editLink" onclick="openErrorLog()">Open</button>
           </div>
         </div>
+        <div class="settingsMenu subMenu notifMenu" id="notifMenu">
+          <button type="button" class="umBack" onclick="openSubMenu('settingsMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Notifications</span></button>
+          <div class="settingsRow notifGroup"><span>Job Alerts</span><button class="hcToggleBtn rolodexBtn" data-pgroup="job" onclick="togglePushGroup('job')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Job Scheduled</span><button class="hcToggleBtn rolodexBtn" data-pkey="sched" onclick="togglePushPref('sched')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Job Rescheduled</span><button class="hcToggleBtn rolodexBtn" data-pkey="resched" onclick="togglePushPref('resched')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Date Changed, Added, or Removed</span><button class="hcToggleBtn rolodexBtn" data-pkey="dates" onclick="togglePushPref('dates')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Time Changed</span><button class="hcToggleBtn rolodexBtn" data-pkey="times" onclick="togglePushPref('times')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifGroup"><span>Days Off</span><button class="hcToggleBtn rolodexBtn" data-pgroup="off" onclick="togglePushGroup('off')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Employee Days Off</span><button class="hcToggleBtn rolodexBtn" data-pkey="off" onclick="togglePushPref('off')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Business Closed or Hours Changed</span><button class="hcToggleBtn rolodexBtn" data-pkey="biz" onclick="togglePushPref('biz')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifGroup"><span>Follow-Up Due</span><button class="hcToggleBtn rolodexBtn" data-pkey="fu" onclick="togglePushPref('fu')" aria-pressed="false">Off</button></div>
+        </div>
         <div class="settingsMenu subMenu" id="settingsMenu">
           <button type="button" class="umBack" onclick="openSubMenu('userMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Settings</span></button>
           <div class="settingsRow textSizeRow">
@@ -5220,14 +5244,7 @@ window._bootSafety = setTimeout(function(){
             <span>Password</span>
             <button class="editLink" id="changePwBtn" onclick="closeSettingsMenus(); openChangePassword()">Change</button>
           </div>
-          <div class="settingsRow" id="pushRow">
-            <span>Notifications</span>
-            <button class="hcToggleBtn rolodexBtn" id="pushBtn" onclick="togglePush()" aria-pressed="false">Off</button>
-          </div>
-          <div class="settingsRow hidden" id="pushFuRow">
-            <span>Follow-Up Due</span>
-            <button class="hcToggleBtn rolodexBtn" id="pushFuBtn" onclick="togglePushFollowUps()" aria-pressed="false">Off</button>
-          </div>
+          <button type="button" class="settingsRow notifOpen" id="pushRow" onclick="openSubMenu('notifMenu'); syncPushBtn();"><span>Notifications</span><b class="notifState" id="pushState">Off</b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <div class="settingsRow" id="feedRow">
             <span>Phone Calendar</span>
             <button class="editLink" onclick="openPhoneCalendar()">Open</button>
@@ -6122,7 +6139,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026120103;
+var APP_BUILD=2026120104;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -7910,7 +7927,7 @@ function toggleRolodex(){
    closure, the portal writes a note to gh_portal/push/events; a small
    Firebase service sends it to every registered device except the ones
    belonging to whoever made the change, holding anything between 9 PM and
-   6 AM until 6 AM.
+   7 AM until 7 AM.
 --------------------------------------------------------------------- */
 const PUSH_KEY='BLwC1jfGUQbUKl2-_c8JgDRPgt3nl5jcXojvjsgArPoUXxpIaAp7wbmnjIQP_cMhWo5Z4UZGQ3bcd3xWwzNLLCE';
 function pushSupported(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
@@ -7925,36 +7942,45 @@ async function pushCurrentSub(){
   const reg=await navigator.serviceWorker.getRegistration();
   return reg ? reg.pushManager.getSubscription() : null;
 }
+/* What this device gets alerts for. Each switch is its own setting; the
+   Job Alerts and Days Off switches turn their whole group on or off. */
+const PUSH_GROUPS={job:['sched','resched','dates','times'], off:['off','biz']};
+const PUSH_ALL=['sched','resched','dates','times','off','biz','fu'];
+let PUSH_PREFS=null;
+function pushPrefs(){
+  if(PUSH_PREFS) return PUSH_PREFS;
+  try{ PUSH_PREFS=JSON.parse(localStorage.getItem('gh_push_prefs')||'null'); }catch(e){}
+  if(!PUSH_PREFS || typeof PUSH_PREFS!=='object'){
+    // A device that turned notifications on before there were choices keeps
+    // getting everything it got then.
+    let had=false; try{ had=localStorage.getItem('gh_push_had')==='1'; }catch(e){}
+    let fu=false; try{ fu=localStorage.getItem('gh_push_fu')==='1'; }catch(e){}
+    PUSH_PREFS=Object.fromEntries(PUSH_ALL.map(k=>[k, k==='fu' ? fu : had]));
+  }
+  return PUSH_PREFS;
+}
+function pushPrefsStore(){ try{ localStorage.setItem('gh_push_prefs', JSON.stringify(PUSH_PREFS)); }catch(e){} }
+function pushAnyOn(){ const p=pushPrefs(); return PUSH_ALL.some(k=>p[k]); }
+function pushSetBtn(b, on){ if(!b) return; b.setAttribute('aria-pressed', on?'true':'false'); b.classList.toggle('on', on); b.textContent=on?'On':'Off'; }
 async function syncPushBtn(){
-  const b=document.getElementById('pushBtn'); if(!b) return;
-  let on=false;
-  try{ on=!!(await pushCurrentSub()) && Notification.permission==='granted'; }catch(e){}
-  b.setAttribute('aria-pressed', on?'true':'false'); b.classList.toggle('on', on); b.textContent=on?'On':'Off';
-  const r=document.getElementById('pushFuRow'), f=document.getElementById('pushFuBtn');
-  if(r) r.classList.toggle('hidden', !on);
-  if(f){ const fu=on && pushFuOn(); f.setAttribute('aria-pressed', fu?'true':'false'); f.classList.toggle('on', fu); f.textContent=fu?'On':'Off'; }
+  let live=false;
+  try{ live=!!(await pushCurrentSub()) && Notification.permission==='granted'; }catch(e){}
+  const p=pushPrefs();
+  document.querySelectorAll('#notifMenu [data-pkey]').forEach(b=>pushSetBtn(b, live && !!p[b.dataset.pkey]));
+  document.querySelectorAll('#notifMenu [data-pgroup]').forEach(b=>pushSetBtn(b, live && PUSH_GROUPS[b.dataset.pgroup].some(k=>p[k])));
+  const st=document.getElementById('pushState'); if(st) st.textContent=(live && pushAnyOn()) ? 'On' : 'Off';
 }
-/* Follow-up due alerts are a per-device extra: a list of every follow-up
-   due, sent at 8 AM each day while any are due. */
-function pushFuOn(){ try{ return localStorage.getItem('gh_push_fu')==='1'; }catch(e){ return false; } }
-async function togglePushFollowUps(){
-  const next=!pushFuOn();
-  try{ localStorage.setItem('gh_push_fu', next?'1':'0'); }catch(e){}
-  try{
-    const sub=await pushCurrentSub();
-    if(sub) await pushSave(sub);
-    toast(next ? 'Follow-up due alerts on. They arrive at 8 AM.' : 'Follow-up due alerts off.');
-  }catch(e){ toast('Couldn\'t change follow-up alerts: '+(e && e.message || e)); }
-  syncPushBtn();
-}
-/* Keeps this device's entry pointing at whoever is signed in now. */
+/* Keeps this device's entry pointing at whoever is signed in now, with
+   its current choices. */
 async function pushSave(sub){
   const ref=pushSubsRef(), user=firebase.auth && firebase.auth().currentUser;
   if(!ref || !user || !CURRENT_USER || window.GH_TRAINING) return;
-  await ref.doc(await pushSubId(sub)).set({uid:user.uid, username:CURRENT_USER.username, sub:JSON.parse(JSON.stringify(sub)), followUps:pushFuOn(), ua:navigator.userAgent.slice(0,200), at:Date.now()});
+  const prefs=Object.assign({}, pushPrefs());
+  await ref.doc(await pushSubId(sub)).set({uid:user.uid, username:CURRENT_USER.username, sub:JSON.parse(JSON.stringify(sub)), prefs, followUps:!!prefs.fu, ua:navigator.userAgent.slice(0,200), at:Date.now()});
 }
-async function togglePush(){
-  const b=document.getElementById('pushBtn');
+/* Applies a change to the choices: signs the device up the first time
+   anything is turned on, and signs it off once everything is off. */
+async function pushApply(change){
   if(!pushSupported()){
     const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
     toast(iOS ? 'On iPhone, open the portal from its Home Screen icon to turn on notifications.' : 'This browser can\'t show notifications.');
@@ -7962,22 +7988,45 @@ async function togglePush(){
   }
   if(!pushSubsRef() || !(firebase.auth && firebase.auth().currentUser)){ toast('Turn on Sync first.'); return; }
   try{
-    const cur=await pushCurrentSub();
-    if(cur && Notification.permission==='granted'){
-      const id=await pushSubId(cur);
-      await cur.unsubscribe();
-      try{ await pushSubsRef().doc(id).delete(); }catch(e){}
-      toast('Notifications off on this device.');
+    let cur=await pushCurrentSub();
+    const live=!!cur && Notification.permission==='granted';
+    const prev=Object.assign({}, pushPrefs());
+    // Nothing shows as on while the device isn't signed up, so start clean.
+    if(!live) PUSH_ALL.forEach(k=>PUSH_PREFS[k]=false);
+    change(PUSH_PREFS);
+    if(pushAnyOn()){
+      if(!live){
+        const perm=await Notification.requestPermission();
+        if(perm!=='granted'){
+          PUSH_PREFS=prev; pushPrefsStore();
+          toast(perm==='denied' ? 'Notifications are blocked for the portal in this device\'s settings.' : 'Notifications not turned on.');
+          syncPushBtn(); return;
+        }
+        const reg=await navigator.serviceWorker.ready;
+        cur=cur || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:pushKeyBytes()});
+      }
+      pushPrefsStore();
+      try{ localStorage.setItem('gh_push_had','1'); }catch(e){}
+      await pushSave(cur);
     } else {
-      const p=await Notification.requestPermission();
-      if(p!=='granted'){ toast(p==='denied' ? 'Notifications are blocked for the portal in this device\'s settings.' : 'Notifications not turned on.'); syncPushBtn(); return; }
-      const reg=await navigator.serviceWorker.ready;
-      const sub=cur || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:pushKeyBytes()});
-      await pushSave(sub);
-      toast('Notifications on for this device.');
+      pushPrefsStore();
+      if(cur){
+        const id=await pushSubId(cur);
+        await cur.unsubscribe();
+        try{ await pushSubsRef().doc(id).delete(); }catch(e){}
+      }
     }
   }catch(e){ toast('Couldn\'t change notifications: '+(e && e.message || e)); }
   syncPushBtn();
+}
+async function pushIsLive(){ try{ return !!(await pushCurrentSub()) && Notification.permission==='granted'; }catch(e){ return false; } }
+async function togglePushPref(k){
+  const on=(await pushIsLive()) && !!pushPrefs()[k];
+  return pushApply(p=>{ p[k]=!on; });
+}
+async function togglePushGroup(g){
+  const on=(await pushIsLive()) && PUSH_GROUPS[g].some(k=>pushPrefs()[k]);
+  return pushApply(p=>PUSH_GROUPS[g].forEach(k=>p[k]=!on));
 }
 async function pushRefresh(){
   try{ const sub=await pushCurrentSub(); if(sub && Notification.permission==='granted') await pushSave(sub); }catch(e){}
@@ -7985,25 +8034,38 @@ async function pushRefresh(){
 }
 /* Writes one note for the notification service. Quietly does nothing when
    sync is off or in the practice portal. */
-function pushEvent(title, body, tag, woId){
+function pushEvent(title, body, tag, woId, kinds){
   try{
     const user=firebase.auth && firebase.auth().currentUser;
     if(!syncDb || !user || window.GH_TRAINING) return;
-    syncDb.collection('gh_portal').doc('push').collection('events').add({title, body, tag:tag||'', woId:woId||null, by:user.uid, byName:CURRENT_USER?CURRENT_USER.username:'', at:Date.now(), status:'new'}).catch(()=>{});
+    syncDb.collection('gh_portal').doc('push').collection('events').add({title, body, tag:tag||'', woId:woId||null, kinds:kinds||[], by:user.uid, byName:CURRENT_USER?CURRENT_USER.username:'', at:Date.now(), status:'new'}).catch(()=>{});
   }catch(e){}
 }
 function pushDayText(iso){ return new Date(iso+'T12:00:00').toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'}); }
 function pushTimeText(t){ return t ? formatTime12(t).replace(':00','') : ''; }
 function pushEntryText(e){ return `${pushDayText(e.startDate)}${e.startTime?`, ${pushTimeText(e.startTime)}${e.endTime?' – '+pushTimeText(e.endTime):''}`:''}`; }
-function pushSchedule(wo, kind, entries, extra){
+/* kinds: what changed, matching the switches: sched, resched, dates, times. */
+function pushSchedule(wo, kinds, entries, extra, title){
   const c=wo.customer||{};
   const list=(entries||[]).slice().sort((a,b)=>(a.startDate+(a.startTime||'')).localeCompare(b.startDate+(b.startTime||'')));
   const days=list.slice(0,3).map(pushEntryText).join('; ')+(list.length>3?` (+${list.length-3} more)`:'');
   const crew=[...new Set(list.flatMap(e=>e.crew||[]))];
   const what=(list[0] && list[0].type==='presite') ? 'Pre-Site' : 'Job';
-  const title=kind==='new' ? `${what} Scheduled` : `Schedule Changed`;
+  if(!title){
+    if(kinds.indexOf('sched')!==-1) title=`${what} Scheduled`;
+    else if(kinds.indexOf('resched')!==-1) title=`${what} Rescheduled`;
+    else if(kinds.indexOf('dates')!==-1 && kinds.indexOf('times')!==-1) title='Date and Time Changed';
+    else if(kinds.indexOf('dates')!==-1) title='Date Changed';
+    else title='Time Changed';
+  }
   const body=[c.name||'Work Order', extra||days, crew.length?crewNames(crew):''].filter(Boolean).join(' · ');
-  pushEvent(title, body, 'wo'+wo.id, wo.id);
+  pushEvent(title, body, 'wo'+wo.id, wo.id, kinds);
+}
+/* Whether a job (or pre-site) has been booked before, so booking it again
+   counts as rescheduled. */
+function pushBookedBefore(wo, type){
+  const word=(type==='presite'?'pre-site':'whole job')+' date';
+  return (wo.adminLog||[]).some(l=>l && typeof l.text==='string' && /^(Added|Changed a) /.test(l.text) && l.text.indexOf(word)!==-1);
 }
 function syncRolodexBtn(){
   const b=document.getElementById('rolodexBtn');
@@ -10430,7 +10492,7 @@ function saveDayOff(){
     const when=`${offDatesText(o)}`;
     const biz=D.who.some(w=>String(w).indexOf('business')!==-1);
     const names=D.who.map(w=>offWho(Object.assign({}, o, {who:w}))).join(', ');
-    pushEvent(biz ? (D.len==='part'?'Business Hours Changed':'Business Closed') : (D.id?'Day Off Changed':'Day Off'), `${names} · ${when}`, 'off');
+    pushEvent(biz ? (D.len==='part'?'Business Hours Changed':'Business Closed') : (D.id?'Day Off Changed':'Day Off'), `${names} · ${when}`, 'off', null, [biz?'biz':'off']);
   }catch(e){}
   closeDayOff();
   saveDB(DB);
@@ -10446,7 +10508,7 @@ function deleteDayOff(){
     if(!yes){ renderDayOff(); return; }
     DB.calc.daysOff=daysOffList().filter(x=>x.id!==D.id);
     DOFF=null;
-    pushEvent(o.who==='business' ? 'Business Closure Canceled' : 'Day Off Canceled', `${offWho(o)} · ${offDatesText(o)}`, 'off');
+    pushEvent(o.who==='business' ? 'Business Closure Canceled' : 'Day Off Canceled', `${offWho(o)} · ${offDatesText(o)}`, 'off', null, [o.who==='business'?'biz':'off']);
     saveDB(DB);
     feedSoon && feedSoon();
     renderMain();
@@ -10619,8 +10681,10 @@ function commitSchedule(wo, editing, days, startTime, endTime, allTimes, crew, o
   const logs={};
   if(editing) (editing.dayLogs||[]).forEach(l=>{ logs[l.date]=l; });
   const before=editing ? schedEntryLabel(editing) : '';
-  const sig=e=>[e.startDate,e.startTime,e.endTime].join('|');
-  const beforeSig=editing ? sig(editing) : '';
+  const pType=SCHED_TYPE;
+  const pDates=()=>[...new Set((wo.scheduleDates||[]).filter(d=>(d.type||'full')===pType).map(d=>d.startDate))].sort();
+  const pBefore=pDates(), pBooked=pushBookedBefore(wo, pType);
+  const pOld=editing ? {s:editing.startTime, e:editing.endTime} : null;
   /* One entry per day. When editing, the day being edited keeps its entry if
      it is still picked, otherwise the first picked day takes it over. */
   const keepAt=editing ? Math.max(0, days.indexOf(editing.startDate)) : -1;
@@ -10655,8 +10719,19 @@ function commitSchedule(wo, editing, days, startTime, endTime, allTimes, crew, o
   let moved = fromCal ? (SCHED_ADD_MORE ? '' : applyCalendarSchedNote(wo, entries)) : advanceOnSchedule(wo, SCHED_TYPE);
   if(editing && !moved) moved=unscheduleIfEmpty(wo);
   saveDB(DB);
-  if(!editing) pushSchedule(wo, 'new', entries);
-  else if(entries.length>1 || entries.some(e=>sig(e)!==beforeSig)) pushSchedule(wo, 'change', entries);
+  try{
+    const after=pDates();
+    if(!editing){
+      if(pBefore.length) pushSchedule(wo, ['dates'], entries, '', entries.length>1?'Dates Added':'Date Added');
+      else pushSchedule(wo, [pBooked?'resched':'sched'], entries);
+    } else {
+      const kinds=[];
+      const datesChanged=JSON.stringify(after)!==JSON.stringify(pBefore);
+      if(datesChanged) kinds.push(pBefore.some(d=>after.indexOf(d)!==-1) ? 'dates' : 'resched');
+      if(entries.some(e=>e.startTime!==pOld.s || e.endTime!==pOld.e)) kinds.push('times');
+      if(kinds.length) pushSchedule(wo, kinds, entries);
+    }
+  }catch(e){}
   if(fromCal || moved){ renderTabCounts(); if(moved) toast(moved); }
   const woId=wo.id;
   closeScheduleForm(true);
@@ -10698,7 +10773,7 @@ function removeWholeScheduleEntry(woId, dateId){
   const wo=getWO(woId);
   if(!wo) return;
   const gone=(wo.scheduleDates||[]).find(d=>d.id===dateId);
-  if(gone){ addAdminLog(wo, `Removed a ${schedEntryLabel(gone)}.`); pushSchedule(wo, 'change', [gone], `${pushEntryText(gone)} removed`); }
+  if(gone){ addAdminLog(wo, `Removed a ${schedEntryLabel(gone)}.`); pushSchedule(wo, ['dates'], [gone], `${pushEntryText(gone)} removed`, 'Date Removed'); }
   if(!Array.isArray(wo.tombstones)) wo.tombstones=[];
   wo.tombstones.push('d:'+dateId);
   wo.scheduleDates=(wo.scheduleDates||[]).filter(d=>d.id!==dateId);
@@ -10866,7 +10941,7 @@ function removeScheduleDays(woId, dateId, removed){
   if(SCHED_EDIT_ID===dateId){ SCHED_EDIT_ID=null; SCHED_INLINE=false; }
   const span=e=>formatDateDisplay(e.startDate)+(e.multiDay?' to '+formatDateDisplay(e.endDate):'');
   addAdminLog(wo, `Removed ${removed.map(formatDateDisplay).join(', ')} from a ${before}. Now booked: ${parts.map(span).join(' and ')}.`);
-  pushSchedule(wo, 'change', parts, `${removed.map(pushDayText).join(', ')} removed`);
+  pushSchedule(wo, ['dates'], parts, `${removed.map(pushDayText).join(', ')} removed`, removed.length>1?'Dates Removed':'Date Removed');
   saveDB(DB);
   renderWorkOrderModal(woId);
   renderMain();
