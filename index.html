@@ -4324,6 +4324,25 @@ html.dark .emPills button{color:var(--ink);}
 .emRow.swiping,.emRow.open{background:#d64545;}
 .emSwipeDel{position:absolute;top:0;right:0;bottom:0;width:96px;z-index:0;border:0;padding:0;background:#d64545;color:#fff;font:inherit;font-size:.78em;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;}
 .emSwipeDel .ic{width:20px;height:20px;}
+.emRow{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+.emRow.sel{border-color:var(--orange);box-shadow:0 0 0 2px color-mix(in srgb,var(--orange) 35%,transparent);}
+.emRow.sel .emRowSlide{background:color-mix(in srgb,var(--orange) 8%,var(--paper));}
+.emCheck{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--paper);display:grid;place-items:center;color:transparent;touch-action:none;}
+.emCheck .ic{width:20px;height:20px;stroke-width:3;}
+.emCheck.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+.emSelBar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:14px 16px 8px;}
+.emSelAllLbl{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-weight:800;font-size:.9em;color:var(--navy);cursor:pointer;}
+html.dark .emSelAllLbl{color:var(--ink);}
+.emSelAllLbl input{width:22px;height:22px;margin:0;accent-color:var(--orange);}
+.emSelGap{flex:1;}
+.emSelN{flex:0 0 auto;min-width:30px;height:30px;padding:0 9px;border-radius:999px;background:var(--orange);color:#fff;font-weight:800;font-size:.85em;display:grid;place-items:center;box-sizing:border-box;}
+.emSelDone{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--paper);color:var(--navy);font:inherit;font-weight:700;font-size:.88em;padding:7px 14px;border-radius:999px;cursor:pointer;}
+html.dark .emSelDone{color:var(--ink);}
+.emSelActs{justify-content:space-around;gap:4px;}
+.emSelAct{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border:0;background:none;color:var(--navy);font:inherit;font-size:.72em;font-weight:700;cursor:pointer;}
+html.dark .emSelAct{color:var(--ink);}
+.emSelAct .ic{width:22px;height:22px;}
+.emSelAct:disabled{opacity:.35;cursor:default;}
 .emRow.gone{margin-bottom:0;border-width:0;box-shadow:none;transition:height .22s ease, margin .22s ease;}
 @media (prefers-reduced-motion:reduce){ .emRowSlide,.emRow.gone{transition:none;} }
 .emRowMain{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:13px 14px 13px 15px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
@@ -6092,7 +6111,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112658;
+var APP_BUILD=2026112660;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -15859,6 +15878,7 @@ function openEmail(opts){
   if(gmailSignedIn() && !EM.compose) emLoad();
 }
 function closeEmail(){
+  EM.sel=null;
   /* Closing a half-written email keeps it, the way Gmail does. */
   if(EM.compose && emComposeDirty() && gmailSignedIn()){ emSaveDraft(true); return; }
   EM.compose=null; emFinishClose();
@@ -15922,9 +15942,9 @@ function renderEmail(){
   } else {
     head=`<div class="emHd"><div class="emHdTop"><div class="emHdTitles"><h2 class="emTitle">Email</h2><div class="emAcct">${esc(EM_ME||GMAIL_ACCOUNT)}</div></div>${X}</div>
       <label class="emSearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" enterkeyhint="search" id="emSearchInput" value="${esc(EM.folder==='search'?EM.q:'')}" placeholder="Search mail" aria-label="Search mail" onkeydown="if(event.key==='Enter'){event.preventDefault();emSearch(this.value);}else if(event.key==='Escape'){this.value='';emSearch('');}">${EM.folder==='search'?`<button type="button" class="emSearchX" onclick="emSearch('')" aria-label="Clear search">${icon('x')}</button>`:''}</label></div>
-      ${emPillsHTML()}`;
+      ${EM.sel ? emSelBarHTML() : emPillsHTML()}`;
     body=emListHTML();
-    foot=`<button type="button" class="emFab emNewBtn" onclick="emCompose({mode:'new'})">${icon('pencil')}Compose</button>`;
+    foot=EM.sel ? emSelActsHTML() : `<button type="button" class="emFab emNewBtn" onclick="emCompose({mode:'new'})">${icon('pencil')}Compose</button>`;
   }
   root.innerHTML=`
   <div class="overlay" id="emailModal" onclick="if(event.target===this)closeEmail()">
@@ -15942,6 +15962,8 @@ function renderEmail(){
   } else if(EM.scrollTop){ if(nb) nb.scrollTop=0; EM.scrollTop=false; }
   else if(nb && prev) nb.scrollTop=keep;
   emSizeFrames();
+  const sa=document.getElementById('emSelAll');
+  if(sa && EM.sel){ const n=EM.sel.size, tot=emSelKeys().length; sa.checked=!!tot && n===tot; sa.indeterminate=n>0 && n<tot; }
 }
 function emConnectHTML(){
   return `<div class="emConnect">
@@ -15975,11 +15997,13 @@ function emRowHTML(t, woId){
     t.files ? `<span class="emChip emChipFile">${icon('file')}File</span>` : ''
   ].join('');
   const canDel=!(woId ? (EM_WOF[woId]||'all')==='trash' : EM.folder==='trash');
-  return `<div class="emRow${t.unread?' unread':''}${t.starred?' starred':''}"${canDel?` data-swipe="${t.draft?'d:'+esc(t.draftId):'t:'+esc(t.id)}" data-wo="${woId||''}"`:''}>
+  const key=t.draft ? 'd:'+t.draftId : 't:'+t.id;
+  const selMode=!woId && EM.sel, on=selMode && EM.sel.has(key);
+  return `<div class="emRow${t.unread?' unread':''}${t.starred?' starred':''}${on?' sel':''}" data-key="${esc(key)}"${canDel&&!selMode?` data-swipe="${esc(key)}" data-wo="${woId||''}"`:''}>
     ${canDel?`<button type="button" class="emSwipeDel" tabindex="-1" onclick="emSwipeDelete(this.closest('.emRow'))">${icon('trash')}Delete</button>`:''}
     <div class="emRowSlide">
-    <button type="button" class="emRowMain" onclick="${click}">
-      ${av}
+    <button type="button" class="emRowMain" onclick="${selMode?`emSelToggle('${esc(key)}')`:click}" ${selMode?`aria-pressed="${!!on}"`:''}>
+      ${selMode?`<span class="emCheck${on?' on':''}" aria-hidden="true">${icon('check')}</span>`:av}
       <span class="emRowTxt">
         <span class="emL1"><span class="emWho">${t.draft?'<i class="emDraftTag">Draft</i>':''}${toSide&&!t.draft?'To ':''}${esc(who)}${t.count>1?`<small> · ${t.count}</small>`:''}</span><span class="emWhen">${esc(t.when)}</span></span>
         <span class="emSubj">${esc(t.subject||'(no subject)')}</span>
@@ -15987,12 +16011,110 @@ function emRowHTML(t, woId){
         ${chips?`<span class="emChips">${chips}</span>`:''}
       </span>
     </button>
-    ${t.draft||woId ? '' : `<button type="button" class="emStar${t.starred?' on':''}" onclick="emStarThread('${t.id}',${!t.starred})" aria-label="${t.starred?'Unstar':'Star'}">${icon('star')}</button>`}
+    ${t.draft||woId||selMode ? '' : `<button type="button" class="emStar${t.starred?' on':''}" onclick="emStarThread('${t.id}',${!t.starred})" aria-label="${t.starred?'Unstar':'Star'}">${icon('star')}</button>`}
     </div>
   </div>`;
 }
 /* Swipe an email left: part way shows a Delete button, all the way throws it
    away. Emails go to Trash; drafts are deleted. Nothing asks first. */
+/* ---- selecting several emails ----
+   Hold an email to start selecting. Keep holding and drag up or down to
+   select every email the finger passes; once selecting, dragging from the
+   check circles does the same. Select All takes every email loaded. */
+function emSelKeys(){ return [...document.querySelectorAll('#emailModal .emList .emRow[data-key]')].map(r=>r.dataset.key); }
+function emSelToggle(key){ if(!EM.sel) return; EM.sel.has(key) ? EM.sel.delete(key) : EM.sel.add(key); renderEmail(); }
+function emSelAll(on){ if(!EM.sel) return; EM.sel=new Set(on ? emSelKeys() : []); renderEmail(); }
+function emSelDone(){ EM.sel=null; renderEmail(); }
+function emSelBarHTML(){
+  const n=EM.sel.size;
+  return `<div class="emSelBar"><label class="emSelAllLbl"><input type="checkbox" id="emSelAll" onchange="emSelAll(this.checked)">Select All</label>
+    <span class="emSelGap"></span><span class="emSelN" aria-label="${n} selected">${n}</span><button type="button" class="emSelDone" onclick="emSelDone()">Cancel</button></div>`;
+}
+function emSelActsHTML(){
+  const n=EM.sel.size, dis=n?'':'disabled';
+  const b=(fn,ic,l,cls)=>`<button type="button" class="emSelAct${cls?' '+cls:''}" ${dis} onclick="emSelAct('${fn}')">${icon(ic)}<span>${l}</span></button>`;
+  if(EM.folder==='drafts') return `<div class="emActBar emSelActs">${b('trash','trash','Delete','emDanger')}</div>`;
+  if(EM.folder==='trash') return `<div class="emActBar emSelActs">${b('untrash','undo','Restore')}${b('read','mail','Read')}</div>`;
+  return `<div class="emActBar emSelActs">${b('trash','trash','Delete','emDanger')}${EM.folder==='inbox'||EM.folder==='starred'?b('archive','archive','Archive'):''}${b('read','mail','Read')}${b('unread','mail','Unread')}${b('star','star','Star')}</div>`;
+}
+async function emSelAct(kind){
+  if(!EM.sel || !EM.sel.size) return;
+  const keys=[...EM.sel]; EM.sel=null;
+  const ids=keys.filter(k=>k[0]==='t').map(k=>k.slice(2)), drafts=keys.filter(k=>k[0]==='d').map(k=>k.slice(2));
+  const map={archive:{removeLabelIds:['INBOX']}, read:{removeLabelIds:['UNREAD']}, unread:{addLabelIds:['UNREAD']}, star:{addLabelIds:['STARRED']}};
+  const gone=kind==='trash' || kind==='untrash' || (kind==='archive' && EM.folder==='inbox');
+  if(EM.list){
+    if(gone) EM.list=EM.list.filter(t=>!keys.includes(t.draft ? 'd:'+t.draftId : 't:'+t.id));
+    else EM.list.forEach(t=>{ if(!keys.includes('t:'+t.id)) return; if(kind==='read') t.unread=false; if(kind==='unread') t.unread=true; if(kind==='star') t.starred=true; });
+  }
+  renderEmail();
+  try{
+    await Promise.all([
+      ...drafts.map(id=>gapi(`drafts/${id}`, {method:'DELETE'})),
+      ...ids.map(id=>kind==='trash' ? gapi(`threads/${id}/trash`, {method:'POST', body:{}})
+        : kind==='untrash' ? gapi(`threads/${id}/untrash`, {method:'POST', body:{}})
+        : gapi(`threads/${id}/modify`, {method:'POST', body:map[kind]}))
+    ]);
+    const n=keys.length, word=n===1?'email':'emails';
+    toast({trash:EM.folder==='drafts'?`Deleted ${n} draft${n===1?'':'s'}.`:`Moved ${n} ${word} to Trash.`, untrash:`Restored ${n} ${word}.`, archive:`Archived ${n} ${word}.`, read:'Marked read.', unread:'Marked unread.', star:'Starred.'}[kind]);
+    Object.keys(EM_WO).forEach(k=>delete EM_WO[k]);
+    refreshEmailUnread();
+  }catch(e){ gmailFail(e); emLoad(); }
+}
+(function emSelectSetup(){
+  const HOLD=450;
+  let P=null, D=null;
+  const rowAt=(x,y)=>{ const el=document.elementFromPoint(x,y); const r=el && el.closest && el.closest('#emailModal .emList .emRow[data-key]'); return r || null; };
+  const apply=key=>{ if(!D || !EM.sel || D.seen.has(key)) return; D.seen.add(key); D.add ? EM.sel.add(key) : EM.sel.delete(key); renderEmail(); };
+  const startDrag=(key, add)=>{ D={add, seen:new Set()}; apply(key); };
+  /* Touch events keep going to the spot the finger first landed on, even
+     after the list redraws and that spot is gone, so the drag is followed
+     from there. */
+  const follow=tg=>{
+    const tm=ev=>{ const t=ev.touches[0]; if(t) moveTo(t.clientX, t.clientY); if(D) ev.preventDefault(); };
+    const te=()=>{ tg.removeEventListener('touchmove', tm); tg.removeEventListener('touchend', te); tg.removeEventListener('touchcancel', te); if(!tg.isConnected) end(); };
+    tg.addEventListener('touchmove', tm, {passive:false});
+    tg.addEventListener('touchend', te); tg.addEventListener('touchcancel', te);
+  };
+  document.addEventListener('pointerdown', e=>{
+    const row=e.target && e.target.closest && e.target.closest('#emailModal .emList .emRow[data-key]');
+    if(!row || (e.pointerType==='mouse' && e.button!==0)) return;
+    if(e.pointerType==='touch') follow(e.target);
+    const key=row.dataset.key;
+    if(EM.sel && e.target.closest('.emCheck')){ e.preventDefault(); startDrag(key, !EM.sel.has(key)); row.dataset.noclick='1'; return; }
+    if(EM.sel) return;
+    P={x:e.clientX, y:e.clientY, id:e.pointerId, t:setTimeout(()=>{
+      if(!P) return;
+      if(window.emSwipeCancel) emSwipeCancel();
+      EM.sel=new Set();
+      if(navigator.vibrate) try{ navigator.vibrate(15); }catch(_){}
+      startDrag(key, true);
+      P.fired=true;
+    }, HOLD)};
+  }, true);
+  const moveTo=(x,y)=>{
+    if(P && !P.fired && (Math.abs(x-P.x)>8 || Math.abs(y-P.y)>8)){ clearTimeout(P.t); P=null; }
+    if(!D) return;
+    const r=rowAt(x, y);
+    if(r) apply(r.dataset.key);
+    const sc=document.querySelector('#emailModal .emScroll');
+    if(sc){ const b=sc.getBoundingClientRect(); if(y<b.top+40) sc.scrollTop-=12; else if(y>b.bottom-40) sc.scrollTop+=12; }
+  };
+  document.addEventListener('pointermove', e=>{ if(e.pointerType!=='touch') moveTo(e.clientX, e.clientY); }, true);
+  /* Fingers are followed through touch events: the browser can stop sending
+     pointer events once a hold turns into a drag. While dragging to select,
+     the list must not scroll under the finger. */
+  document.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(t) moveTo(t.clientX, t.clientY); if(D) e.preventDefault(); }, {passive:false, capture:true});
+  const end=()=>{
+    if(P){ clearTimeout(P.t); if(P.fired) document.querySelectorAll('#emailModal .emRow').forEach(r=>{ r.dataset.noclick='1'; setTimeout(()=>{ delete r.dataset.noclick; }, 400); }); P=null; }
+    if(D){ D=null; document.querySelectorAll('#emailModal .emRow').forEach(r=>{ r.dataset.noclick='1'; setTimeout(()=>{ delete r.dataset.noclick; }, 400); }); }
+  };
+  document.addEventListener('pointerup', e=>{ if(e.pointerType!=='touch') end(); }, true);
+  document.addEventListener('pointercancel', e=>{ if(e.pointerType!=='touch') end(); }, true);
+  document.addEventListener('touchend', end, true);
+  document.addEventListener('touchcancel', end, true);
+  document.addEventListener('contextmenu', e=>{ if(e.target && e.target.closest && e.target.closest('#emailModal .emRow')) e.preventDefault(); });
+})();
 async function emSwipeDelete(row){
   if(!row || !row.dataset.swipe || row.dataset.deleting) return;
   row.dataset.deleting='1';
@@ -16027,7 +16149,7 @@ async function emSwipeDelete(row){
     const t=e.target;
     const sl=t && t.closest && t.closest('.emRow[data-swipe] .emRowSlide');
     if(openRow && !(t.closest && (t.closest('.emSwipeDel') || (sl && sl.parentElement===openRow)))) shut(openRow);
-    if(!sl || (e.pointerType==='mouse' && e.button!==0)) return;
+    if(!sl || EM.sel || (e.pointerType==='mouse' && e.button!==0)) return;
     const row=sl.parentElement;
     if(row.dataset.deleting) return;
     S={row, sl, x:e.clientX, y:e.clientY, base:row.classList.contains('open')?-W:0, dx:0, lock:null, id:e.pointerId};
@@ -16054,6 +16176,7 @@ async function emSwipeDelete(row){
     if(-s.dx > W*0.5){ if(openRow && openRow!==s.row) shut(openRow); s.sl.style.transform=`translateX(${-W}px)`; s.row.classList.add('open'); openRow=s.row; }
     else shut(s.row);
   };
+  window.emSwipeCancel=()=>{ if(S){ shut(S.row); S=null; } };
   document.addEventListener('pointerup', end, true);
   document.addEventListener('pointercancel', end, true);
   document.addEventListener('click', e=>{
@@ -16063,7 +16186,7 @@ async function emSwipeDelete(row){
     if(r.classList.contains('open')){ e.stopPropagation(); e.preventDefault(); shut(r); }
   }, true);
 })();
-function emFolder(k){ EM.folder=k; EM.q=''; EM.thread=null; EM.list=null; EM.next=null; EM.err=''; EM.scrollTop=true; renderEmail(); emLoad(); }
+function emFolder(k){ EM.sel=null; EM.folder=k; EM.q=''; EM.thread=null; EM.list=null; EM.next=null; EM.err=''; EM.scrollTop=true; renderEmail(); emLoad(); }
 function emSearch(q){
   q=String(q||'').trim();
   if(!q){ emFolder(EM.folder==='search'?'inbox':EM.folder); return; }
