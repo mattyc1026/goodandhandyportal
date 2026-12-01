@@ -7962,9 +7962,19 @@ function pushPrefs(){
 function pushPrefsStore(){ try{ localStorage.setItem('gh_push_prefs', JSON.stringify(PUSH_PREFS)); }catch(e){} }
 function pushAnyOn(){ const p=pushPrefs(); return PUSH_ALL.some(k=>p[k]); }
 function pushSetBtn(b, on){ if(!b) return; b.setAttribute('aria-pressed', on?'true':'false'); b.classList.toggle('on', on); b.textContent=on?'On':'Off'; }
+/* A device signed up before there were choices has none saved: it keeps
+   every job and day-off alert, as before. */
+function pushAdoptLegacy(live){
+  let stored=null; try{ stored=localStorage.getItem('gh_push_prefs'); }catch(e){}
+  if(stored || !live) return;
+  let fu=false; try{ fu=localStorage.getItem('gh_push_fu')==='1'; }catch(e){}
+  PUSH_PREFS=Object.fromEntries(PUSH_ALL.map(k=>[k, k==='fu' ? fu : true]));
+  pushPrefsStore();
+}
 async function syncPushBtn(){
   let live=false;
   try{ live=!!(await pushCurrentSub()) && Notification.permission==='granted'; }catch(e){}
+  pushAdoptLegacy(live);
   const p=pushPrefs();
   document.querySelectorAll('#notifMenu [data-pkey]').forEach(b=>pushSetBtn(b, live && !!p[b.dataset.pkey]));
   document.querySelectorAll('#notifMenu [data-pgroup]').forEach(b=>pushSetBtn(b, live && PUSH_GROUPS[b.dataset.pgroup].some(k=>p[k])));
@@ -8029,7 +8039,7 @@ async function togglePushGroup(g){
   return pushApply(p=>PUSH_GROUPS[g].forEach(k=>p[k]=!on));
 }
 async function pushRefresh(){
-  try{ const sub=await pushCurrentSub(); if(sub && Notification.permission==='granted') await pushSave(sub); }catch(e){}
+  try{ const sub=await pushCurrentSub(); if(sub && Notification.permission==='granted'){ pushAdoptLegacy(true); await pushSave(sub); } }catch(e){}
   syncPushBtn();
 }
 /* Writes one note for the notification service. Quietly does nothing when
