@@ -3109,9 +3109,8 @@ html.hc .ceBox .kv b,html.hc .ceSecBody .kv b,html.hc .ceSecTitle,html.hc .ceBox
   display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;min-height:50px;box-sizing:border-box;
   background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;
 }
-.ceSecTitle{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.74em;color:var(--ce-ink);overflow-wrap:anywhere;}
+.ceSecTitle{font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:.612em;color:var(--ce-ink);overflow-wrap:anywhere;}
 .ceSecText{display:flex;flex-direction:column;gap:1px;min-width:0;margin-right:auto;}
-.ceSecOpt{font-size:.7em;font-weight:600;color:var(--muted);white-space:nowrap;}
 .ceSecIcon{display:flex;color:var(--ce-ink);transition:transform var(--t-press,.15s) var(--e-out,ease);}
 .ceSecIcon{width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;background:color-mix(in srgb,var(--ce-ink) 12%,transparent);flex:0 0 auto;}
 .ceSecIcon svg{width:16px;height:16px;}
@@ -6115,7 +6114,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026112661;
+var APP_BUILD=2026112662;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -12794,7 +12793,7 @@ function contactSecHTML(key, title, kName, kPhone, kNote, c){
   const open=has || !!CE_OPEN[key];
   return `<div class="ceSec ceC--${key}${open?' open':''}" id="ceSec_${key}">
     <button type="button" class="ceSecHead" aria-expanded="${open}" aria-controls="ceBody_${key}" onclick="toggleCeSec('${key}')">
-      <span class="ceSecText"><span class="ceSecTitle">${title}</span><span class="ceSecOpt">Optional</span></span><span class="ceSecIcon">${icon('plus')}</span>
+      <span class="ceSecText"><span class="ceSecTitle">${title} (optional)</span></span><span class="ceSecIcon">${icon('plus')}</span>
     </button>
     <div class="ceSecBody" id="ceBody_${key}"${open?'':' hidden'}>
       ${custField(kName,'Name', c[kName])}
