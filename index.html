@@ -5224,6 +5224,10 @@ window._bootSafety = setTimeout(function(){
             <span>Notifications</span>
             <button class="hcToggleBtn rolodexBtn" id="pushBtn" onclick="togglePush()" aria-pressed="false">Off</button>
           </div>
+          <div class="settingsRow hidden" id="pushFuRow">
+            <span>Follow-Up Due</span>
+            <button class="hcToggleBtn rolodexBtn" id="pushFuBtn" onclick="togglePushFollowUps()" aria-pressed="false">Off</button>
+          </div>
           <div class="settingsRow" id="feedRow">
             <span>Phone Calendar</span>
             <button class="editLink" onclick="openPhoneCalendar()">Open</button>
@@ -6118,7 +6122,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026120102;
+var APP_BUILD=2026120103;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -7926,12 +7930,28 @@ async function syncPushBtn(){
   let on=false;
   try{ on=!!(await pushCurrentSub()) && Notification.permission==='granted'; }catch(e){}
   b.setAttribute('aria-pressed', on?'true':'false'); b.classList.toggle('on', on); b.textContent=on?'On':'Off';
+  const r=document.getElementById('pushFuRow'), f=document.getElementById('pushFuBtn');
+  if(r) r.classList.toggle('hidden', !on);
+  if(f){ const fu=on && pushFuOn(); f.setAttribute('aria-pressed', fu?'true':'false'); f.classList.toggle('on', fu); f.textContent=fu?'On':'Off'; }
+}
+/* Follow-up due alerts are a per-device extra: a list of every follow-up
+   due, sent at 8 AM each day while any are due. */
+function pushFuOn(){ try{ return localStorage.getItem('gh_push_fu')==='1'; }catch(e){ return false; } }
+async function togglePushFollowUps(){
+  const next=!pushFuOn();
+  try{ localStorage.setItem('gh_push_fu', next?'1':'0'); }catch(e){}
+  try{
+    const sub=await pushCurrentSub();
+    if(sub) await pushSave(sub);
+    toast(next ? 'Follow-up due alerts on. They arrive at 8 AM.' : 'Follow-up due alerts off.');
+  }catch(e){ toast('Couldn\'t change follow-up alerts: '+(e && e.message || e)); }
+  syncPushBtn();
 }
 /* Keeps this device's entry pointing at whoever is signed in now. */
 async function pushSave(sub){
   const ref=pushSubsRef(), user=firebase.auth && firebase.auth().currentUser;
   if(!ref || !user || !CURRENT_USER || window.GH_TRAINING) return;
-  await ref.doc(await pushSubId(sub)).set({uid:user.uid, username:CURRENT_USER.username, sub:JSON.parse(JSON.stringify(sub)), ua:navigator.userAgent.slice(0,200), at:Date.now()});
+  await ref.doc(await pushSubId(sub)).set({uid:user.uid, username:CURRENT_USER.username, sub:JSON.parse(JSON.stringify(sub)), followUps:pushFuOn(), ua:navigator.userAgent.slice(0,200), at:Date.now()});
 }
 async function togglePush(){
   const b=document.getElementById('pushBtn');
