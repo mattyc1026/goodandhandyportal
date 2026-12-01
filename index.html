@@ -6139,7 +6139,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026120104;
+var APP_BUILD=2026120105;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -14592,11 +14592,18 @@ function renderPhoneCalendar(state){
         ${state==='off' ? `<div class="bkMeta" style="color:var(--redb);">The calendar feed could not be reached.</div>` : ''}
         <div class="btnRow" style="flex-direction:column;gap:10px;">
           <button class="btn" ${ok?'':'disabled'} onclick="location.href=feedUrl('webcal')">Add To Apple Calendar</button>
+          <button class="btn" ${ok?'':'disabled'} onclick="addFeedToGoogle()">Add To Google Calendar</button>
           <button class="btn secondary" ${ok?'':'disabled'} onclick="copyFeedLink(this)">Copy Link</button>
         </div>
       </div>
     </div>
   </div>`;
+}
+/* Google Calendar subscribes by link on its website, which then shows the
+   calendar in the Google Calendar app on every device signed in. */
+function addFeedToGoogle(){
+  const url=feedUrl('webcal'); if(!url) return;
+  window.open('https://calendar.google.com/calendar/render?cid='+encodeURIComponent(url), '_blank');
 }
 function copyFeedLink(btn){
   const url=feedUrl('https');
