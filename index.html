@@ -6139,7 +6139,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026120106;
+var APP_BUILD=2026120107;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -11309,7 +11309,7 @@ function offerScheduleWrapUp(woId, ids, title, updated){
   const entries=(wo.scheduleDates||[]).filter(x=>ids.indexOf(x.id)!==-1);
   const canEmail=!!APPT_EMAIL_URL && !!to && apptBuildEmails(wo, entries, updated).length>0;
   if(!canEmail) return;
-  SCHED_WRAP={woId, ids:ids.slice(), updated:!!updated, ics:false, email:true, canEmail, to, title};
+  SCHED_WRAP={woId, ids:ids.slice(), updated:!!updated, email:true, canEmail, to, title};
   renderScheduleWrapUp(true);
 }
 function renderScheduleWrapUp(first){
@@ -11345,7 +11345,6 @@ function finishScheduleWrap(go){
   const wo=getWO(W.woId);
   const entries=wo ? (wo.scheduleDates||[]).filter(x=>W.ids.indexOf(x.id)!==-1) : [];
   if(!go || !entries.length) return;
-  if(W.ics) downloadICS(wo, entries);
   if(W.email && W.canEmail){
     const emails=apptBuildEmails(wo, entries, W.updated);
     if(emails.length) sendApptEmails(W.woId, emails);
@@ -11459,9 +11458,6 @@ function icsDateTime(dateIso, timeHHMM){
   const [h,mi]=timeHHMM.split(':');
   return `${y}${mo}${d}T${h}${mi}00`;
 }
-function icsDateOnly(dateIso){
-  return dateIso.replace(/-/g,'');
-}
 /* DTSTAMP is required to be UTC. It was previously being written as a local
    floating time, which some calendar clients reject or import at the wrong
    moment. */
@@ -11471,84 +11467,6 @@ function icsUtcStamp(){
   return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+
          pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+'Z';
 }
-function buildICS(wo, entries){
-  const name=(wo.customer.name||'Customer').trim();
-  const phone=wo.customer.phone||'';
-  const address=wo.customer.address||'';
-  const notes=wo.jobDetails && wo.jobDetails.description ? wo.jobDetails.description : '';
-  const stamp=icsUtcStamp();
-
-  let events='';
-  const vevent=(uid, startTime, dtStart, dtEnd, extra)=>{
-    const title=`${name} \u30fb ${phone} \u30fb ${formatArrivalWindow(startTime)}`;
-    return `BEGIN:VEVENT
-UID:${uid}@goodandhandy
-DTSTAMP:${stamp}
-SUMMARY:${icsEscape(title)}
-LOCATION:${icsEscape(address)}
-DTSTART:${dtStart}
-DTEND:${dtEnd}
-${extra}DESCRIPTION:${icsEscape(notes)}
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Job Reminder
-TRIGGER:-PT2H
-END:VALARM
-END:VEVENT
-`;
-  };
-  entries.forEach(e=>{
-    // Every occurrence, including repeats, reuses the start date's own
-    // end time, so DTEND never reaches past that same day.
-    const custom=(e.repeat && e.repeat!=='none') ? cleanDayTimes(e.dayTimes, e.startDate, e.endDate, e.repeat, e.startTime, e.endTime) : {};
-    const customDays=Object.keys(custom).sort();
-    let extra='';
-    if(e.repeat && e.repeat!=='none'){
-      // DTSTART here is a floating local time, so UNTIL must be floating too,
-      // a trailing Z would make this an invalid mixed-form recurrence rule.
-      extra = `RRULE:FREQ=DAILY;UNTIL=${icsDateOnly(e.endDate)}T235959\n`;
-      // Days on their own time window are taken out of the series and
-      // written as their own events below.
-      if(customDays.length) extra += `EXDATE:${customDays.map(iso=>icsDateTime(iso, e.startTime)).join(',')}\n`;
-    }
-    const firstDay=e.startDate;
-    if(custom[firstDay]){
-      // The series has to start on a day that keeps the default window.
-      const days=expandRepeatDates(e.startDate, e.endDate, e.repeat);
-      const anchor=days.find(iso=>!custom[iso]);
-      if(anchor) events += vevent(e.id, e.startTime, icsDateTime(anchor, e.startTime), icsDateTime(anchor, e.endTime), extra);
-    } else {
-      events += vevent(e.id, e.startTime, icsDateTime(e.startDate, e.startTime), icsDateTime(e.startDate, e.endTime), extra);
-    }
-    customDays.forEach(iso=>{
-      const t=custom[iso];
-      events += vevent(e.id+'-'+iso, t.startTime, icsDateTime(iso, t.startTime), icsDateTime(iso, t.endTime), '');
-    });
-  });
-
-  // CRLF line endings are what RFC 5545 requires; plain \n trips up stricter
-  // importers (notably some Outlook/Exchange paths).
-  return (`BEGIN:VCALENDAR
-VERSION:2.0
-PRODID:-//Good & Handy//Portal//EN
-CALSCALE:GREGORIAN
-METHOD:PUBLISH
-${events}END:VCALENDAR`).replace(/\r?\n/g,'\r\n');
-}
-function downloadICS(wo, entries){
-  const ics=buildICS(wo, entries);
-  const blob=new Blob([ics], {type:'text/calendar;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  const safeName=(wo.customer.name||'job').replace(/[^a-z0-9]+/gi,'_');
-  a.href=url;
-  a.download=`${safeName}_schedule.ics`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(url), 4000);
-}
-
 /* =========================================================================
    WORK ORDER MODAL
 ========================================================================= */
