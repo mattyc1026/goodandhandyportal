@@ -4700,6 +4700,10 @@ html.dark .modalHeadCust.mhSimple .mhName{color:var(--ink);}
 .modalHead:has(.mhSimple) .modalHeadCust{flex:1 1 auto;min-width:0;}
 .modalHead:has(.mhSimple) .mhName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .modalHead:has(.mhSimple) .headerActionsWrap{width:auto;flex:0 0 auto;margin-left:auto;}
+/* Work order symbols: Job Details, Scheduled Dates and Notes line up with the
+   customer name; Check In/Out sits in under Scheduled Dates like the contact rows. */
+.fieldSec--job > .fieldSecHead .ttlSym,.fieldSec--sched > .fieldSecHead .ttlSym,.fieldSec--note > .fieldSecHead .ttlSym{margin-left:-28px;}
+.fieldCheckCard .fsTitle .ttlSym{margin-left:16px;}
 /* Profiles */
 .userLink{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:pointer;min-height:0;}
 .userLink:hover{color:var(--orange);}
@@ -6078,7 +6082,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121211;
+var APP_BUILD=2026121212;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
