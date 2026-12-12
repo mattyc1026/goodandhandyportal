@@ -4692,6 +4692,14 @@ html .ceSec::before{
 .fieldActions .fieldBtn{border-radius:18px;}
 
 /* ---- Polish (12/12/2026) ---- */
+/* Docs, Group and Admin: just the customer's name at the top. */
+.modalHeadCust.mhSimple{display:flex;align-items:center;min-width:0;}
+.modalHeadCust.mhSimple .mhName{font-family:var(--f-body);font-weight:800;font-size:1.3em;letter-spacing:-.02em;color:var(--navy);line-height:1.2;}
+html.dark .modalHeadCust.mhSimple .mhName{color:var(--ink);}
+.modalHead:has(.mhSimple){display:flex;flex-wrap:nowrap;align-items:center;gap:10px;}
+.modalHead:has(.mhSimple) .modalHeadCust{flex:1 1 auto;min-width:0;}
+.modalHead:has(.mhSimple) .mhName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.modalHead:has(.mhSimple) .headerActionsWrap{width:auto;flex:0 0 auto;margin-left:auto;}
 /* Profiles */
 .userLink{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:pointer;min-height:0;}
 .userLink:hover{color:var(--orange);}
@@ -6070,7 +6078,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121208;
+var APP_BUILD=2026121209;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -12451,7 +12459,6 @@ function renderWorkOrderModal(id){
   const isAdmin=!!CURRENT_USER.isAdmin;
   const modal=document.getElementById('modalRoot');
 
-  let headerSuffix = '';
   let headerActions;
   let bodyHTML;
   /* Declared here, above the field-view branch that assigns it. It used to be
@@ -12480,7 +12487,6 @@ function renderWorkOrderModal(id){
     try{
       // The customer block moves into the body as a tappable grid, so the
       // modal header carries navigation only.
-      headerSuffix = '';
       headerCustHTML = '';
       /* The view toggle is the first tab here exactly as it is in the full
          view below. It used to sit last in field view and first in the full
@@ -12507,15 +12513,12 @@ function renderWorkOrderModal(id){
   if(fieldOn){
     // handled above
   } else if(WO_DOCS_VIEW){
-    headerSuffix = ', Documents';
     headerActions = `<div class="headerTabs"><button class="headerTab active" onclick="toggleDocsView(${id})">&larr; Docs</button></div>`;
     bodyHTML = docsTabHTML(wo);
   } else if(WO_PRIOR_VIEW && priorCount){
-    headerSuffix = ', Group';
     headerActions = `<div class="headerTabs"><button class="headerTab active" onclick="togglePriorView(${id})">&larr; Group</button></div>`;
     bodyHTML = priorJobsTabHTML(wo);
   } else if(isAdmin && WO_ADMIN_VIEW){
-    headerSuffix = ', Admin';
     headerActions = `<div class="headerTabs"><button class="headerTab active" onclick="toggleAdminView(${id})">&larr; Admin</button></div>`;
     bodyHTML = adminTabHTML(wo);
   } else {
@@ -12617,21 +12620,8 @@ function renderWorkOrderModal(id){
             ${hasRequiredInfo(wo) ? `<button class="btn secondary" onclick="cancelFieldCustEdit(${id})">Cancel</button>` : ''}
           </div>
         </div>` : `
-        <div class="modalHeadCust" id="modalHeadCust">
-          <div class="mhCols">
-            <div class="mhColA">
-              <div class="mhName"><button type="button" class="mhNameBtn" onclick="openNameAction(${id})">${esc(wo.customer.name) || 'None'}</button>${headerSuffix}</div>
-              <div class="mhPrimary">${phoneLink(wo.customer.phone) || `<span class="telLink">${icon('phone')}None</span>`}</div>
-              ${String(wo.customer.phone2||'').trim() ? `<div class="mhPrimary">${phoneLink(wo.customer.phone2)}</div>` : ''}
-              ${altPhoneDisplayHTML(wo.customer, 'mhAlt')}
-            </div>
-            <div class="mhColB">
-              <div class="mhAddr1">${addressLink(wo.customer.address, addr.line1, true) || `<span class="mapLink hasIcon">${icon('map-pin')}None</span>`}</div>
-              <div class="mhAddr2">${addressLink(wo.customer.address, addr.line2, 'spacer')}</div>
-              <div class="mhEmail">${emailLink(wo.customer.email) || `<span class="mailLink">${icon('mail')}None</span>`}</div>
-            </div>
-          </div>
-          ${homeownerLine(wo)}
+        <div class="modalHeadCust mhSimple" id="modalHeadCust">
+          <div class="mhName"><button type="button" class="mhNameBtn" onclick="openNameAction(${id})">${esc(wo.customer.name) || 'None'}</button></div>
         </div>`;
   }
   /* Every re-render replaces the whole modal, which destroys the element that
