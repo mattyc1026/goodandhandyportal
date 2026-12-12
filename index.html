@@ -4841,6 +4841,114 @@ html.hc .woNext{color:var(--hc-fg);}
   .headerTabs button{padding:9px 9px;font-size:min(.66em,13.5px);letter-spacing:.04em;white-space:nowrap;flex:none;}
   .headerActionsWrap .closeX{flex:none;}
 }
+
+/* =========================================================================
+   CLIPBOARD LOOK (12/12/2026)
+   One modern font for everything, no all-caps labels, navy section bars,
+   rounder corners. Job cards keep their stage gradient, and every stage gets
+   the same treatment whether or not it is waiting on us. Panels in the job
+   window and the New Work Order form take the same rail-and-fade look as
+   the cards. High contrast mode keeps its own styling.
+   ========================================================================= */
+:root{--f-display:'DM Sans','Segoe UI',system-ui,-apple-system,sans-serif;}
+.prPage h1{font-family:'DM Serif Display',Georgia,serif;}
+
+/* Type */
+h1,h2,h3,.woRow .woName,.fgCell .fgName,.modalHeadCust .mhName,.emTitle,.estSheetHead h3,.waitTitle,.dkSecHead h4,.cvTitle b,.sumYear b{
+  font-weight:800;letter-spacing:-.02em;}
+.prPage h1{font-weight:400;letter-spacing:0;}
+.listHeader h2{letter-spacing:-.025em;}
+#sumModal .sumTable td[data-l]:not(.l)::before,.accField span,.adminPill,.adminStageTab,.adminTab h4,.amtCat > span,.calcPay i,.calcPay span,.ceSecTitle,.dayEdTime span,.doLbl,.docAmt.empty,.docTagPick,.docTagPill,.editLink,.emDay,.expandLinks summary,.fgLabel,.field label,.fieldBlockTitle,.fieldMoreBtn,.fieldNoteLabel,.fieldSchedForm .field label,.fieldSecHead,.fieldSecPreview .fspMeta,.followupBadge,.fsKey,.fsNoteHead,.fsTitle,.fuSelBtn,.gnLbl,.headerTabs button,.kv b,.listEditor h5,.loginCard .tag,.modalHeadCust .mhHomeownerTag,.moneyFld > span,.noteFieldGroup label,.noteFollowTag,.noteItem .noteType,.offTag,.panelTitle,.priorWhy,.reqHead,.schedCalGrid .dow,.schedDblTag,.schedHead .schedHeadSub,.schedLoggedTag,.schedRmDow,.schedRmLog,.schedSubHeader,.sideBySide>details>summary,.sortWrap label,.stageCur,.subListHeader,.sumTable thead th,.sumTile span,.syncPill,.tag,.tinyEdit{text-transform:none !important;letter-spacing:0 !important;}
+
+/* Page ground */
+html:not(.hc) body, html:not(.hc) main{background-image:none;}
+html:not(.hc):not(.dark) body{background-color:#f4f6f9;}
+
+/* Section bars */
+.subListHeader{
+  font-size:.66em;font-weight:800;color:#fff;background:var(--navy);
+  border:0;border-radius:12px;padding:8px 14px;margin:20px 0 10px;
+  justify-content:space-between;white-space:nowrap;}
+html.dark .subListHeader{background:#22304a;color:#fff;}
+.subListHeader .count{background:rgba(255,255,255,.18);color:#fff;}
+.subListHeader .fuSelBtn{border-color:rgba(255,255,255,.75);color:#fff;background:transparent;}
+.subListHeader .fuSelBtn:hover{background:rgba(255,255,255,.12);}
+html.hc .subListHeader .fuSelBtn{border-color:var(--hc-bg);color:var(--hc-bg);}
+html.hc .subListHeader{background:var(--hc-fg);color:var(--hc-bg);}
+html.hc .subListHeader .count{background:var(--hc-bg);color:var(--hc-fg);}
+
+/* Job cards: same rail, same fade and same edge for every stage */
+.woRow{border-radius:18px;box-shadow:0 2px 10px rgba(16,30,54,.07);}
+.woRow::after{display:none;}
+.woRow::before,
+.woRow.st-red-bold::before,.woRow.st-yellow-bold::before,.woRow.st-yellow-send::before,
+.woRow.st-green-bold::before,.woRow.st-blue-bold::before,.woRow.st-blue-send::before{width:5px;}
+html:not(.hc) .woRow.st-red-bold,html:not(.hc) .woRow.st-yellow-bold,html:not(.hc) .woRow.st-yellow-send,
+html:not(.hc) .woRow.st-green-bold,html:not(.hc) .woRow.st-blue-bold,html:not(.hc) .woRow.st-blue-send{border-color:var(--line);}
+html:not(.hc) .woRow.st-red-bold{background-image:linear-gradient(90deg,var(--s-pi),var(--paper) 42%);}
+html:not(.hc) .woRow.st-yellow-bold{background-image:linear-gradient(90deg,var(--s-be),var(--paper) 42%);}
+html:not(.hc) .woRow.st-yellow-send{background-image:linear-gradient(90deg,var(--s-se),var(--paper) 42%);}
+html:not(.hc) .woRow.st-green-bold{background-image:linear-gradient(90deg,var(--s-sj),var(--paper) 42%);}
+html:not(.hc) .woRow.st-blue-bold{background-image:linear-gradient(90deg,var(--s-bi),var(--paper) 42%);}
+html:not(.hc) .woRow.st-blue-send{background-image:linear-gradient(90deg,var(--s-si),var(--paper) 42%);}
+@media (max-width:900px){
+  html:not(.hc) .woRow.st-red-bold{background-image:linear-gradient(90deg,var(--s-pi),var(--paper) 72%);}
+  html:not(.hc) .woRow.st-yellow-bold{background-image:linear-gradient(90deg,var(--s-be),var(--paper) 72%);}
+  html:not(.hc) .woRow.st-yellow-send{background-image:linear-gradient(90deg,var(--s-se),var(--paper) 72%);}
+  html:not(.hc) .woRow.st-green-bold{background-image:linear-gradient(90deg,var(--s-sj),var(--paper) 72%);}
+  html:not(.hc) .woRow.st-blue-bold{background-image:linear-gradient(90deg,var(--s-bi),var(--paper) 72%);}
+  html:not(.hc) .woRow.st-blue-send{background-image:linear-gradient(90deg,var(--s-si),var(--paper) 72%);}
+}
+html:not(.hc) .woRow .woSub,html:not(.hc) .woRow .woLastNote,html:not(.hc) .woRow .woMeta,html:not(.hc) .woRow .woNoteDate{color:var(--muted);}
+.woRow .woLastNote b{color:var(--navy);}
+html.dark .woRow .woLastNote b{color:var(--ink);}
+
+/* Labels and buttons */
+.tag{border-radius:6px;font-weight:800;font-size:.72em;}
+.actBtn{border-radius:12px;box-shadow:none;}
+.cardActs.withCheck .ciBtn,.cardActs.withCheck .actBtn{box-shadow:none;}
+.btn{border-radius:12px;}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],input[type=time],input[type=search],input[type=password],select,textarea{border-radius:12px;}
+.settingsMenu,.subMenu{border-radius:18px;}
+
+/* Docs and Admin: a rounded switch */
+.headerTabs{background:#e9edf3;border-radius:999px;padding:3px;gap:2px;flex:0 1 auto;margin-left:auto;}
+.headerTabs > :first-child{margin-left:0;}
+html.dark .headerTabs{background:#1c2636;}
+.headerTabs button{border:0;border-radius:999px;background:transparent;color:var(--navy);font-weight:800;padding:6px 14px;box-shadow:none;}
+html.dark .headerTabs button{color:#d8e0ec;}
+.headerTabs button:hover{background:rgba(16,41,77,.08);color:var(--navy);}
+.headerTabs button.active{background:var(--navy);color:#fff;border:0;}
+html.dark .headerTabs button.active{background:#e8edf5;color:#10294d;}
+html.hc .headerTabs{background:transparent;}
+
+/* Job window and form panels: rail and fade, like the cards */
+.fieldGrid .fgCell:nth-child(2){--pc:var(--phone-green-ink);--pt:var(--phone-green);}
+.fieldGrid .fgCell:nth-child(3){--pc:var(--redb);--pt:var(--red);}
+.fieldGrid .fgCell:nth-child(4){--pc:var(--cyan-ink);--pt:var(--cyan);}
+.fieldSec--job{--pc:var(--blueb);--pt:var(--blue);}
+.fieldSec--sched{--pc:var(--purple-ink);--pt:var(--purple);}
+.fieldSec--note{--pc:var(--orange);--pt:var(--yellow-lite);}
+.fieldSec--email{--pc:var(--cyan-ink);--pt:var(--cyan);}
+.fieldSec--homeowner{--pc:var(--pink-ink);--pt:var(--pink);}
+.fieldStatus{--pc:var(--chartreuse-ink);--pt:var(--chartreuse);}
+.ceBox,.ceSec{--pc:var(--ce-ink);--pt:var(--ce-tint);}
+html:not(.hc) .fieldGrid .fgCell:is(:nth-child(2),:nth-child(3),:nth-child(4)),
+html:not(.hc) .fieldSec:is(.fieldSec--job,.fieldSec--sched,.fieldSec--note,.fieldSec--email,.fieldSec--homeowner),
+html:not(.hc) .fieldStatus,
+html:not(.hc) .ceBox,html:not(.hc) .ceSec{
+  position:relative;border:1px solid var(--line);border-radius:18px;
+  background:linear-gradient(90deg,var(--pt),var(--paper) 72%);
+  box-shadow:0 2px 10px rgba(16,30,54,.07);padding-left:26px;}
+html:not(.hc) .fieldGrid .fgCell:is(:nth-child(2),:nth-child(3),:nth-child(4))::before,
+html:not(.hc) .fieldSec:is(.fieldSec--job,.fieldSec--sched,.fieldSec--note,.fieldSec--email,.fieldSec--homeowner)::before,
+html:not(.hc) .fieldStatus::before,
+html:not(.hc) .ceBox::before,html:not(.hc) .ceSec::before{
+  content:'';position:absolute;left:8px;top:10px;bottom:10px;width:5px;border-radius:4px;background:var(--pc);pointer-events:none;}
+.fieldGrid .fgCell.fgName{border-radius:14px;}
+.fieldGrid .fgHit{justify-content:flex-start;text-align:left;}
+.fieldGrid .fgValue{text-align:left;}
+.fieldActions .fieldBtn{border-radius:18px;}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -6134,7 +6242,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121103;
+var APP_BUILD=2026121201;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
