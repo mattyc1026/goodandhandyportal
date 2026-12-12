@@ -6078,7 +6078,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121209;
+var APP_BUILD=2026121210;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -8041,6 +8041,7 @@ function switchTab(tab){
   if(tab!==ACTIVE_TAB){ STAGGER_NEXT_RENDER=true; FU_SELECT=null; }
   ACTIVE_TAB=tab;
   rememberTab(tab);
+  if(Date.now()-APP_LAST_CHECK>15000) checkForAppUpdate();
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
   const activeBtn = document.querySelector('nav.tabs button[data-tab="'+tab+'"]');
   if(activeBtn && activeBtn.scrollIntoView){
