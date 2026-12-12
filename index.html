@@ -21,7 +21,7 @@
   window.GH_PRIVATE = q.get('private')==='1';
   var PFX = window.GH_PRIVATE ? 'ghtp_' : 'ghtrain_';
   document.documentElement.classList.add('training');
-  var SHARED={gh_text_scale:1, gh_dark_mode:1, gh_high_contrast:1, gh_portal_sync_cfg:1, gh_wo_sort:1, gh_field_mode:1};
+  var SHARED={gh_text_scale:1, gh_dark_mode:1, gh_bold_text:1, gh_big_buttons:1, gh_portal_sync_cfg:1, gh_wo_sort:1, gh_field_mode:1};
   var P=Storage.prototype, g=P.getItem, st=P.setItem, rm=P.removeItem;
   function map(k){ k=String(k); return (k.indexOf('gh_')===0 && !SHARED[k]) ? PFX+k.slice(3) : k; }
   if(window.GH_PRIVATE && q.get('fresh')){
@@ -103,7 +103,7 @@
   /* Status tints, solid rather than translucent, so stacked colours never
      muddy each other. Pitched to actually carry across the card, a pale
      wash disappears against white and the stage stops being readable at a
-     glance. High-contrast mode pushes these further still. */
+     glance. */
   --red:#ffd9d9; --redb:#c0392b; --red-bold:#ffb3b3;
   /* Pre-Site Complete: a paler red than Pre-Site Scheduled. */
   --red-lite:#fff0ef; --red-liteb:#e8968d;
@@ -260,113 +260,7 @@ html.dark{
   --well:#131c2c; --field-ro:#1c2637;
   --accent-b:#7aa8ff; --accent-b-soft:#1a2740;
 }
-/* ---- High Contrast mode ----
-   Toggled by adding class "hc" to <html>. Overrides the same CSS
-   variables everything else already reads, so the whole app (text,
-   borders, status highlight colors) gets darker text and stronger
-   borders/backgrounds without needing separate override rules per
-   element. */
-html.hc{
-  /* Every hard-coded #fff/#000 in the high-contrast rules below reads these
-     two instead. That is what lets dark mode keep its ground when high
-     contrast is switched on: the pair simply swaps. */
-  --hc-bg:#ffffff; --hc-fg:#000000;
-  --navy:#000000; --navy2:#000000; --orange:#a83e00; --orange2:#c74600;
-  --cream:#ffffff; --paper:#ffffff; --ink:#000000; --muted:#2b2b2b;
-  --line:#000000; --line-soft:#000000;
-  --red:#ffbfbf; --redb:#a30000; --red-bold:#ff8f8f;
-  --red-lite:#ffe3e3; --red-liteb:#c43c3c;
-  --yellow:#ffe89a; --yellowb:#6b5400; --yellow-bold:#ffcf3d;
-  --trip:#d5def0; --trip-ink:#10284f;
-  --off-biz:#2e3644;
-  --green:#b3ecc8; --greenb:#0b5c34; --green-bold:#79e0a2;
-  --green-lite:#dcf6e6; --green-liteb:#2f8a5a;
-  --s-pi:#ff8f8f; --s-pi-b:#a30000;
-  --s-ps:#ffb59c; --s-ps-b:#b5370e;
-  --s-pc:#ffd3a6; --s-pc-b:#a35200;
-  --s-be:#ffd630; --s-be-b:#6e5200;
-  --s-se:#fff56e; --s-se-b:#5a5500;
-  --s-pa:#fff09e; --s-pa-b:#6b5400;
-  --s-sj:#79e0a2; --s-sj-b:#0b5c34;
-  --s-js:#b3ecc8; --s-js-b:#13703f;
-  --s-ip:#a6efdc; --s-ip-b:#0a6652;
-  --s-on:#9cf2dd; --s-on-b:#00604c;
-  --s-bi:#87a8ec; --s-bi-b:#0a2a70;
-  --s-si:#a9c1f2; --s-si-b:#1d3f8f;
-  --s-sv:#c9ccf7; --s-sv-b:#353aa3;
-  --blue:#bcd7ff; --blueb:#0a3a86; --blue-bold:#87b6f7;
-  --grey:#e0e0e0; --greyb:#222222;
-  --chartreuse:#eaffb3; --chartreuse-ink:#2d4700; --chartreuse-line:#000000;
-  --purple:#e6dcff; --purple-ink:#3b1a80; --purple-line:#000000; --pink:#ffd6e9; --pink-ink:#8a0045; --brown:#f6e3cc; --brown-ink:#5a3410;
-  --cyan:#c4f1f7; --cyan-ink:#004d59;
-  --phone-green:#c3edc4; --phone-green-ink:#14521a;
-  --yellow-lite:#fff9e4;
-  /* High contrast trades the glow for a heavy, unambiguous seafoam rail. */
-  --neon:#00604c; --neon-rail:#00604c; --neon-rgb:0,96,76;
-  --notice:#fff4d6; --notice-line:#6b5400; --notice-ink:#000000;
-  --well:#ffffff; --field-ro:#ffffff; --accent-b:#0a3a86; --accent-b-soft:#dbe8ff;
-  --sh-1:none; --sh-2:none; --sh-3:none; --sh-4:none;
-}
-/* ---- Dark + High Contrast ----
-   High contrast used to be a light-only palette, so turning it on while in
-   dark mode flipped the whole app back to white: the two classes set the same
-   variables and this one came last. It now has a dark counterpart, which wins
-   on specificity, so the pairing means "maximum contrast, still dark" rather
-   than "dark mode off". Same job as the block above, black ground instead of
-   white, with the status tints darkened and their accents lifted so text on
-   them clears the same bar. */
-html.dark.hc{
-  color-scheme:dark;
-  --hc-bg:#000000; --hc-fg:#ffffff;
-  --navy:#ffffff; --navy2:#ffffff; --orange:#ffb066; --orange2:#ffc48c;
-  --cream:#000000; --paper:#000000; --ink:#ffffff; --muted:#e8e8e8;
-  --line:#ffffff; --line-soft:#ffffff;
-  --red:#4a0d0d; --redb:#ff9a90; --red-bold:#6b1212;
-  --red-lite:#2e0a0a; --red-liteb:#ffbab3;
-  --yellow:#3d3000; --yellowb:#ffd54a; --yellow-bold:#584600;
-  --trip:#1a2950; --trip-ink:#c0d2f5;
-  --off-biz:#c3ccda;
-  --green:#00331d; --greenb:#63f0a6; --green-bold:#004d2c;
-  --green-lite:#00200f; --green-liteb:#a6f5c9;
-  --s-pi:#6b1212; --s-pi-b:#ff9a90;
-  --s-ps:#5a200f; --s-ps-b:#ffad8c;
-  --s-pc:#4a2a00; --s-pc-b:#ffc98a;
-  --s-be:#5a4a00; --s-be-b:#ffd23a;
-  --s-se:#3a3a00; --s-se-b:#f4f05a;
-  --s-pa:#3d3600; --s-pa-b:#fff08a;
-  --s-sj:#004d2c; --s-sj-b:#63f0a6;
-  --s-js:#00331d; --s-js-b:#7af5b4;
-  --s-ip:#003a30; --s-ip-b:#6ff5d8;
-  --s-on:#00453a; --s-on-b:#62ffdb;
-  --s-bi:#00266b; --s-bi-b:#8fb3ff;
-  --s-si:#0d2a5e; --s-si-b:#a9c4ff;
-  --s-sv:#1c1f55; --s-sv-b:#c3c6ff;
-  --blue:#001f4d; --blueb:#93bdff; --blue-bold:#002e70;
-  --grey:#242424; --greyb:#e0e0e0;
-  --chartreuse:#1a2600; --chartreuse-ink:#d6ff6d; --chartreuse-line:#ffffff;
-  --purple:#1b1230; --purple-ink:#cbb2ff; --purple-line:#ffffff; --pink:#3d0d26; --pink-ink:#ff9ccb; --brown:#2d1a08; --brown-ink:#f0be8a;
-  --cyan:#002630; --cyan-ink:#8ef0ff;
-  --phone-green:#02330a; --phone-green-ink:#7bf08a;
-  --yellow-lite:#463800;
-  --neon:#62ffdb; --neon-rail:#62ffdb; --neon-rgb:98,255,219;
-  --notice:#332600; --notice-line:#ffd54a; --notice-ink:#ffeab4;
-  --well:#000000; --field-ro:#000000; --accent-b:#93bdff; --accent-b-soft:#001f4d;
-  --sh-1:none; --sh-2:none; --sh-3:none; --sh-4:none;
-}
-html.hc body{background:var(--hc-bg);}
-/* High contrast keeps the status spine, it just makes it heavier, along with
-   the surrounding border. Setting only the individual sides leaves the left
-   rail intact; a `border-width` shorthand here would flatten it. */
-html.hc .woRow{border-top-width:2px;border-right-width:2px;border-bottom-width:2px;}
-html.hc .woRow.st-red-bold,html.hc .woRow.st-yellow-bold,html.hc .woRow.st-green-bold,html.hc .woRow.st-blue-bold,
-html.hc .woRow.st-yellow-send,
-html.hc .woRow.st-blue-send{
-  border-top-width:3px;border-right-width:3px;border-bottom-width:3px;border-left-width:12px;
-}
-html.hc .woSub,html.hc .woMeta,html.hc .woLastNote,html.hc .woNoteDate,html.hc .listHeader p,html.hc .small,html.hc .field label{color:var(--hc-fg) !important;}
-html.hc .tag{border:1px solid var(--hc-fg);}
-html.hc .field input,html.hc select,html.hc textarea{border:1.5px solid var(--hc-fg);}
-html.hc a,html.hc .editLink{color:var(--orange);}
+
 *{box-sizing:border-box;}
 /* The blueprint grid from the login screen, carried through the whole app at
    a fraction of the strength. background-attachment:fixed keeps it still
@@ -410,14 +304,14 @@ input,select,textarea{font-family:inherit;font-size:inherit;}
   -webkit-mask-image:radial-gradient(85% 70% at 50% 40%, #000 30%, transparent 100%);
   mask-image:radial-gradient(85% 70% at 50% 40%, #000 30%, transparent 100%);
 }
-html.hc #loginScreen{background:var(--hc-bg);}
-html.hc #loginScreen::before{display:none;}
+
+
 .loginCard{
   background:var(--paper);width:392px;max-width:100%;border-radius:var(--radius-lg);
   padding:38px 34px 32px;box-shadow:var(--sh-4);position:relative;z-index:1;
   border:1px solid rgba(255,255,255,.6);
 }
-html.hc .loginCard{border:2px solid var(--hc-fg);}
+
 .loginCard h1{font-size:1.7em;text-align:center;}
 .loginCard .tag{
   text-align:center;color:var(--orange);font-weight:700;letter-spacing:.18em;
@@ -462,7 +356,7 @@ header.top{
   color:#fff;padding:13px 26px;display:flex;align-items:center;justify-content:space-between;
   position:sticky;top:0;z-index:50;
 }
-html.hc header.top{background:#000;color:#fff;}
+
 .globalSearchBar{
   padding:11px 26px;display:flex;gap:10px;align-items:center;
 }
@@ -487,7 +381,7 @@ header.top .brand span{color:var(--orange);}
 html.training .practicePill{display:inline-block;background:var(--redb);color:#fff;font-size:.66em;padding:3px 9px;border-radius:20px;font-weight:700;letter-spacing:.1em;}
 html.training #dashToggle,html.training #dashPanel,html.training #dashBackdrop,
 html.training .logoutBtn,html.training .logoutRow,html.training #syncPill,html.training #pwNudge,
-html.training #changePwBtn{display:none !important;}
+html.training #changePwBtn,html.training #emailChangeRow{display:none !important;}
 html.training #feedRow,html.training #approvalsRow,html.training #backupRow,html.training #summaryRow,html.training #errorLogRow,html.training #reqNudge{display:none !important;}
 /* The practice copy never moves sideways inside its frame: there is no
    dashboard panel here, and nothing may push the page wider than the frame. */
@@ -501,8 +395,6 @@ html.training .overlay{overscroll-behavior:contain;}
 html.training:has(#modalRoot .overlay){overflow:hidden;}
 
 /* the ADMIN badge is the admin menu's button */
-
-
 
 /* ---- reimbursements ---- */
 .rbHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 8px;font-weight:800;color:var(--navy);}
@@ -632,16 +524,14 @@ html.training:has(#modalRoot .overlay){overflow:hidden;}
 }
 .settingsBtn:hover{background:rgba(255,255,255,.18);}
 
-
-
 .settingsMenu .logoutRow{border-top:1px solid var(--line);margin-top:4px;padding-top:12px;}
 .settingsMenu .logoutBtn{width:100%;min-height:42px;background:transparent;color:var(--redb);border:1px solid var(--line);font-weight:700;cursor:pointer;}
 .settingsMenu .logoutBtn:hover{background:var(--red);border-color:var(--redb);}
-html.hc .settingsMenu .logoutBtn{color:var(--hc-fg);border-color:var(--hc-fg);}
+
 /* Inline SVG gear instead of the U+2699 character. The character has both a
    plain and an emoji presentation, so the icon changed appearance depending on
    the device and font. This renders identically everywhere and inherits the
-   button's color, including in high-contrast mode. */
+   button's color. */
 .gearIcon{
   width:19px;height:19px;display:block;
   fill:none;stroke:currentColor;stroke-width:1.6;
@@ -788,20 +678,20 @@ main{padding:26px 30px;max-width:1300px;margin:0 auto;}
 .tag.job-sched{background:var(--s-js-b);color:#fff;}
 .tag.in-prog{background:var(--s-ip-b);color:#fff;}
 .tag.on-site{background:#0e9a7c;color:#fff;}
-html.hc .tag.on-site{color:var(--hc-bg);}
+
 .tag.payment{background:var(--s-sv-b);color:#fff;}
 .payBal{font-size:.85em;color:var(--muted);font-weight:600;margin:-2px 0 10px;min-height:1em;}
 .payInvTot{margin:0 0 10px;}
 /* closed */
 .tag.hist{background:var(--grey);color:var(--greyb);border-color:var(--line);}
 .tag.visit{background:var(--orange);color:#fff;}
-html.hc .tag.pending,html.hc .tag.build-est,html.hc .tag.send-est,html.hc .tag.go,html.hc .tag.build-inv,html.hc .tag.send-inv,html.hc .tag.visit,html.hc .tag.sched,html.hc .tag.presite-done,html.hc .tag.awaiting-approval,html.hc .tag.job-sched,html.hc .tag.in-prog,html.hc .tag.payment{color:var(--hc-bg);}
+
 .emptyState{
   text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);
 }
 /* Separates Follow-Up Due from All Work Orders: extra room with a faint line. */
 .subDivider{border:0;border-top:1px solid color-mix(in srgb,var(--muted) 40%,transparent);margin:34px 2px 10px;}
-html.hc .subDivider{border-top-color:var(--line);}
+
 .subListHeader{display:flex;align-items:center;gap:10px;
   border-bottom:1px solid var(--line);padding-bottom:8px;
   text-transform:uppercase;letter-spacing:.1em;font-family:var(--f-body);
@@ -856,11 +746,7 @@ html.dark .actBtn.view{background:#262d37;border-color:#424c5a;color:#d8dfe8;}
 html.dark .actBtn.modify{background:#3a3229;border-color:#6d5f4f;color:#e6d8c6;}
 .actBtn.ok:hover,.actBtn.no:hover{filter:brightness(.97);}
 html.dark .actBtn.solid{color:var(--paper);}
-/* Dark + high contrast: the dark-mode label colour above would otherwise land
-   black on black, which also hid the Check Out label. */
-html.dark.hc .ciBtn.out{color:var(--hc-fg);}
-html.hc .actBtn,html.hc .actBtn.ok,html.hc .actBtn.no,html.hc .actBtn.view,html.hc .actBtn.modify{background:var(--hc-bg);color:var(--hc-fg);border:2px solid var(--hc-fg);box-shadow:none;}
-html.hc .actBtn.solid{background:var(--hc-fg);color:var(--hc-bg);}
+
 .docsTab{background:var(--paper);}
 .docsTab h4{margin-top:0;}
 /* The upload control was a raw, unstyled browser file input. Given it as a
@@ -879,12 +765,6 @@ html.hc .actBtn.solid{background:var(--hc-fg);color:var(--hc-bg);}
 }
 .docsTab input[type="file"]::file-selector-button:hover{background:var(--orange2);}
 .docsTab input[type="file"]:disabled{opacity:.55;cursor:progress;border-style:solid;}
-html.hc .docsTab input[type="file"]{border-color:var(--hc-fg);background:var(--hc-bg);color:var(--hc-fg);}
-html.hc .docsTab input[type="file"]::file-selector-button{background:var(--hc-fg);color:var(--hc-bg);}
-
-
-
-
 
 .woTitleRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
 .woTitleRow h2{margin:0;}
@@ -990,7 +870,7 @@ html.hc .docsTab input[type="file"]::file-selector-button{background:var(--hc-fg
 }
 .telLink:hover{color:var(--orange2);background:rgba(232,121,26,.09);border-bottom-color:var(--orange2);}
 .telLink:active{background:rgba(232,121,26,.18);}
-html.hc .telLink{color:var(--orange);border-bottom:2px solid var(--orange);font-weight:700;}
+
 @media (max-width:900px){
   /* Bigger, easier target on the device where calling actually happens. */
   .telLink{display:inline-block;padding:6px 4px;margin:-6px -4px;}
@@ -1027,7 +907,7 @@ html.hc .telLink{color:var(--orange);border-bottom:2px solid var(--orange);font-
   -webkit-appearance:none;appearance:none;border:0;margin:0;font-size:16px;
 }
 .docTagSel option{color:var(--ink);background:var(--paper);}
-html.hc .docTagPick{background:var(--hc-bg);color:var(--hc-fg);border-color:var(--hc-fg);}
+
 
 .dt-pre-site{background:#e4eef0;color:#1f5560;border-color:#c2dbe0;}
 .dt-before{background:#e7eefb;color:#20416f;border-color:#c3d5f2;}
@@ -1466,20 +1346,10 @@ html.dark .cvAddJob{color:#ffb36b;}
 .schedDayInfo .sdiRow b{font-weight:700;color:var(--ink);}
 .schedDayInfo .sdiNone{color:var(--muted);}
 
-
-
-
-
-
-
-
-
 .schedTypeToggle{display:flex;gap:8px;margin-bottom:14px;}
 .schedTypeToggle button{flex:1;padding:10px 8px;border-radius:var(--radius-sm);border:1.5px solid var(--line);background:var(--paper);font-weight:700;font-size:.82em;color:var(--muted);font-family:inherit;transition:all .15s;}
 .schedTypeToggle button:hover{border-color:var(--navy);color:var(--navy);}
 .schedTypeToggle button.active{background:var(--navy);color:#fff;border-color:var(--navy);}
-
-
 
 .notesSection{margin-top:24px;border-top:1px solid var(--line);padding-top:18px;}
 .noteEntryRow{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}
@@ -1599,7 +1469,7 @@ html.dark .cvAddJob{color:#ffb36b;}
 .stageBtn.current{box-shadow:0 0 0 2px var(--navy);cursor:default;transform:none;}
 .stageBtn:disabled{opacity:1;}
 .stageCur{font-size:.78em;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
-html.hc .stageBtn{border:1.5px solid var(--hc-fg);}
+
 @media (max-width:900px){
   .adminStageList{grid-template-columns:minmax(0,1fr);row-gap:4px;}
   .adminStageBtns{flex-direction:column;}
@@ -1832,10 +1702,8 @@ html.hc .stageBtn{border:1.5px solid var(--hc-fg);}
   0%,100%{box-shadow:0 0 0 2px rgba(var(--neon-rgb),.5), 0 0 16px 2px rgba(var(--neon-rgb),.34), var(--sh-2);}
   50%{box-shadow:0 0 0 3px rgba(var(--neon-rgb),.95), 0 0 34px 9px rgba(var(--neon-rgb),.7), var(--sh-2);}
 }
-/* High contrast: keep the meaning, drop the glow. */
-html.hc .woRow.checkedInGlow{
-  border-color:var(--neon-rail);border-left-color:var(--neon-rail);box-shadow:none;animation:none;
-}
+
+
 .checkInOutRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px;}
 /* ---- The check in / check out button ----
    One button, not two boxes, and it shows only the action that is actually
@@ -1857,7 +1725,7 @@ html.hc .woRow.checkedInGlow{
 html.dark .ciBtn.out{color:var(--paper);}
 .ciBtn:hover{filter:brightness(1.05);}
 .ciBtn:active{transform:scale(.96);}
-html.hc .ciBtn{background:var(--hc-bg);color:var(--hc-fg);border:2px solid var(--hc-fg);}
+
 
 .checkStampBox{
   background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);
@@ -1920,7 +1788,7 @@ html.hc .ciBtn{background:var(--hc-bg);color:var(--hc-fg);border:2px solid var(-
 .tripMiles > span{font-weight:700;color:var(--muted);}
 .tripCost{min-height:1.3em;margin:8px 2px 0;font-size:.85em;font-weight:700;color:var(--navy);text-align:left;}
 .tripSet{margin-top:10px;text-align:left;}
-html.hc .dlDay.isToday{box-shadow:inset 3px 0 0 var(--hc-fg);}
+
 /* Day editor */
 .confirmCard.dayEdCard{text-align:left;padding:22px 18px;}
 .dayEdCard h3{margin:0 0 12px;}
@@ -1972,7 +1840,7 @@ html.hc .dlDay.isToday{box-shadow:inset 3px 0 0 var(--hc-fg);}
   .rtEditor{font-size:max(16px,.92em);}
 
   /* ---- accessibility settings menu ----
-     The gear-icon button and its dropdown (text size + high contrast)
+     The gear-icon button and its dropdown (text size)
      stay a comfortable tap size on mobile too. */
   .settingsBtn{min-width:40px;min-height:40px;}
   .gearIcon{width:22px;height:22px;}
@@ -2265,9 +2133,7 @@ html.hc .dlDay.isToday{box-shadow:inset 3px 0 0 var(--hc-fg);}
   background:var(--yellow);color:var(--yellowb);border:1px solid rgba(165,113,10,.35);font-size:.64em;
   font-weight:700;text-transform:uppercase;letter-spacing:.06em;vertical-align:middle;
 }
-html.hc .tinyEdit{border-color:var(--hc-fg);color:var(--hc-fg);}
-html.hc .schedLoggedTag{background:var(--hc-bg);color:var(--hc-fg);border:1px solid var(--hc-fg);}
-html.hc .schedDblTag{background:var(--hc-bg);color:var(--hc-fg);border:1px solid var(--hc-fg);}
+
 /* ---- remove days from a multi-day booking ---- */
 .confirmBox.noAnim,.confirmBox.noAnim .confirmCard{animation:none;}
 .confirmCard.wrapCard{max-width:400px;text-align:left;padding:24px 22px 20px;}
@@ -2285,8 +2151,8 @@ html.hc .schedDblTag{background:var(--hc-bg);color:var(--hc-fg);border:1px solid
 
 .wrapCard .btnRow{justify-content:flex-start;flex-wrap:nowrap;}
 .wrapCard .btnRow .btn{flex:1 1 auto;}
-html.hc .wrapOpt{background:var(--hc-bg);color:var(--hc-fg);border-color:var(--hc-fg);}
-html.hc .wrapOpt.on .wrapBox{background:var(--hc-fg);color:var(--hc-bg);}
+
+
 .confirmCard.schedRmCard{max-width:460px;text-align:left;padding:24px 22px 18px;}
 .schedRmCard h3{margin:0 0 4px;font-size:1.2em;}
 .schedRmSub{color:var(--muted);font-size:.9em;margin-bottom:16px;}
@@ -2316,8 +2182,8 @@ html.hc .wrapOpt.on .wrapBox{background:var(--hc-fg);color:var(--hc-bg);}
 .schedRmCard .btnRow .btn{flex:1 1 auto;}
 .schedRmCard .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none;}
 .schedRmAll{display:block;margin:12px 0 0;padding:6px 0;background:none;border:0;font:inherit;font-size:.88em;font-weight:700;color:var(--orange);cursor:pointer;}
-html.hc .schedRmDay{background:var(--hc-bg);color:var(--hc-fg);border-color:var(--hc-fg);}
-html.hc .schedRmDay.on{background:var(--hc-fg);color:var(--hc-bg);}
+
+
 /* Per-date hours tag (schedRowHTML) and the section-wide running total
    (scheduleDatesSectionHTML), both built from completed check-in/check-out
    pairs, so they only ever count time that's actually been logged. Set in the
@@ -2332,9 +2198,9 @@ html.hc .schedRmDay.on{background:var(--hc-fg);color:var(--hc-bg);}
   font-size:.85em;color:var(--navy);font-weight:700;
 }
 .schedHoursTotal .small{font-weight:400;}
-html.hc .schedHoursTag{background:var(--hc-bg);color:var(--hc-fg);border:1px solid var(--hc-fg);}
+
 .mileTag:empty{display:none;}
-html.hc .schedHoursTotal{border-top:1px solid var(--hc-fg);}
+
 /* Tap-to-act contact details. The address opens the device's default maps app
    and the email opens a new message, same treatment as .telLink so all three
    actionable customer fields read alike. Address and email are secondary to
@@ -2542,7 +2408,7 @@ html.hc .schedHoursTotal{border-top:1px solid var(--hc-fg);}
 .fsMissed{display:inline-block;padding:5px 11px;border-radius:12px;background:var(--red);color:var(--redb);
   font-weight:800;font-size:.96em;line-height:1.25;letter-spacing:0;text-transform:none;text-align:center;}
 .fsToday .fsMissed{flex:0 0 100%;box-sizing:border-box;}
-html.hc .fsMissed{background:var(--hc-bg);color:var(--hc-fg);border:2px solid var(--hc-fg);}
+
 .dayLogGroup{margin-bottom:16px;}
 .dayLogGroup:last-child{margin-bottom:0;}
 .dayLogGroup .fsKey{margin-bottom:6px;}
@@ -2705,8 +2571,7 @@ html.hc .fsMissed{background:var(--hc-bg);color:var(--hc-fg);border:2px solid va
    assigned by meaning and holds that meaning everywhere: navy is the
    customer, green is go/on-site, blue is look-and-navigate, orange is
    write-and-act. Every value comes from the palette variables, so dark mode
-   follows for free; the high-contrast block at the end flattens the
-   gradients back to solid fills so nothing dilutes that mode's rule.
+   follows for free.
 ========================================================================= */
 
 /* ---- Customer grid: one accent per quarter ---- */
@@ -2844,23 +2709,6 @@ html.hc .fsMissed{background:var(--hc-bg);color:var(--hc-fg);border:2px solid va
   outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,121,26,.2);
 }
 
-/* ---- High contrast: keep the structure, drop the tint ---- */
-html.hc .fieldDayPanel,
-html.hc .fgCell,html.hc .fieldStatus,html.hc .fieldActions .fieldBtn,
-html.hc .fieldSubPanel,html.hc .fieldMoreBtn,html.hc .fieldBlock.fieldNote,
-html.hc .fieldSec{background:var(--hc-bg);box-shadow:none;}
-html.hc .fieldGrid .fgCell.fgName{background:var(--hc-fg);border-color:var(--hc-fg);}
-html.hc .fieldGrid .fgCell.fgName .fgLabel,
-html.hc .fieldGrid .fgCell.fgName .fgName{color:var(--hc-bg);}
-html.hc .fieldMoreBtn.on,
-html.hc .fieldSecChev{background:var(--hc-fg);color:var(--hc-bg);border-color:var(--hc-fg);box-shadow:none;}
-
-html.hc .fieldSecHead,html.hc .fsKey,html.hc .fsNoteHead,
-html.hc .fieldNote .fieldBlockTitle{color:var(--hc-fg);}
-html.hc .fieldGrid .fgCell:nth-child(2) .fgLabel,
-html.hc .fieldGrid .fgCell:nth-child(3) .fgLabel,
-html.hc .fieldGrid .fgCell:nth-child(4) .fgLabel{color:var(--hc-fg);}
-
 /* ---- phone/tablet-only controls ----
    The Add Note button, the search button and the Take Photo button exist
    only in the narrow layout. Their hidden state used to be written as plain
@@ -2908,26 +2756,22 @@ button.fgHit{font:inherit;color:inherit;text-align:left;cursor:pointer;}
 .fsNote.gnOther{text-align:right;opacity:.6;}
 .gnBanner{text-align:center;font-size:.72em;font-weight:700;color:#b5581c;background:color-mix(in srgb,var(--orange) 10%,transparent);border-radius:12px;padding:5px 12px;margin:0 0 10px;line-height:1.35;}
 html.dark .gnBanner{color:var(--orange2);}
-html.hc .gnBanner{color:var(--hc-fg);background:none;border:1px solid var(--hc-fg);}
+
 /* All notes line up with the first one: the older ones are not boxed or indented. */
 .fieldSec--note .fieldSubPanel{margin-top:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;}
 .fieldSec--note .fieldSubPanel > .fsNote:first-child{border-top:1px solid var(--line-soft);}
 /* With the group shown, each note gets a side line on the side it is aligned to. */
 .fieldSec--note:has(.gnSwitch.on) .fsNote{border-left:3px solid var(--orange);padding-left:12px;}
 .fieldSec--note:has(.gnSwitch.on) .fsNote.gnOther{border-left:0;border-right:3px solid var(--orange);padding-left:0;padding-right:12px;}
-html.hc .fieldSec--note:has(.gnSwitch.on) .fsNote{border-color:var(--hc-fg);}
+
 .gnOther .fsNoteTop{justify-content:flex-end;text-align:right;}
 .gnOther .gnFrom{display:block;width:fit-content;margin:0 auto 6px 0;}
 .gnDot{font-size:.6em;margin:0 5px;vertical-align:.18em;}
 .gnFrom{display:inline-block;margin:0 0 6px;padding:3px 10px;border:1px solid color-mix(in srgb,var(--orange) 45%,transparent);border-radius:999px;
   background:var(--paper);color:var(--navy);font:inherit;font-size:.72em;font-weight:700;cursor:pointer;max-width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;}
-html.hc .gnSwitch.on .gnTrack{background:var(--hc-fg);}
+
 .fieldSec--homeowner .fieldSecHead > span:first-child{color:var(--pink-ink);}
-
-
-
-
 
 .fieldSec--homeowner .fieldSecHead > span:first-child{overflow:visible;}
 
@@ -2967,7 +2811,7 @@ html.hc .gnSwitch.on .gnTrack{background:var(--hc-fg);}
   .fieldSec--job .fspClip .accessInfo{display:flow-root;}
   .fieldStatus.withToday .fsTitle{overflow:visible;}
   .fieldPeople .fgHit{column-gap:16px;}
-  html.hc .ttlSym{color:var(--hc-fg) !important;}
+  
 }
 .fieldPeople{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
 .fieldPeople > .fgCell:only-child{grid-column:1/-1;}
@@ -2990,7 +2834,7 @@ html.hc .gnSwitch.on .gnTrack{background:var(--hc-fg);}
 }
 .fgPerson--alt .fgPNote{border-left:3px solid color-mix(in srgb,var(--pink-ink) 45%,transparent);}
 .fgPerson--ho .fgPNote{border-left:3px solid color-mix(in srgb,var(--brown-ink) 45%,transparent);}
-html.hc .fgPerson .fgLabel,html.hc .fgPerson .fgPPhone{color:var(--hc-fg);}
+
 @media (max-width:600px){
   .fieldPeople{grid-template-columns:1fr;gap:8px;margin-top:8px;}
   
@@ -3039,7 +2883,7 @@ html.hc .fgPerson .fgLabel,html.hc .fgPerson .fgPPhone{color:var(--hc-fg);}
 .ceBox .accessFields{margin:0 !important;}
 .ceBox .accField span{color:var(--ce-ink);}
 .ceBox .accChk input{accent-color:var(--ce-ink);}
-html.hc .ceBox .kv b,html.hc .ceSecBody .kv b,html.hc .ceSecTitle,html.hc .ceBox .accField span{color:var(--hc-fg);}
+
 .ceSecHead{
   display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;min-height:50px;box-sizing:border-box;
   background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;
@@ -3076,7 +2920,7 @@ html.hc .ceBox .kv b,html.hc .ceSecBody .kv b,html.hc .ceSecTitle,html.hc .ceBox
   color:var(--orange);background:rgba(232,121,26,.09);border-bottom-color:var(--orange);
 }
 .mapLink:active,.mailLink:active{background:rgba(232,121,26,.18);}
-html.hc .mapLink,html.hc .mailLink{border-bottom:2px solid var(--orange);font-weight:700;}
+
 @media (max-width:900px){
   /* Bigger targets on the device where these actually get tapped. */
   .mapLink,.mailLink{display:inline-block;padding:6px 4px;margin:-6px -4px;}
@@ -3103,13 +2947,13 @@ html.hc .mapLink,html.hc .mailLink{border-bottom:2px solid var(--orange);font-we
   text-align:center;opacity:1;transform:translateY(0);
   border:1px solid rgba(255,255,255,.12);
 }
-html.hc .toastItem{background:var(--hc-fg);color:var(--hc-bg);border:2px solid var(--hc-bg);}
+
 
 /* ---- Visible keyboard focus ----
    Nothing in the app had a focus style, so tabbing through it was invisible.
    :focus-visible keeps mouse clicks clean while making keyboard use followable. */
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:4px;}
-html.hc :focus-visible{outline:3px solid var(--hc-fg);}
+
 
 /* Long customer names/addresses used to push the row layout wide instead of
    wrapping, squeezing the status tag off the edge on narrow screens. */
@@ -3367,11 +3211,6 @@ nav.tabs button .count{margin-left:0;transition:background var(--t-fast) var(--e
   button:active,.btn:active,.newWoBtn:active{transform:scale(.965);}
   .woRow:active{transform:scale(.975);}
 }
-/* High contrast keeps its flat, glow-free checked-in row even mid-cascade. */
-html.hc #mainArea.stagger .woRow.checkedInGlow{
-  animation:rowIn .44s var(--e-out) backwards;
-  animation-delay:calc(var(--i,0) * 26ms);
-}
 
 /* Composited hints. Only on the surfaces that actually move, since a
    blanket will-change costs memory on a long board. */
@@ -3457,33 +3296,15 @@ html.dark .schedCalDay.picked .calDots i{box-shadow:0 0 0 1px var(--cream);}
 html.dark *{scrollbar-color:#3a4a66 transparent;}
 html.dark ::-webkit-scrollbar-thumb{background:#3a4a66;border-color:var(--paper);}
 html.dark .modalHeadCust .mhName{color:var(--navy);}
-/* ---- Dark + High Contrast: white-on-white repaint ----
-   In this pairing --navy, --navy2 and --ink are all pure white, so every
-   dark-mode rule above that paints --ink on a --navy2 fill resolves to white
-   text on a white pill and the content disappears. Tab badge numbers are the
-   obvious casualty; the sub-list counts, selected calendar days, schedule
-   popovers and the tiny edit affordance all share the same rule and the same
-   fate. Repainted as the theme's own ground and ink, outlined so each still
-   reads as a distinct pill rather than dissolving into the bar behind it.
-   The tab selectors carry #tabsNav because the rules they override do, and an
-   id outranks any number of classes. */
-html.dark.hc nav.tabs#tabsNav button .count,
-html.dark.hc .subListHeader .count,
-html.dark.hc .schedTypeToggle button.active,
-html.dark.hc .tinyEdit:hover{
-  background:var(--hc-bg);color:var(--hc-fg);border:1px solid var(--hc-fg);
-}
+
+
 /* The active tab keeps its orange fill, but that orange is light in this
    pairing, so its label has to flip to the dark ground to stay legible. */
-html.dark.hc nav.tabs#tabsNav button.active .count{
-  background:var(--orange);color:var(--hc-bg);border-color:var(--orange);
-}
+
 /* Same collapse, on hover only, which is why it hid: the button reads fine
    until the pointer is on it and then the label disappears. Keeps its own
    1.5px border rather than inheriting the pill outline above. */
-html.dark.hc .btn.secondary:hover{
-  background:var(--hc-bg);color:var(--hc-fg);border-color:var(--hc-fg);
-}
+
 /* Same failure as the Docs tab buttons, in three more places. Each pairs a
    fixed white label with a fill that is dark in light mode and light in dark
    mode, so the text lands on its own colour once the theme flips. --navy in
@@ -3492,9 +3313,6 @@ html.dark.hc .btn.secondary:hover{
 html.dark .addrSuggest{background:var(--paper);color:var(--ink);}
 
 html.dark .editRow .jdDel{color:#2a0f0b;}
-/* High contrast wins outright if somehow both are set. */
-
-html.hc body{background-image:none;}
 
 /* ---- WORK ORDER ROW, redesigned ----
    Three changes, all aimed at the same thing: making one row scan as a
@@ -3536,11 +3354,6 @@ html.hc body{background-image:none;}
 .woRow.st-blue-bold::before{background:var(--s-bi-b);width:6px;}
 .woRow.st-blue-send::before{background:var(--s-si-b);width:6px;}
 
-
-
-
-
-
 /* Proportional tint. Bold states run the wash further and start it heavier,
    which is what keeps "waiting on me" distinct from "waiting on them". */
 .woRow.st-red{background-image:linear-gradient(90deg,var(--s-ps),var(--paper) 42%);}
@@ -3568,12 +3381,12 @@ html.hc body{background-image:none;}
    the new capsule. Everything is reset to the plain 1px card edge here; the
    stage colour now lives on ::before and nowhere else. */
 .woRow,
-.woRow.st-red-bold,.woRow.st-yellow-bold,.woRow.st-green-bold,.woRow.st-blue-bold,
-html.hc .woRow,
-html.hc .woRow.st-red-bold,html.hc .woRow.st-yellow-bold,
-html.hc .woRow.st-green-bold,html.hc .woRow.st-blue-bold,
-.woRow.st-yellow-send,html.hc .woRow.st-yellow-send,
-.woRow.st-blue-send,html.hc .woRow.st-blue-send{border-left-width:1px;}
+.woRow.st-red-bold,
+.woRow.st-yellow-bold,
+.woRow.st-green-bold,
+.woRow.st-blue-bold,
+.woRow.st-yellow-send,
+.woRow.st-blue-send{border-left-width:1px;}
 
 /* Editorial hierarchy: serif headline, quiet secondary line, meta stacked in
    its own right-hand column instead of strung out along the same baseline. */
@@ -3588,14 +3401,6 @@ html.hc .woRow.st-green-bold,html.hc .woRow.st-blue-bold,
 }
 .woRow .woMeta > span{opacity:.85;}
 .woRow .woMain{flex:1 1 auto;gap:5px;}
-html.hc .woRow{border-left-width:1px;}
-html.hc .woRow::before{width:7px;}
-html.hc .woRow.st-red-bold::before,html.hc .woRow.st-yellow-bold::before,
-html.hc .woRow.st-green-bold::before,html.hc .woRow.st-blue-bold::before,
-html.hc .woRow.st-yellow-send::before,
-html.hc .woRow.st-blue-send::before{width:11px;}
-html.hc .woRow.checkedInGlow{border-left-width:1px;}
-html.hc .woRow.checkedInGlow::before{width:11px;box-shadow:none;}
 
 @media (max-width:900px){
   /* On a phone the row is a stacked card, so the meta column goes back to a
@@ -3664,7 +3469,7 @@ html.hc .woRow.checkedInGlow::before{width:11px;box-shadow:none;}
 }
 .globalSearchBar input::placeholder{color:rgba(255,255,255,.5);}
 .globalSearchBar .gsField{color:#fff;}
-html.hc .globalSearchBar .gsField{color:var(--hc-fg);}
+
 .globalSearchBar input:focus{
   background:rgba(255,255,255,.15);border-color:var(--orange);
   box-shadow:0 0 0 3px rgba(232,121,26,.28);color:#fff;
@@ -3679,16 +3484,7 @@ header.top{background:linear-gradient(180deg,#16345f,var(--navy));box-shadow:non
    native large-title bar does, instead of a permanent drop shadow. */
 .tabsBarWrap{transition:box-shadow var(--t-med) var(--e-out);}
 body.scrolled .tabsBarWrap{box-shadow:0 6px 20px rgba(6,17,35,.22);}
-html.hc .globalSearchBar{background:#000;border-bottom:2px solid #fff;}
-/* The bar itself is black under high contrast in both themes, so its white
-   border and white button labels stay fixed. The input is the part that was
-   still forced light: it now takes the theme pair, giving a white field on
-   black in light mode and a black field on black in dark, each with the white
-   border keeping its outline. */
-html.hc .globalSearchBar input{background:var(--hc-bg);color:var(--hc-fg);border-color:#fff;}
-html.hc .globalSearchBar input::placeholder{color:var(--muted);}
-html.hc nav.tabs{background:#000;}
-html.hc .globalSearchBar .btn.secondary{border-color:#fff;color:#fff;}
+
 @media (max-width:900px){
   /* The tab bar is a fixed bottom bar on phones and is its own light
      surface there, so the slab treatment stops at the search field. */
@@ -3773,12 +3569,6 @@ html.dark .skelWrap::after{
    An uploaded photo now shows the photo. This is the single cheapest way to
    make the app feel like it is holding real work rather than a list of
    filenames. */
-
-
-
-
-
-
 
 /* ---- DATE PICKER HIT AREA ----
    The follow-up field works by floating a transparent <input type="date">
@@ -3909,12 +3699,6 @@ select::-ms-expand{display:none;}
 html.dark select:not([multiple]):not([size]){
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3bb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") !important;
 }
-html.hc select:not([multiple]):not([size]){
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") !important;
-}
-html.dark.hc select:not([multiple]):not([size]){
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") !important;
-}
 
 /* Phones and tablets zoom the page into any field under 16px when it is
    tapped. Every typing surface is kept at 16px or more on a touch screen. */
@@ -3992,8 +3776,6 @@ html.dark.hc select:not([multiple]):not([size]){
 .amtTax{min-height:1.3em;margin:8px 2px 10px;font-size:.88em;font-weight:700;color:var(--muted);}
 .amtTax .rateCities{font-weight:500;font-size:.94em;line-height:1.35;margin-bottom:3px;}
 
-
-
 .secRemove{display:block;margin:12px auto 0;background:none;border:0;color:var(--redb);font-family:inherit;font-weight:700;font-size:.84em;cursor:pointer;}
 .docAmt.second{font-family:inherit;}
 .docAmt.second.dt-receipt{background:#efe9dc;color:#5c4a20;border-color:#ddd1b6;}
@@ -4019,7 +3801,7 @@ html.dark .docAmt.second.dt-covered-receipt{background:#22343a;color:#bcd8e0;bor
 .mpCard .btnRow{justify-content:flex-start;flex-wrap:wrap;margin-top:8px;}
 .mpCard .btnRow .btn{flex:1 1 auto;width:auto;white-space:nowrap;padding-left:16px;padding-right:16px;}
 .mpCard .btnRow .btn:disabled{opacity:.55;cursor:default;}
-html.hc .docAmt{background:var(--hc-bg);color:var(--hc-fg);border-color:var(--hc-fg);}
+
 /* ---- Docs tab ----
    Four big ways in at the top, photos as a contact sheet the job can be read
    from at a glance, and documents as tidy rows with a type badge. Each file
@@ -4341,10 +4123,7 @@ html.dark .emDockIc{color:var(--ink);}
 .emWoBtns .btn{gap:6px;padding:8px 16px;min-height:40px;font-size:.85em;border-radius:999px;}
 .emWoPreview{padding:0 16px 12px;font-size:.85em;color:var(--muted);}
 .emWoPreview .admCount{margin:0 4px 0 0;}
-html.hc .fieldSec--email,html.hc .emModal .emScroll{background:var(--hc-bg);}
-html.hc .emHd{background:var(--hc-bg);color:var(--hc-fg);border-bottom:2px solid var(--hc-fg);}
-html.hc .emTitle,html.hc .emSubject,html.hc .emBack,html.hc .emWoChip{color:var(--hc-fg);}
-html.hc .emRow,html.hc .emMsgCard{border:2px solid var(--hc-fg);}
+
 @media (max-width:900px){
   .overlay .modal.emModal{height:100vh;height:100dvh;min-height:0;max-height:none;overflow:hidden;border-radius:0;}
   .emModal .modalBody.emScroll{flex:1 1 auto;overflow-y:auto;padding:0;}
@@ -4370,8 +4149,6 @@ html.dark .fgChev .ic,html.dark .fieldSecChev .ic{color:#000;}
 .fgEmailPanel{padding:4px 16px 16px;border-top:1px solid color-mix(in srgb,var(--cyan-ink) 20%,transparent);}
 .emWoTabs{margin:10px -4px 4px;}
 .emWoTabs button{padding:6px 12px;font-size:.74em;}
-
-html.hc .fgChev{background:var(--hc-bg);color:var(--hc-fg);border:1px solid var(--hc-fg);}
 
 /* Fold toggles: a chevron pointing down to open and up to close. */
 .chevGl{width:17px;height:17px;stroke-width:2.6;transform:rotate(-90deg);transition:transform .2s;}
@@ -4446,7 +4223,7 @@ html.dark .umBack{color:var(--ink);}
 .tsRange::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--orange);box-shadow:0 1px 4px rgba(0,0,0,.25);}
 .tsRange:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--orange) 30%,transparent);}
 .tsName{text-align:center;font-size:.8em;font-weight:700;color:var(--muted);}
-html.hc .tsMark.on{color:var(--hc-fg);}
+
 /* search sits in the header, left of the name menu */
 header.top .globalSearchBar{display:flex !important;flex:0 1 auto;width:40px;min-width:40px;max-width:300px;padding:0;background:none;border:0;box-shadow:none;transition:width .25s var(--e-out,ease);}
 /* Closed it is a round magnifier button; tapping it opens the full field, and
@@ -4461,7 +4238,7 @@ header.top .globalSearchBar .gsField input::placeholder{color:transparent;}
 }
 header.top .globalSearchBar .gsField{max-width:none;flex:1;min-width:0;}
 header.top .globalSearchBar .gsField input{padding-top:9px;padding-bottom:9px;min-height:40px;}
-html.hc header.top .globalSearchBar{background:none;border:0;}
+
 header.top .userBadge{flex:1 1 auto;justify-content:flex-end;min-width:0;}
 header.top .brand .logoBtn img{width:72px !important;height:auto !important;}
 @media (max-width:480px){
@@ -4649,7 +4426,7 @@ html.dark .calcUpHead label{color:var(--ink);}
 @media (max-width:600px){ .calcInputs,.calcInputs.two{grid-template-columns:1fr;} }
 .calcGas summary span{font-weight:600;color:var(--muted);font-size:.78em;}
 .calcGas .calcInputs{margin-top:12px;}
-html.hc .calcPay{background:var(--hc-bg);color:var(--hc-fg);border:1px solid var(--hc-fg);}
+
 /* ---- moving several follow-ups at once ---- */
 .fuSelBtn{margin-left:auto;padding:6px 14px;font-size:max(12px,.62em) !important;white-space:nowrap;flex:none;border-radius:999px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);
   font-family:inherit;font-weight:800;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;}
@@ -4675,15 +4452,15 @@ html.hc .calcPay{background:var(--hc-bg);color:var(--hc-fg);border:1px solid var
 @media (max-width:480px){ .fuBar{padding:12px 10px;} .fuBarBtns{gap:5px;} .fuBarBtns .btn{font-size:.68em;padding:8px 1px;letter-spacing:0;} }
 .fuBarBtns .btn[disabled]{opacity:.45;cursor:not-allowed;}
 @media (max-width:900px){ .fuBar{bottom:calc(96px + env(safe-area-inset-bottom,0px));} }
-html.hc .fuBar{background:var(--hc-bg);color:var(--hc-fg);border:2px solid var(--hc-fg);}
-html.hc .fuBarBtns .btn{background:var(--hc-fg);color:var(--hc-bg);}
+
+
 /* ---- next booked day on a card ---- */
 .followupBadge .fuShort{display:none;}
 .syncPill .syncLbl{margin-right:.35em;}
 .woNext{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--navy);opacity:1 !important;white-space:nowrap;}
 .woNext .ic{width:14px;height:14px;}
 .woNext.today{color:var(--greenb);}
-html.hc .woNext{color:var(--hc-fg);}
+
 /* ---- compact cards on phones: four or five to a screen ---- */
 @media (max-width:600px){
   .woRow{padding:9px 28px 9px 18px;margin-bottom:8px;gap:6px;}
@@ -4740,7 +4517,7 @@ html.hc .woNext{color:var(--hc-fg);}
    rounder corners. Job cards keep their stage gradient, and every stage gets
    the same treatment whether or not it is waiting on us. Panels in the job
    window and the New Work Order form take the same rail-and-fade look as
-   the cards. High contrast mode keeps its own styling.
+   the cards.
    ========================================================================= */
 :root{--f-display:'DM Sans','Segoe UI',system-ui,-apple-system,sans-serif;}
 .prPage h1{font-family:'DM Serif Display',Georgia,serif;}
@@ -4808,8 +4585,9 @@ h1,h2,h3,.woRow .woName,.fgCell .fgName,.modalHeadCust .mhName,.emTitle,.estShee
 .tinyEdit{text-transform:none !important;letter-spacing:0 !important;}
 
 /* Page ground */
-html:not(.hc) body, html:not(.hc) main{background-image:none;}
-html:not(.hc):not(.dark) body{background-color:#f4f6f9;}
+html body,
+html main{background-image:none;}
+html:not(.dark) body{background-color:#f4f6f9;}
 
 /* Section bars */
 .subListHeader{
@@ -4820,9 +4598,6 @@ html.dark .subListHeader{background:#22304a;color:#fff;}
 .subListHeader .count{background:rgba(255,255,255,.18);color:#fff;}
 .subListHeader .fuSelBtn{border-color:rgba(255,255,255,.75);color:#fff;background:transparent;}
 .subListHeader .fuSelBtn:hover{background:rgba(255,255,255,.12);}
-html.hc .subListHeader .fuSelBtn{border-color:var(--hc-bg);color:var(--hc-bg);}
-html.hc .subListHeader{background:var(--hc-fg);color:var(--hc-bg);}
-html.hc .subListHeader .count{background:var(--hc-bg);color:var(--hc-fg);}
 
 /* Job cards: same rail, same fade and same edge for every stage */
 .woRow{border-radius:18px;box-shadow:0 2px 10px rgba(16,30,54,.07);}
@@ -4830,23 +4605,30 @@ html.hc .subListHeader .count{background:var(--hc-bg);color:var(--hc-fg);}
 .woRow::before,
 .woRow.st-red-bold::before,.woRow.st-yellow-bold::before,.woRow.st-yellow-send::before,
 .woRow.st-green-bold::before,.woRow.st-blue-bold::before,.woRow.st-blue-send::before{width:5px;}
-html:not(.hc) .woRow.st-red-bold,html:not(.hc) .woRow.st-yellow-bold,html:not(.hc) .woRow.st-yellow-send,
-html:not(.hc) .woRow.st-green-bold,html:not(.hc) .woRow.st-blue-bold,html:not(.hc) .woRow.st-blue-send{border-color:var(--line);}
-html:not(.hc) .woRow.st-red-bold{background-image:linear-gradient(90deg,var(--s-pi),var(--paper) 42%);}
-html:not(.hc) .woRow.st-yellow-bold{background-image:linear-gradient(90deg,var(--s-be),var(--paper) 42%);}
-html:not(.hc) .woRow.st-yellow-send{background-image:linear-gradient(90deg,var(--s-se),var(--paper) 42%);}
-html:not(.hc) .woRow.st-green-bold{background-image:linear-gradient(90deg,var(--s-sj),var(--paper) 42%);}
-html:not(.hc) .woRow.st-blue-bold{background-image:linear-gradient(90deg,var(--s-bi),var(--paper) 42%);}
-html:not(.hc) .woRow.st-blue-send{background-image:linear-gradient(90deg,var(--s-si),var(--paper) 42%);}
+html .woRow.st-red-bold,
+html .woRow.st-yellow-bold,
+html .woRow.st-yellow-send,
+html .woRow.st-green-bold,
+html .woRow.st-blue-bold,
+html .woRow.st-blue-send{border-color:var(--line);}
+html .woRow.st-red-bold{background-image:linear-gradient(90deg,var(--s-pi),var(--paper) 42%);}
+html .woRow.st-yellow-bold{background-image:linear-gradient(90deg,var(--s-be),var(--paper) 42%);}
+html .woRow.st-yellow-send{background-image:linear-gradient(90deg,var(--s-se),var(--paper) 42%);}
+html .woRow.st-green-bold{background-image:linear-gradient(90deg,var(--s-sj),var(--paper) 42%);}
+html .woRow.st-blue-bold{background-image:linear-gradient(90deg,var(--s-bi),var(--paper) 42%);}
+html .woRow.st-blue-send{background-image:linear-gradient(90deg,var(--s-si),var(--paper) 42%);}
 @media (max-width:900px){
-  html:not(.hc) .woRow.st-red-bold{background-image:linear-gradient(90deg,var(--s-pi),var(--paper) 72%);}
-  html:not(.hc) .woRow.st-yellow-bold{background-image:linear-gradient(90deg,var(--s-be),var(--paper) 72%);}
-  html:not(.hc) .woRow.st-yellow-send{background-image:linear-gradient(90deg,var(--s-se),var(--paper) 72%);}
-  html:not(.hc) .woRow.st-green-bold{background-image:linear-gradient(90deg,var(--s-sj),var(--paper) 72%);}
-  html:not(.hc) .woRow.st-blue-bold{background-image:linear-gradient(90deg,var(--s-bi),var(--paper) 72%);}
-  html:not(.hc) .woRow.st-blue-send{background-image:linear-gradient(90deg,var(--s-si),var(--paper) 72%);}
+  html .woRow.st-red-bold{background-image:linear-gradient(90deg,var(--s-pi),var(--paper) 72%);}
+  html .woRow.st-yellow-bold{background-image:linear-gradient(90deg,var(--s-be),var(--paper) 72%);}
+  html .woRow.st-yellow-send{background-image:linear-gradient(90deg,var(--s-se),var(--paper) 72%);}
+  html .woRow.st-green-bold{background-image:linear-gradient(90deg,var(--s-sj),var(--paper) 72%);}
+  html .woRow.st-blue-bold{background-image:linear-gradient(90deg,var(--s-bi),var(--paper) 72%);}
+  html .woRow.st-blue-send{background-image:linear-gradient(90deg,var(--s-si),var(--paper) 72%);}
 }
-html:not(.hc) .woRow .woSub,html:not(.hc) .woRow .woLastNote,html:not(.hc) .woRow .woMeta,html:not(.hc) .woRow .woNoteDate{color:var(--muted);}
+html .woRow .woSub,
+html .woRow .woLastNote,
+html .woRow .woMeta,
+html .woRow .woNoteDate{color:var(--muted);}
 .woRow .woLastNote b{color:var(--navy);}
 html.dark .woRow .woLastNote b{color:var(--ink);}
 
@@ -4867,7 +4649,7 @@ html.dark .headerTabs button{color:#d8e0ec;}
 .headerTabs button:hover{background:rgba(16,41,77,.08);color:var(--navy);}
 .headerTabs button.active{background:var(--navy);color:#fff;border:0;}
 html.dark .headerTabs button.active{background:#e8edf5;color:#10294d;}
-html.hc .headerTabs{background:transparent;}
+
 
 /* Job window and form panels: rail and fade, like the cards */
 .fieldGrid .fgCell:nth-child(2){--pc:var(--phone-green-ink);--pt:var(--phone-green);}
@@ -4880,22 +4662,73 @@ html.hc .headerTabs{background:transparent;}
 .fieldSec--homeowner{--pc:var(--pink-ink);--pt:var(--pink);}
 .fieldStatus{--pc:var(--chartreuse-ink);--pt:var(--chartreuse);}
 .ceBox,.ceSec{--pc:var(--ce-ink);--pt:var(--ce-tint);}
-html:not(.hc) .fieldGrid .fgCell:is(:nth-child(2),:nth-child(3),:nth-child(4)),
-html:not(.hc) .fieldSec:is(.fieldSec--job,.fieldSec--sched,.fieldSec--note,.fieldSec--email,.fieldSec--homeowner),
-html:not(.hc) .fieldStatus,
-html:not(.hc) .ceBox,html:not(.hc) .ceSec{
+html .fieldGrid .fgCell:is(:nth-child(2),:nth-child(3),:nth-child(4)),
+html .fieldSec:is(.fieldSec--job,.fieldSec--sched,.fieldSec--note,.fieldSec--email,.fieldSec--homeowner),
+html .fieldStatus,
+html .ceBox,
+html .ceSec{
   position:relative;border:1px solid var(--line);border-radius:18px;
   background:linear-gradient(90deg,var(--pt),var(--paper) 72%);
   box-shadow:0 2px 10px rgba(16,30,54,.07);padding-left:26px;}
-html:not(.hc) .fieldGrid .fgCell:is(:nth-child(2),:nth-child(3),:nth-child(4))::before,
-html:not(.hc) .fieldSec:is(.fieldSec--job,.fieldSec--sched,.fieldSec--note,.fieldSec--email,.fieldSec--homeowner)::before,
-html:not(.hc) .fieldStatus::before,
-html:not(.hc) .ceBox::before,html:not(.hc) .ceSec::before{
+html .fieldGrid .fgCell:is(:nth-child(2),:nth-child(3),:nth-child(4))::before,
+html .fieldSec:is(.fieldSec--job,.fieldSec--sched,.fieldSec--note,.fieldSec--email,.fieldSec--homeowner)::before,
+html .fieldStatus::before,
+html .ceBox::before,
+html .ceSec::before{
   content:'';position:absolute;left:8px;top:10px;bottom:10px;width:5px;border-radius:4px;background:var(--pc);pointer-events:none;}
 .fieldGrid .fgCell.fgName{border-radius:14px;}
 .fieldActions .fieldBtn{border-radius:18px;}
 
 /* ---- Polish (12/12/2026) ---- */
+/* Profiles */
+.userLink{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:pointer;min-height:0;}
+.userLink:hover{color:var(--orange);}
+.avatar{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--navy);color:#fff;font-weight:800;flex:0 0 auto;}
+.avatar.big{width:112px;height:112px;font-size:2.2em;}
+.profileCard{text-align:center;position:relative;max-width:440px;}
+.profileCard .profClose{position:absolute;top:8px;right:8px;}
+.profileCard > .avatar.big{margin:6px auto 10px;}
+.profName{margin:0;font-size:1.35em;}
+.profTitle{color:var(--orange);font-weight:800;margin-top:2px;}
+.profHeader{font-weight:600;margin-top:10px;}
+.profAbout{white-space:pre-wrap;text-align:left;margin-top:12px;color:var(--ink);line-height:1.5;}
+.profContact{display:flex;flex-direction:column;gap:6px;margin-top:14px;text-align:left;}
+.profLine{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;color:var(--navy);text-decoration:none;font-weight:700;overflow-wrap:anywhere;}
+html.dark .profLine{color:var(--ink);}
+.profLine .ic{width:18px;height:18px;flex:0 0 auto;}
+.profEdit{text-align:left;max-height:calc(100dvh - 40px);overflow-y:auto;}
+.field textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;resize:vertical;}
+.field textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,121,26,.16);}
+.profEdit h3{text-align:center;}
+.profPhotoRow{display:flex;align-items:center;gap:14px;margin:6px 0 12px;}
+.profPhotoBtns{display:flex;flex-direction:column;gap:8px;}
+.profPhotoBtns .btn{margin:0;}
+.profEmailRow{display:flex;align-items:center;justify-content:space-between;gap:10px;overflow-wrap:anywhere;}
+.profEmailRow .btn{margin:0;flex:0 0 auto;}
+/* Menus: grouped under small section titles, and they scroll when taller
+   than the screen. */
+.settingsMenu{max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;}
+.menuSec{font-size:.68em;font-weight:800;color:var(--muted);padding:14px 8px 4px;}
+.umBack + .menuSec{padding-top:6px;}
+.settingsRow.navRow .admCount{margin-left:auto;}
+/* Bold Text: every letter a little heavier, keeping headings heavier still. */
+html.boldText body{-webkit-text-stroke:.03em currentColor;}
+html.boldText input,html.boldText textarea,html.boldText select{-webkit-text-stroke:0;font-weight:600;}
+/* Bigger Buttons: larger targets for gloves and quick taps. */
+html.bigTap :is(.btn,.actBtn,.ciBtn,.stageBtn,.editLink,.segSwitch button,.settingsRow.navRow,.umRow,.crewChip,.headerTabs button,.newWoBtn,.fuSelBtn,.hoChip,select,input:not([type=checkbox]):not([type=radio]):not([type=range])){min-height:50px;}
+html.bigTap :is(.actBtn,.ciBtn,.btn){padding-top:12px;padding-bottom:12px;}
+html.bigTap .settingsMenu .onOffBtn{min-height:44px;min-width:66px;}
+html.bigTap nav.tabs#tabsNav button{min-height:58px;}
+html.bigTap input[type=checkbox]{width:26px;height:26px;}
+@media (min-width:901px){
+  nav.tabs#tabsNav button{font-size:var(--tabDeskFs, .9em);}
+  nav.tabs#tabsNav.tabsShort .tabFull{display:none;}
+  nav.tabs#tabsNav.tabsShort .tabShort{display:inline;}
+  nav.tabs#tabsNav.tabsTight{padding:0 8px;}
+  nav.tabs#tabsNav.tabsTight button{padding-left:12px;padding-right:12px;gap:6px;}
+  nav.tabs#tabsNav.tabsNoIcon button > .ic{display:none;}
+  nav.tabs#tabsNav.tabsNoIcon button{padding-left:9px;padding-right:9px;}
+}
 /* Long lists: cards off screen are not drawn until they scroll into view. */
 #mainArea .woRow{content-visibility:auto;contain-intrinsic-size:auto 170px;}
 /* Card buttons: one shape, size and type treatment. Each keeps its own
@@ -4909,7 +4742,7 @@ html:not(.hc) .ceBox::before,html:not(.hc) .ceSec::before{
 .settingsMenu .onOffBtn{flex-shrink:0;min-width:58px;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font:inherit;font-size:.8em;font-weight:800;color:var(--navy);}
 html.dark .settingsMenu .onOffBtn{color:#d8e0ec;}
 .settingsMenu .onOffBtn.on{background:var(--orange);border-color:var(--orange);color:#fff;}
-html.hc .settingsMenu .onOffBtn.on{color:var(--hc-bg);}
+
 .settingsRow.navRow{width:100%;border:0;border-bottom:1px solid var(--line-soft);background:none;font:inherit;color:inherit;cursor:pointer;text-align:left;justify-content:flex-start;gap:8px;}
 .settingsRow.navRow > span{flex:1;}
 .settingsRow.navRow:hover{background:var(--well);}
@@ -4921,10 +4754,17 @@ nav.tabs button .count,.subListHeader .count,.hoChip span,.emTabN{
   border-radius:999px;font-family:var(--f-body);font-weight:800;font-variant-numeric:tabular-nums;
   line-height:1;letter-spacing:0;box-sizing:border-box;}
 .subListHeader .count,.hoChip span,.emTabN{font-size:.8em;}
-html:not(.hc) .hoChip span,html:not(.hc) .hoChip.ho-done span,html:not(.hc) .hoChip.ho-notdone span,html:not(.hc) .emTabN{background:var(--navy);color:#fff;}
-html.dark:not(.hc) .hoChip span,html.dark:not(.hc) .hoChip.ho-done span,html.dark:not(.hc) .hoChip.ho-notdone span,html.dark:not(.hc) .emTabN{background:#33425c;color:#fff;}
-html:not(.hc) .hoChip.on span,html:not(.hc) .emPills button.on .emTabN{background:rgba(255,255,255,.22);color:#fff;}
-html.dark:not(.hc) .hoChip.on span{color:#111827;background:rgba(0,0,0,.14);}
+html .hoChip span,
+html .hoChip.ho-done span,
+html .hoChip.ho-notdone span,
+html .emTabN{background:var(--navy);color:#fff;}
+html.dark .hoChip span,
+html.dark .hoChip.ho-done span,
+html.dark .hoChip.ho-notdone span,
+html.dark .emTabN{background:#33425c;color:#fff;}
+html .hoChip.on span,
+html .emPills button.on .emTabN{background:rgba(255,255,255,.22);color:#fff;}
+html.dark .hoChip.on span{color:#111827;background:rgba(0,0,0,.14);}
 [role=dialog]:focus,[role=dialog]:focus-visible{outline:none;}
 /* Phones: New Work Order and the sort picker sit side by side on one line
    without wrapping their words. */
@@ -5141,7 +4981,7 @@ window._bootSafety = setTimeout(function(){
      rather than an icon font or a CDN set for three reasons: the app is a
      single file served from GitHub Pages and must not gain a network
      dependency, the strokes inherit currentColor so an icon is automatically
-     the right colour in light, dark and high-contrast mode, and one symbol
+     the right colour in light and dark mode, and one symbol
      definition is reused by every instance instead of the markup repeating a
      path each time. All drawn on the same 24x24 grid at the same weight
      (--ic-stroke) so they sit together as a set. -->
@@ -5217,15 +5057,6 @@ window._bootSafety = setTimeout(function(){
               <svg class="ic" aria-hidden="true" style="width:20px;height:20px;"><use href="#i-moon"/></svg>
             </button>
           </div>
-          <div class="settingsRow">
-            <span>High Contrast</span>
-            <button class="hcToggleBtn" id="loginContrastBtn" onclick="toggleHighContrast()" title="Toggle high contrast" aria-pressed="false">
-              <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true">
-                <circle cx="10" cy="10" r="8.5" fill="#fff" stroke="#000" stroke-width="1.4"/>
-                <path d="M10 1.5a8.5 8.5 0 0 1 0 17z" fill="#000"/>
-              </svg>
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -5287,30 +5118,14 @@ window._bootSafety = setTimeout(function(){
         </div>
         <div class="settingsMenu adminMenu subMenu" id="adminMenu">
           <button type="button" class="umBack" onclick="openSubMenu('userMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Admin</span></button>
-          <div class="settingsRow adminOnly hidden" id="calcRow">
-            <span>Expenses Calculator</span>
-            <button class="editLink" onclick="openExpenseCalc()">Open</button>
-          </div>
-          <div class="settingsRow" id="reimbRow">
-            <span>Reimbursements <b class="admCount hidden" id="reimbCount"></b></span>
-            <button class="editLink" onclick="openReimbursements()">Open</button>
-          </div>
-          <div class="settingsRow adminOnly hidden" id="approvalsRow">
-            <span>Logins <b class="admCount hidden" id="loginCount"></b></span>
-            <button class="editLink" onclick="openApprovals()">Manage</button>
-          </div>
-          <div class="settingsRow adminOnly hidden" id="summaryRow">
-            <span>Summary</span>
-            <button class="editLink" onclick="openSummary()">Open</button>
-          </div>
-          <div class="settingsRow adminOnly hidden" id="backupRow">
-            <span>Backup</span>
-            <button class="editLink" onclick="openBackup()">Download</button>
-          </div>
-          <div class="settingsRow adminOnly hidden" id="errorLogRow">
-            <span>Error Log <b class="admCount hidden" id="errCount"></b></span>
-            <button class="editLink" onclick="openErrorLog()">Open</button>
-          </div>
+          <div class="menuSec">Accounting</div>
+          <button type="button" class="settingsRow navRow adminOnly hidden" id="summaryRow" onclick="openSummary()"><span>Summary</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="settingsRow navRow adminOnly hidden" id="calcRow" onclick="openExpenseCalc()"><span>Expenses Calculator</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="settingsRow navRow" id="reimbRow" onclick="openReimbursements()"><span>Reimbursements</span><b class="admCount hidden" id="reimbCount"></b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="menuSec">Data</div>
+          <button type="button" class="settingsRow navRow adminOnly hidden" id="approvalsRow" onclick="openApprovals()"><span>Logins</span><b class="admCount hidden" id="loginCount"></b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="settingsRow navRow adminOnly hidden" id="backupRow" onclick="openBackup()"><span>Backup</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="settingsRow navRow adminOnly hidden" id="errorLogRow" onclick="openErrorLog()"><span>Error Log</span><b class="admCount hidden" id="errCount"></b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
         </div>
         <div class="settingsMenu subMenu notifMenu" id="notifMenu">
           <button type="button" class="umBack" onclick="openSubMenu('settingsMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Notifications</span></button>
@@ -5326,6 +5141,7 @@ window._bootSafety = setTimeout(function(){
         </div>
         <div class="settingsMenu subMenu" id="settingsMenu">
           <button type="button" class="umBack" onclick="openSubMenu('userMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Settings</span></button>
+          <div class="menuSec">Display</div>
           <div class="settingsRow textSizeRow">
             <span>Text Size</span>
             <div class="tsSlider" data-ts></div>
@@ -5335,10 +5151,19 @@ window._bootSafety = setTimeout(function(){
             <button class="hcToggleBtn onOffBtn" id="darkBtn" onclick="toggleDarkMode()" aria-pressed="false">Off</button>
           </div>
           <div class="settingsRow">
-            <span>High Contrast</span>
-            <button class="hcToggleBtn onOffBtn" id="contrastBtn" onclick="toggleHighContrast()" aria-pressed="false">Off</button>
+            <span>Bold Text</span>
+            <button class="hcToggleBtn onOffBtn" id="boldBtn" onclick="toggleDisplayPref('bold')" aria-pressed="false">Off</button>
           </div>
+          <div class="settingsRow">
+            <span>Bigger Buttons</span>
+            <button class="hcToggleBtn onOffBtn" id="bigBtn" onclick="toggleDisplayPref('big')" aria-pressed="false">Off</button>
+          </div>
+          <div class="menuSec">Account</div>
+          <button type="button" class="settingsRow navRow" id="profileRow" onclick="closeSettingsMenus(); openProfile(CURRENT_USER && CURRENT_USER.username)"><span>My Profile</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="settingsRow navRow" id="sigRow" onclick="closeSettingsMenus(); openEmailSignature()"><span>Email Signature</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="settingsRow navRow" id="emailChangeRow" onclick="closeSettingsMenus(); openChangeEmail()"><span>Change Email</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <button type="button" class="settingsRow navRow" id="changePwBtn" onclick="closeSettingsMenus(); openChangePassword()"><span>Password</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="menuSec">Alerts and Calendar</div>
           <button type="button" class="settingsRow navRow notifOpen" id="pushRow" onclick="openSubMenu('notifMenu'); syncPushBtn();"><span>Notifications</span><b class="notifState" id="pushState">Off</b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <button type="button" class="settingsRow navRow" id="feedRow" onclick="openPhoneCalendar()"><span>Phone Calendar</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <div class="settingsRow logoutRow">
@@ -6230,7 +6055,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121204;
+var APP_BUILD=2026121205;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -7197,6 +7022,7 @@ function onDatabaseReady(){
   DATA_LOADED=true;
   try{ seedAccessList(); }catch(e){}
   try{ dropSurveyNotes(); }catch(e){}
+  try{ syncLoginEmail(); }catch(e){}
   if(WAITING_USER){ approvedNowIfLinked(); return; }
   try{ if(CURRENT_USER) lostSyncStart(); }catch(e){}
   clearTimeout(window._authStallTimer);
@@ -7649,6 +7475,218 @@ function logout(){
   showLoginScreen();
 }
 
+
+/* =========================================================================
+   USER PROFILES
+   Each person's profile lives on their record in DB.users: photo (a small
+   picture stored right on the record), first and last name, job title, a
+   one-line header, About me and phone. Email is the one they sign in with.
+   Anyone can view a profile; only its owner can edit it. Tapping a person's
+   name in notes, logs, documents and visits opens their profile.
+========================================================================= */
+function userByName(name){
+  const n=String(name||'').trim(); if(!n) return null;
+  const users=DB.users||{};
+  if(users[n]) return users[n];
+  const low=n.toLowerCase();
+  return Object.values(users).find(u=>u && (String(u.username||'').toLowerCase()===low ||
+    String(u.firstName||'').toLowerCase()===low ||
+    (u.firstName && (u.firstName+' '+(u.lastName||'')).trim().toLowerCase()===low))) || null;
+}
+function profileName(u){
+  if(!u) return '';
+  const f=capName(u.firstName||u.username||''), l=capName(u.lastName||'') || String(u.lastInitial||'').toUpperCase();
+  return (f+' '+l).trim() || u.username;
+}
+/* A name that opens its owner's profile. Plain text when no one matches. */
+function userLinkHTML(name, label){
+  const shown=esc(label==null ? name : label);
+  const u=userByName(name);
+  if(!u || !u.username) return shown;
+  return `<button type="button" class="userLink" onclick="event.stopPropagation();openProfile('${esc(u.username)}')">${shown}</button>`;
+}
+function avatarHTML(u, cls){
+  const initials=((u.firstName||u.username||'?').charAt(0)+(u.lastName||u.lastInitial||'').charAt(0)).toUpperCase();
+  return u.photo ? `<img class="avatar ${cls||''}" src="${esc(u.photo)}" alt="">` : `<span class="avatar ${cls||''}" aria-hidden="true">${esc(initials)}</span>`;
+}
+function closeProfileCard(){ const r=document.getElementById('confirmRoot'); if(r) r.innerHTML=''; }
+function openProfile(username){
+  const u=(DB.users||{})[username];
+  if(!u){ toast('No profile found.'); return; }
+  const mine=CURRENT_USER && CURRENT_USER.username===username;
+  const phone=String(u.phone||'').trim(), email=String(u.email||'').trim();
+  const root=document.getElementById('confirmRoot');
+  root.innerHTML=`<div class="confirmBox" onclick="if(event.target===this) closeProfileCard()"><div class="confirmCard profileCard" role="dialog" aria-modal="true" aria-label="Profile">
+    <button class="closeX profClose" onclick="closeProfileCard()" aria-label="Close">&times;</button>
+    ${avatarHTML(u,'big')}
+    <h3 class="profName">${esc(profileName(u))}</h3>
+    ${u.title?`<div class="profTitle">${esc(u.title)}</div>`:''}
+    ${u.header?`<div class="profHeader">${esc(u.header)}</div>`:''}
+    ${u.about?`<div class="profAbout">${esc(u.about)}</div>`:''}
+    ${(phone||email)?`<div class="profContact">
+      ${phone?`<a class="profLine" href="tel:${esc(phone.replace(/[^\d+]/g,''))}">${icon('phone')}<span>${esc(phone)}</span></a>`:''}
+      ${email?`<a class="profLine" href="mailto:${esc(email)}">${icon('mail')}<span>${esc(email)}</span></a>`:''}
+    </div>`:''}
+    ${mine?`<div class="btnRow"><button class="btn" onclick="openProfileEdit()">Edit Profile</button></div>`:''}
+  </div></div>`;
+}
+let PROFILE_PHOTO;   // undefined = unchanged, '' = removed, data URL = new
+function openProfileEdit(){
+  if(!CURRENT_USER) return;
+  const u=(DB.users||{})[CURRENT_USER.username]||{};
+  PROFILE_PHOTO=undefined;
+  const root=document.getElementById('confirmRoot');
+  root.innerHTML=`<div class="confirmBox"><div class="confirmCard profileCard profEdit" role="dialog" aria-modal="true" aria-label="Edit Profile">
+    <h3>Edit Profile</h3>
+    <div class="profPhotoRow">
+      <span id="profPhotoPrev">${avatarHTML(u,'big')}</span>
+      <div class="profPhotoBtns">
+        <label class="btn secondary">Choose Photo<input type="file" accept="image/*" hidden onchange="profilePhotoPicked(this)"></label>
+        <button type="button" class="btn secondary" id="profPhotoRm" onclick="profilePhotoRemove()" ${u.photo?'':'hidden'}>Remove Photo</button>
+      </div>
+    </div>
+    <div class="field"><label>First Name</label><input id="pfFirst" type="text" autocomplete="given-name" value="${esc(capName(u.firstName||''))}"></div>
+    <div class="field"><label>Last Name</label><input id="pfLast" type="text" autocomplete="family-name" value="${esc(capName(u.lastName||''))}"></div>
+    <div class="field"><label>Job Title</label><input id="pfTitle" type="text" maxlength="60" value="${esc(u.title||'')}"></div>
+    <div class="field"><label>Header</label><input id="pfHeader" type="text" maxlength="90" value="${esc(u.header||'')}"></div>
+    <div class="field"><label>About Me</label><textarea id="pfAbout" rows="4" maxlength="800">${esc(u.about||'')}</textarea></div>
+    <div class="field"><label>Phone</label><input id="pfPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" value="${esc(u.phone||'')}" oninput="onPhoneFieldInput(this)"></div>
+    <div class="field"><label>Email</label><div class="profEmailRow"><span>${esc(u.email||'')}</span><button type="button" class="btn secondary" onclick="closeProfileCard(); openChangeEmail()">Change</button></div></div>
+    <div class="errMsg" id="pfErr"></div>
+    <div class="btnRow"><button class="btn" onclick="saveProfile()">Save</button><button class="btn secondary" onclick="openProfile(CURRENT_USER.username)">Cancel</button></div>
+  </div></div>`;
+}
+/* Photos are cropped square and shrunk to 320px before saving, so each one
+   is only a few dozen kilobytes. */
+function profilePhotoPicked(input){
+  const f=input.files && input.files[0]; if(!f) return;
+  const err=document.getElementById('pfErr');
+  const url=URL.createObjectURL(f);
+  const img=new Image();
+  img.onload=()=>{
+    const side=Math.min(img.naturalWidth, img.naturalHeight), N=320;
+    const c=document.createElement('canvas'); c.width=N; c.height=N;
+    c.getContext('2d').drawImage(img, (img.naturalWidth-side)/2, (img.naturalHeight-side)/2, side, side, 0, 0, N, N);
+    URL.revokeObjectURL(url);
+    PROFILE_PHOTO=c.toDataURL('image/jpeg', 0.85);
+    document.getElementById('profPhotoPrev').innerHTML=`<img class="avatar big" src="${PROFILE_PHOTO}" alt="">`;
+    const rm=document.getElementById('profPhotoRm'); if(rm) rm.hidden=false;
+    if(err) err.textContent='';
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); if(err) err.textContent='That picture could not be opened. Try a JPG or PNG.'; };
+  img.src=url;
+}
+function profilePhotoRemove(){
+  PROFILE_PHOTO='';
+  const u=Object.assign({}, (DB.users||{})[CURRENT_USER.username]||{}, {photo:''});
+  document.getElementById('profPhotoPrev').innerHTML=avatarHTML(u,'big');
+  const rm=document.getElementById('profPhotoRm'); if(rm) rm.hidden=true;
+}
+function saveProfile(){
+  const u=(DB.users||{})[CURRENT_USER && CURRENT_USER.username];
+  if(!u) return;
+  const v=id=>document.getElementById(id).value.trim();
+  const first=v('pfFirst'), last=v('pfLast');
+  if(!first){ document.getElementById('pfErr').textContent='Enter your first name.'; return; }
+  u.firstName=first.toLowerCase();
+  u.lastName=last.toLowerCase();
+  if(last) u.lastInitial=last.charAt(0).toLowerCase();
+  u.title=v('pfTitle'); u.header=v('pfHeader'); u.about=document.getElementById('pfAbout').value.trim(); u.phone=v('pfPhone');
+  if(PROFILE_PHOTO!==undefined){ if(PROFILE_PHOTO) u.photo=PROFILE_PHOTO; else delete u.photo; }
+  ['title','header','about','phone','lastName'].forEach(k=>{ if(!u[k]) delete u[k]; });
+  saveDB(DB);
+  try{ renderMain(); }catch(e){}
+  toast('Profile saved.');
+  openProfile(u.username);
+}
+/* ---- Email signature ----
+   Added under the message in every email sent from the portal, above the
+   business signature that comes from Gmail. */
+function myEmailSig(){
+  const u=CURRENT_USER && (DB.users||{})[CURRENT_USER.username];
+  return u && u.emailSig ? String(u.emailSig) : '';
+}
+function openEmailSignature(){
+  const modal=document.getElementById('modalRoot');
+  modal.innerHTML=`
+  <div class="overlay">
+    <div class="modal" style="max-width:460px;">
+      <div class="modalHead"><h2>Email Signature</h2><button class="closeX" onclick="closeModal()">&times;</button></div>
+      <div class="modalBody">
+        <div class="field"><label>Signature</label><textarea id="sigText" rows="5" maxlength="600">${esc(myEmailSig())}</textarea></div>
+        <div class="btnRow">
+          <button class="btn" onclick="saveEmailSignature()">Save</button>
+          <button class="btn secondary" onclick="closeModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function saveEmailSignature(){
+  const u=CURRENT_USER && (DB.users||{})[CURRENT_USER.username];
+  if(!u) return;
+  const t=document.getElementById('sigText').value.replace(/\s+$/,'');
+  if(t) u.emailSig=t; else delete u.emailSig;
+  saveDB(DB);
+  closeModal();
+  toast(t ? 'Signature saved.' : 'Signature removed.');
+}
+/* ---- Change email ----
+   Firebase sends a link to the new address; the change happens when that
+   link is opened, and the next time the portal opens it records the new
+   address on the person's profile. */
+function openChangeEmail(){
+  if(!window.GH_FB_READY || !firebase.auth().currentUser){ toast('Sign in first.'); return; }
+  const user=firebase.auth().currentUser;
+  const modal=document.getElementById('modalRoot');
+  modal.innerHTML=`
+  <div class="overlay">
+    <div class="modal" style="max-width:440px;">
+      <div class="modalHead"><h2>Change Email</h2><button class="closeX" onclick="closeModal()">&times;</button></div>
+      <div class="modalBody">
+        <div class="field"><label>Current Email</label><input type="email" value="${esc(user.email||'')}" disabled></div>
+        <div class="field"><label>New Email</label><input id="ceNew" type="email" autocomplete="email" autocapitalize="none"></div>
+        <div class="field"><label>Current Password</label><input id="cePw" type="password" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();submitChangeEmail();}"></div>
+        <div class="errMsg" id="ceErr"></div>
+        <div class="btnRow">
+          <button class="btn" id="ceBtn" onclick="submitChangeEmail()">Send Link</button>
+          <button class="btn secondary" onclick="closeModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+async function submitChangeEmail(){
+  const user=firebase.auth().currentUser;
+  const err=document.getElementById('ceErr'), btn=document.getElementById('ceBtn');
+  const next=document.getElementById('ceNew').value.trim(), pw=document.getElementById('cePw').value;
+  if(!user){ err.textContent='Your session expired. Sign in again.'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)){ err.textContent='Enter the new email address.'; return; }
+  if(next.toLowerCase()===String(user.email||'').toLowerCase()){ err.textContent='That is already your email.'; return; }
+  if(!pw){ err.textContent='Enter your current password.'; return; }
+  err.textContent=''; btn.disabled=true; btn.textContent='Sending…';
+  try{
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, pw));
+    await user.verifyBeforeUpdateEmail(next);
+    closeModal();
+    toast(`Check ${next} for a link to finish the change.`);
+  }catch(e){
+    err.textContent=authErrorMessage(e);
+    btn.disabled=false; btn.textContent='Send Link';
+  }
+}
+/* Keeps the email on a person's record matching the one they sign in with. */
+function syncLoginEmail(){
+  try{
+    if(window.GH_TRAINING || !window.GH_FB_READY || !CURRENT_USER) return;
+    const au=firebase.auth().currentUser, u=(DB.users||{})[CURRENT_USER.username];
+    if(au && au.email && u && u.uid===au.uid && String(u.email||'').toLowerCase()!==au.email.toLowerCase()){
+      u.email=au.email; saveDB(DB);
+    }
+  }catch(e){}
+}
+
 /* =========================================================================
    WORK ORDER HELPERS
 ========================================================================= */
@@ -7972,7 +8010,7 @@ function switchTab(tab){
 function fitTabLabels(){
   const nav=document.getElementById('tabsNav');
   if(!nav) return;
-  if(!(window.matchMedia && window.matchMedia('(max-width:900px)').matches)){ nav.style.removeProperty('--tabFs'); return; }
+  if(!(window.matchMedia && window.matchMedia('(max-width:900px)').matches)){ nav.style.removeProperty('--tabFs'); fitDesktopTabs(nav); return; }
   const btns=[...nav.querySelectorAll('button')];
   if(!btns.length || !btns[0].clientWidth) return;
   const fits=()=>btns.every(b=>{
@@ -7989,6 +8027,22 @@ function fitTabLabels(){
     if(fits()) break;
   }
   nav.style.setProperty('--tabFs', size+'px');
+}
+/* Computers: the top tabs always fit across the bar. Step by step they
+   drop to the short Pre-Site label, tighten their padding, then shrink the
+   text, until all eight fit. */
+function fitDesktopTabs(nav){
+  nav.classList.remove('tabsShort','tabsTight','tabsNoIcon');
+  nav.style.removeProperty('--tabDeskFs');
+  const fits=()=>nav.scrollWidth<=nav.clientWidth+1;
+  if(fits()) return;
+  nav.classList.add('tabsShort'); if(fits()) return;
+  nav.classList.add('tabsTight'); if(fits()) return;
+  const base=parseFloat(getComputedStyle(nav.querySelector('button')).fontSize)||16;
+  let f=base;
+  for(; f>=12; f-=0.5){ nav.style.setProperty('--tabDeskFs', f+'px'); if(fits()) return; }
+  nav.classList.add('tabsNoIcon');
+  for(f=13; f>=10; f-=0.5){ nav.style.setProperty('--tabDeskFs', f+'px'); if(fits()) return; }
 }
 window.addEventListener('resize', ()=>{ clearTimeout(window._tabFitT); window._tabFitT=setTimeout(fitTabLabels, 60); });
 window.addEventListener('orientationchange', ()=>setTimeout(fitTabLabels, 200));
@@ -9444,7 +9498,7 @@ function dayLogRowHTML(woId, log, isAdmin, showNames){
   const lines=ss.map((s,i)=>{
     const h=sessionHours(s);
     const outTxt = s.out ? shortClock(s.out.time) : '<span class="dlOpen">on site</span>';
-    const who = showNames ? `<span class="dlWho">${esc((s.in && s.in.by) || 'Unknown')}</span>` : '';
+    const who = showNames ? `<span class="dlWho">${s.in && s.in.by ? userLinkHTML(s.in.by) : 'Unknown'}</span>` : '';
     return `<div class="dlLine">
       <span class="dlDate">${i===0?label:''}</span>
       <span class="dlTimes">${s.in?shortClock(s.in.time):'n/a'}<span class="dlArrow">&rarr;</span>${outTxt}${who}</span>
@@ -9521,7 +9575,7 @@ function openDayEditor(woId, date){
   const wd=new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'long'});
   const list = ss.length ? ss.map((s,i)=>{
     const h=sessionHours(s);
-    const meta=[esc((s.in && s.in.by) || 'Unknown')];
+    const meta=[s.in && s.in.by ? userLinkHTML(s.in.by) : 'Unknown'];
     if(h!=null) meta.push(formatHoursMinutes(h));
     if(typeof s.miles==='number') meta.push(s.miles.toFixed(1)+' mi');
     const inBtn = s.in
@@ -10404,7 +10458,7 @@ function schedRowHTML(woId, d, inline){
   const dblNote = d.overridden ? `<span class="schedDblTag" title="Double-booked over another appointment">double-booked</span>` : '';
   return `<div class="schedRow">
     <div class="srTop"><b>${range}</b><span class="schedTimes">${times}</span></div>
-    <div class="srSub">${(d.crew&&d.crew.length)?`<span class="schedCrewLine">${esc(crewNames(d.crew))}</span>`:''}${loggedNote}${hoursNote}${dblNote}</div>
+    <div class="srSub">${(d.crew&&d.crew.length)?`<span class="schedCrewLine">${d.crew.map(u=>userLinkHTML(u, crewName(u))).join(', ')}</span>`:''}${loggedNote}${hoursNote}${dblNote}</div>
     <div class="schedRowBtns">
       <button class="tinyEdit" title="Edit this date" aria-label="Edit this scheduled date" onclick="openScheduleEdit(${woId},'${d.id}'${inline?',true':''})">Edit</button>
       <button class="tinyDel" title="Remove" aria-label="Remove this scheduled date" onclick="deleteScheduleDate(${woId},'${d.id}')">&times;</button>
@@ -11910,7 +11964,7 @@ function fieldNotesSecHTML(wo){
   const one=({n, idx, w})=>`<div class="fsNote${(showGroup && w!==wo)?' gnOther':''}">
       ${(showGroup && w!==wo) ? fromTag(w) : ''}
       <div class="fsNoteTop">
-        <span class="fsNoteHead">${esc(n.type)} &middot; ${esc(n.date)}${n.time?' '+esc(n.time):''}${n.by?' &middot; '+esc(n.by):''}</span>
+        <span class="fsNoteHead">${esc(n.type)} &middot; ${esc(n.date)}${n.time?' '+esc(n.time):''}${n.by?' &middot; '+userLinkHTML(n.by):''}</span>
         ${(n.followUpDate && n===currentFollowUp(w)) ? `<span class="noteFollowTag ${isFollowUpDue(n.followUpDate)?'due':''}">Follow-up: ${formatFollowUp(n.followUpDate)}</span>` : ''}
         ${(isAdmin && w===wo) ? `<span class="fsNoteActions">
           <button onclick="adminEditNote(${w.id},${idx})">Edit</button>
@@ -13729,7 +13783,7 @@ function notesHTML(wo){
   return wo.notes.map((n,idx)=>`
     <div class="noteItem">
       <div class="noteMeta">
-        <span><span class="noteType">${esc(n.type)}</span>, ${esc(n.by)} · ${esc(n.date)} ${esc(n.time)}
+        <span><span class="noteType">${esc(n.type)}</span>, ${userLinkHTML(n.by)} · ${esc(n.date)} ${esc(n.time)}
           ${(n.followUpDate && n===currentFollowUp(wo)) ? `<span class="noteFollowTag ${isFollowUpDue(n.followUpDate)?'due':''}">Follow-up: ${formatFollowUp(n.followUpDate)}</span>` : ''}
         </span>
         ${CURRENT_USER.isAdmin ? `<span class="noteActions">
@@ -14403,7 +14457,7 @@ function renderReimbursements(){
     const second=d.tag2 ? `<span class="rbMeta">Not reimbursed: ${esc(d.tag2)} ${typeof d.amount2==='number'?fmtMoney(d.amount2):''}</span>` : '';
     const meta=isDone
       ? `Reimbursed ${day(d.reimbursedAt)}${d.reimbursedBy?' by '+esc(firstOf(d.reimbursedBy)):''}`
-      : `Added ${d.uploadedAt?day(d.uploadedAt):esc(d.date||'')}${d.uploadedBy?' by '+esc(firstOf(d.uploadedBy)):''}`;
+      : `Added ${d.uploadedAt?day(d.uploadedAt):esc(d.date||'')}${d.uploadedBy?' by '+userLinkHTML(d.uploadedBy, firstOf(d.uploadedBy)):''}`;
     const k=rbKey(x);
     return `<div class="rbCard${isDone?' done':''}${RB_SEL.has(k)?' sel':''}" data-k="${k}">
       <label class="rbPick"><input type="checkbox" aria-label="Select ${esc(d.name||'file')}"${RB_SEL.has(k)?' checked':''} onchange="toggleRbSel('${k}',this.checked)"></label>
@@ -16433,7 +16487,8 @@ async function emCompose(o){
 function emComposeHTML(){
   const c=EM.compose;
   const field=(k,label,type)=>`<label class="emField"><span>${label}</span><input type="${type||'text'}" id="em${k[0].toUpperCase()+k.slice(1)}" value="${esc(c[k])}" ${type==='email'?'multiple autocomplete="email"':''} oninput="emSet('${k}',this.value)"></label>`;
-  const sig=EM_SIG ? `<div class="emSig">${EM_SIG}</div>` : '';
+  const mine=myEmailSig();
+  const sig=(mine||EM_SIG) ? `<div class="emSig">${mine?`<div>${emTextToHtml(mine)}</div>`:''}${EM_SIG?(mine?'<br>':'')+EM_SIG:''}</div>` : '';
   return `<div class="emCompose">
     <div class="emFields">
       <div class="emToRow">${field('to','To','email')}${c.showCc?'':`<button type="button" class="editLink" onclick="EM.compose.showCc=true;renderEmail()">Cc / Bcc</button>`}</div>
@@ -16550,8 +16605,9 @@ function emHeaderWord(s){ return /^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${utf
 function emWrap76(b){ return String(b).replace(/(.{76})/g,'$1\r\n'); }
 function emBuildRaw(c){
   const B=()=> 'gh'+Math.random().toString(36).slice(2)+Date.now().toString(36);
-  const html=`<div>${emTextToHtml(c.body)}</div>${EM_SIG?`<br><div>${EM_SIG}</div>`:''}${c.quote?`<br>${c.quote}`:''}`;
-  const text=[c.body, EM_SIG?'\n-- \n'+emHtmlToText(EM_SIG):'', c.quote?'\n'+emHtmlToText(c.quote):''].join('\n');
+  const mySig=myEmailSig();
+  const html=`<div>${emTextToHtml(c.body)}</div>${mySig?`<br><div>${emTextToHtml(mySig)}</div>`:''}${EM_SIG?`<br><div>${EM_SIG}</div>`:''}${c.quote?`<br>${c.quote}`:''}`;
+  const text=[c.body, mySig?'\n'+mySig:'', EM_SIG?'\n-- \n'+emHtmlToText(EM_SIG):'', c.quote?'\n'+emHtmlToText(c.quote):''].join('\n');
   const head=[];
   if(c.to) head.push('To: '+c.to);
   if(c.cc) head.push('Cc: '+c.cc);
@@ -16637,6 +16693,7 @@ async function emOpenDraft(draftId, inWo){
     if(inWo){ c.inWo=inWo; FIELD_SEC.emails=true; }
     let t=p.text || emHtmlToText(p.html);
     if(EM_SIG){ const s=emHtmlToText(EM_SIG); const k=t.lastIndexOf('-- \n'+s); if(k>=0) t=t.slice(0,k); else { const j=t.lastIndexOf(s); if(j>=0) t=t.slice(0,j); } }
+    { const m=myEmailSig(); if(m){ const j=t.lastIndexOf(m); if(j>=0) t=t.slice(0,j); } }
     c.body=t.replace(/\s+$/,'');
     for(const f of p.files){ try{ const data=f.data || (await gapi(`messages/${m.id}/attachments/${f.id}`)).data; c.files.push({name:f.name, type:f.type, size:f.size, b64:bytesToB64(b64uToBytes(data))}); }catch(e){} }
     EM.compose=c; EM.scrollTop=true; renderEmail();
@@ -18849,7 +18906,7 @@ function runDocPrint(){
 }
 function adminTabHTML(wo){
   const logHTML = wo.adminLog.length
-    ? wo.adminLog.map(l=>`<div class="adminLogRow">${esc(l.date)} ${esc(l.time)}, <b>${esc(l.by)}</b>: ${esc(l.text)}</div>`).join('')
+    ? wo.adminLog.map(l=>`<div class="adminLogRow">${esc(l.date)} ${esc(l.time)}, <b>${userLinkHTML(l.by)}</b>: ${esc(l.text)}</div>`).join('')
     : '<div class="small">No admin overrides on this work order.</div>';
   return `<div class="adminTab">
     ${lostItemsPanelHTML(wo.id)}
@@ -22214,7 +22271,7 @@ window.addEventListener('load', positionTabsBar);
 document.addEventListener('DOMContentLoaded', positionTabsBar);
 
 /* ---- Accessibility settings menu (gear icon, upper right) ----
-   Houses the text-size control and high-contrast toggle in one
+   Houses the text-size control in one
    dropdown instead of separate always-visible buttons. */
 function toggleSettingsMenu(menuId){
   const menu = document.getElementById(menuId);
@@ -22272,6 +22329,7 @@ function applyTextSize(px){
   document.documentElement.style.setProperty('--dScale', TEXT_SIZES_DESKTOP[idx] + 'px');
   var name = TEXT_SIZE_NAMES[idx];
   try{ renderTextSizeSliders(); }catch(e){}
+  try{ fitTabLabelsSoon(); }catch(e){}
 }
 /* Text size is a five-step slider: each stop shows an A at that size, the
    current one is filled, and any stop can be tapped directly. */
@@ -22298,34 +22356,12 @@ function renderTextSizeSliders(){
 }
 applyTextSize(parseInt(localStorage.getItem('gh_text_scale'), 10) || DEFAULT_TEXT_SIZE);
 
-/* ---- High contrast mode ----
-   Toggled by the "High Contrast" button in the header (login screen
-   and app screen). Adds/removes an "hc" class on <html>, which the
-   stylesheet uses to override the color variables everything else
-   already reads from. Persisted so it's remembered next visit. */
-var HC_KEY = 'gh_high_contrast';
-function applyHighContrast(on){
-  document.documentElement.classList.toggle('hc', !!on);
-  ['contrastBtn','loginContrastBtn'].forEach(function(id){
-    var b = document.getElementById(id);
-    if(!b) return;
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if(b.classList.contains('onOffBtn')){ b.classList.toggle('on', !!on); b.textContent = on ? 'On' : 'Off'; }
-  });
-}
-function toggleHighContrast(){
-  var on = document.documentElement.classList.contains('hc');
-  var next = !on;
-  localStorage.setItem(HC_KEY, next ? '1' : '0');
-  applyHighContrast(next);
-}
-applyHighContrast(localStorage.getItem(HC_KEY) === '1');
 
 /* ---- Dark mode ----
    Manual only, by design: this is a work tool used in trucks, garages and
    customer kitchens, and a phone flipping the whole board to dark because
    the sun went down mid-job is worse than the user deciding once. Same
-   mechanism as high contrast, a class on <html> that the stylesheet's
+   mechanism as before, a class on <html> that the stylesheet's
    variable overrides hang off, so nothing else in the app needs to know. */
 var DARK_KEY = 'gh_dark_mode';
 function applyDarkMode(on){
@@ -22353,6 +22389,24 @@ function toggleDarkMode(){
   applyDarkMode(!on);
 }
 applyDarkMode(localStorage.getItem(DARK_KEY) === '1');
+
+/* ---- Bold Text and Bigger Buttons ----
+   Two more display choices, kept on this device like Dark Mode. */
+var DISPLAY_PREFS={bold:{key:'gh_bold_text', cls:'boldText', btn:'boldBtn'}, big:{key:'gh_big_buttons', cls:'bigTap', btn:'bigBtn'}};
+function applyDisplayPref(k, on){
+  var p=DISPLAY_PREFS[k]; if(!p) return;
+  document.documentElement.classList.toggle(p.cls, !!on);
+  var b=document.getElementById(p.btn);
+  if(b){ b.setAttribute('aria-pressed', on?'true':'false'); b.classList.toggle('on', !!on); b.textContent=on?'On':'Off'; }
+}
+function toggleDisplayPref(k){
+  var p=DISPLAY_PREFS[k]; if(!p) return;
+  var on=!document.documentElement.classList.contains(p.cls);
+  try{ localStorage.setItem(p.key, on?'1':'0'); }catch(e){}
+  applyDisplayPref(k, on);
+  try{ fitTabLabelsSoon(); }catch(e){}
+}
+Object.keys(DISPLAY_PREFS).forEach(function(k){ var on=false; try{ on=localStorage.getItem(DISPLAY_PREFS[k].key)==='1'; }catch(e){} applyDisplayPref(k, on); });
 
 /* Browsers without HTMLInputElement.showPicker (Safari before 16, Firefox
    before 101) can't be driven programmatically, so they fall back to the
@@ -23114,6 +23168,8 @@ if(window.GH_TRAINING){
     if(open && frame && !frame.getAttribute('src')) frame.setAttribute('src', DASH_URL);
     else if(open) repaint();
     if(!isPhone()){ try{ localStorage.setItem(KEY, open ? '1' : '0'); }catch(e){} }
+    // The tab bar changes width as the panel slides, so refit it after.
+    setTimeout(()=>{ try{ fitTabLabels(); }catch(e){} }, 300);
   };
 
   function desktopPref(){
