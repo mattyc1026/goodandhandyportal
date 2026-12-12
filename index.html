@@ -4418,13 +4418,18 @@ html.dark .calcUpHead label{color:var(--ink);}
 .calcUpChip{border:1.5px solid var(--line);background:var(--paper);color:var(--muted);font:inherit;font-size:.82em;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;}
 .calcUpChip.on{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 14%,var(--paper));color:var(--orange);}
 .calcUpAmt{flex:1 1 140px;min-width:0;}
+.calcUpBody{display:flex;flex-direction:column;gap:10px;}
+.calcUpBody.off{opacity:.4;pointer-events:none;filter:grayscale(1);}
+.calcUpSwitch{flex-shrink:0;min-width:58px;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font:inherit;font-size:.8em;font-weight:800;color:var(--navy);}
+html.dark .calcUpSwitch{color:#d8e0ec;}
+.calcUpSwitch.on{background:var(--orange);border-color:var(--orange);color:#fff;}
 .calcUpEntry{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line);}
 .calcUpEntry .calcUpHead select{flex:1 1 auto;}
 .calcUpRm{background:none;border:0;font-size:1.4em;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px;}
 .calcUpAdd{align-self:flex-start;background:none;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-size:.82em;font-weight:800;color:var(--navy);cursor:pointer;}
 html.dark .calcUpAdd{color:var(--ink);}
 .calcAlyIn{max-width:160px;}
-.calcOwe .calcUpRow select{flex:1 1 200px;width:auto;}
+
 .calcUpAmt input{min-width:0;width:100%;}
 .calcGas{border-top:1px solid var(--line);padding-top:12px;}
 .calcGas summary{cursor:pointer;font-weight:700;color:var(--navy);display:flex;justify-content:space-between;gap:10px;align-items:center;list-style:none;}
@@ -6065,7 +6070,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121207;
+var APP_BUILD=2026121208;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -16872,8 +16877,7 @@ function alyssaPay(total){
      Matthew       = Left over / 2 (an odd cent goes to Matthew)
      Scott         = Left over - Matthew
    Then whoever paid costs up front gets that money back on top of their
-   half, and anything one partner owes the other moves from one to the
-   other. Alyssa's pay and the tax fund are both figured on the full invoice.
+   half. Alyssa's pay and the tax fund are both figured on the full invoice.
    Everything is worked in whole cents so nothing drifts. alyssaPct, when
    given, replaces her chart percentage for this job (no cap). */
 function calcBreakdown(invoice, miles, receipts, mpg, gas, materials, taxPct, alyssaPct){
@@ -16896,8 +16900,8 @@ function openExpenseCalc(woId){
   if(!CURRENT_USER || !CURRENT_USER.isAdmin) return;
   closeSettingsMenus();
   CALC={woId:null, invoice:'', materials:'', miles:'', receipts:'', back:woId||null, alyssaPct:null,
-    ups:[{who:'scott', items:{gas:true, receipts:true, materials:false}, custom:null}],
-    owe:{from:'matthew', amount:''}, paid:{matthew:'', scott:'', alyssa:''}};
+    upOn:false, ups:[{who:'scott', items:{}, custom:''}],
+    paid:{matthew:'', scott:'', alyssa:''}};
   if(woId) calcPickJob(woId, true);
   renderExpenseCalc();
 }
@@ -16972,16 +16976,6 @@ function renderExpenseCalc(){
             <button type="button" class="calcUpAdd" id="calcAlyDefault" onclick="calcAlyssaDefault()" ${CALC.alyssaPct===null?'hidden':''}>Default</button></div>
           <div class="calcMoney calcAlyIn"><input id="calcAlyPct" type="text" inputmode="decimal" autocomplete="off" value="${CALC.alyssaPct===null?'':esc(String(CALC.alyssaPct))}" oninput="calcAlyssaInput(this)"><span>%</span></div>
         </div>
-        <div class="calcUp calcOwe">
-          <div class="calcUpHead"><label>Owed Between Partners</label></div>
-          <div class="calcUpRow">
-            <select class="calcSelect" aria-label="Who owes" onchange="CALC.owe=Object.assign({},CALC.owe,{from:this.value});renderCalcResult()">
-              <option value="matthew" ${(CALC.owe||{}).from!=='scott'?'selected':''}>Matthew owes Scott</option>
-              <option value="scott" ${(CALC.owe||{}).from==='scott'?'selected':''}>Scott owes Matthew</option>
-            </select>
-            <div class="calcMoney calcUpAmt"><span>$</span><input id="calcOwe" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount owed" value="${esc((CALC.owe||{}).amount||'')}" oninput="CALC.owe=Object.assign({},CALC.owe,{amount:this.value});renderCalcResult()"></div>
-          </div>
-        </div>
         <div class="calcUp calcPaid">
           <div class="calcUpHead"><label>Already Paid</label></div>
           <div class="calcPaidGrid">${[['matthew','Matthew'],['scott','Scott'],['alyssa','Alyssa']].map(([k,l])=>`<div class="field"><label for="calcPaid_${k}">${l}</label>
@@ -17005,11 +16999,11 @@ function renderExpenseCalc(){
   renderCalcResult();
   if(!CALC.invoice) setTimeout(()=>{ const i=document.getElementById('calcInv'); if(i && !('ontouchstart' in window)) i.focus(); }, 60);
 }
-/* Paid up front: whoever covered costs out of pocket gets that money back
-   on top of their share, so the cost ends up split evenly between Matthew
-   and Scott. Each entry is a person and an amount, either built from the
-   Gas, Receipts and Materials buttons or typed in. The first entry starts
-   as gas plus receipts paid by Scott; more can be added. */
+/* Paid up front: off and faded until switched on. Then whoever covered
+   costs out of pocket gets that money back on top of their share, so the
+   cost ends up split evenly between Matthew and Scott. Each entry is a
+   person and an amount (typed, or built from the Gas, Receipts and
+   Materials buttons); more can be added. */
 const CALC_UP_WHO=[['scott','Scott'],['matthew','Matthew'],['alyssa','Alyssa'],['','No One']];
 function calcUpAuto(e, b){
   const it=e.items||{};
@@ -17022,6 +17016,7 @@ function calcUpAmount(e, b){
 }
 /* Total paid back to one person across every up-front entry. */
 function calcUpFor(k, b){
+  if(!CALC.upOn) return 0;
   return Math.round((CALC.ups||[]).filter(e=>e.who===k).reduce((t,e)=>t+calcUpAmount(e,b),0)*100)/100;
 }
 function calcUpHTML(){
@@ -17035,8 +17030,10 @@ function calcUpHTML(){
         <div class="calcMoney calcUpAmt"><span>$</span><input id="calcUp_${i}" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount paid up front" value="${esc(e.custom==null?'':e.custom)}" oninput="calcUpTyped(${i},this.value)"></div></div>` : ''}
     </div>`;
   }).join('');
-  return `<div class="calcUpHead"><label>Paid Up Front</label></div>${rows}
-    <button type="button" class="calcUpAdd" onclick="calcUpAdd()">+ Add Another</button>`;
+  return `<div class="calcUpHead"><label>Paid Up Front</label>
+      <button type="button" class="hcToggleBtn onOffBtn calcUpSwitch${CALC.upOn?' on':''}" aria-pressed="${!!CALC.upOn}" onclick="CALC.upOn=!CALC.upOn;calcUpRedraw()">${CALC.upOn?'On':'Off'}</button></div>
+    <div class="calcUpBody${CALC.upOn?'':' off'}"${CALC.upOn?'':' aria-hidden="true" inert'}>${rows}
+      <button type="button" class="calcUpAdd" onclick="calcUpAdd()">+ Add Another</button></div>`;
 }
 function calcUpRedraw(){ const box=document.getElementById('calcUpBox'); if(box) box.innerHTML=calcUpHTML(); renderCalcResult(); }
 function calcUpAdd(){ CALC.ups=(CALC.ups||[]).concat([{who:'matthew', items:{}, custom:''}]); calcUpRedraw(); }
@@ -17072,18 +17069,13 @@ function calcAlyssaDefault(){
   const d=document.getElementById('calcAlyDefault'); if(d) d.hidden=true;
   renderCalcResult();
 }
-function calcOweAmt(){ const n=parseMoney((CALC.owe||{}).amount); return (n===null||isNaN(n)||n<0) ? 0 : Math.round(n*100)/100; }
 function calcPaidAmt(k){ const n=parseMoney((CALC.paid||{})[k]); return (n===null||isNaN(n)||n<0) ? 0 : Math.round(n*100)/100; }
 /* A payout box: the total for the job, and when some of it has already been
    paid, what is still owed. */
-function calcPayHTML(name, share, back, paid, adj, other){
-  adj=adj||0;
-  const tot=Math.round((share+back+adj)*100)/100;
+function calcPayHTML(name, share, back, paid){
+  const tot=Math.round((share+back)*100)/100;
   const owed=Math.round((tot-(paid||0))*100)/100;
-  const parts=[`${fmtMoney(share)} share`];
-  if(back) parts.push(`+ ${fmtMoney(back)} paid back`);
-  if(adj) parts.push(`${adj>0?'+':'−'} ${fmtMoney(Math.abs(adj))} ${adj>0?'from':'to'} ${other||''}`.trim());
-  const lines=[parts.length>1?parts.join(' '):'', paid?`${fmtMoney(tot)} total − ${fmtMoney(paid)} paid`:''].filter(Boolean);
+  const lines=[back?`${fmtMoney(share)} share + ${fmtMoney(back)} paid back`:'', paid?`${fmtMoney(tot)} total − ${fmtMoney(paid)} paid`:''].filter(Boolean);
   return `<div class="calcPay${(paid?owed:tot)<0?' neg':''}"><span>${name}</span><b>${fmtMoney(paid?owed:tot)}</b>${paid?'<i>Still Owed</i>':''}${lines.map(l=>`<small>${l}</small>`).join('')}</div>`;
 }
 function renderCalcResult(){
@@ -17104,8 +17096,7 @@ function renderCalcResult(){
     if(inp && (e.custom===null || e.custom===undefined) && document.activeElement!==inp){ const v=calcUpAmount(e,b); inp.value=v ? v.toFixed(2) : ''; }
   });
   const back=k=>calcUpFor(k, b);
-  const owe=calcOweAmt(), oweFrom=(CALC.owe||{}).from||'matthew', oweTo=oweFrom==='matthew'?'scott':'matthew';
-  const adj=k=>!owe ? 0 : (k===oweFrom ? -owe : (k===oweTo ? owe : 0));
+
   el.innerHTML=
     row('Invoice Total','',fmtMoney(b.inv),'calcTop')+
     row('Materials','','−'+fmtMoney(b.materials),'calcOut')+
@@ -17114,7 +17105,7 @@ function renderCalcResult(){
     row('Tax Fund',`${b.taxPct}% of invoice`,'−'+fmtMoney(b.tax),'calcOut')+
     row('Remaining','',fmtMoney(b.left+b.alyssa.pay),'calcLeft'+(b.left+b.alyssa.pay<0?' neg':''))+
     row('Alyssa',aSub+(back('alyssa')?` + ${fmtMoney(back('alyssa'))} paid back`:''),'−'+fmtMoney(b.alyssa.pay),'calcOut')+
-    `<div class="calcSplit">${calcPayHTML('Matthew', b.matthew, back('matthew'), calcPaidAmt('matthew'), adj('matthew'), 'Scott')}${calcPayHTML('Scott', b.scott, back('scott'), calcPaidAmt('scott'), adj('scott'), 'Matthew')}</div>`+
+    `<div class="calcSplit">${calcPayHTML('Matthew', b.matthew, back('matthew'), calcPaidAmt('matthew'))}${calcPayHTML('Scott', b.scott, back('scott'), calcPaidAmt('scott'))}</div>`+
     (calcPaidAmt('alyssa') || back('alyssa') ? `<div class="calcSplit one">${calcPayHTML('Alyssa', b.alyssa.pay, back('alyssa'), calcPaidAmt('alyssa'))}</div>` : '');
 }
 function isImageDoc(d){
