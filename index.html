@@ -6134,7 +6134,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121101;
+var APP_BUILD=2026121102;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -8884,6 +8884,8 @@ function noteMs(n){
 /* The follow-up that counts is the one on the newest note. Writing any newer
    note without a follow-up date ends it, and so does Clear. */
 function currentFollowUp(wo){
+  // Finished jobs in Job History have nothing left to follow up on.
+  if(!wo || wo.movedToHistoryAt) return null;
   let top=null, topAt=-1;
   (wo && wo.notes || []).forEach(n=>{
     if(!n) return;
