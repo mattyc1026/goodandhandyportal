@@ -6094,7 +6094,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121213;
+var APP_BUILD=2026121214;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -7726,7 +7726,7 @@ function saveEmailSignature(){
   toast((t || u.emailSigImg) ? 'Signature saved.' : 'Signature removed.');
 }
 /* ---- Signature photo ----
-   Picked from the person's own Google Drive, copied into the portal's file
+   Picked from the Good & Handy Google Drive, copied into the portal's file
    storage so it shows for everyone who gets the email, and sized like Gmail's
    Small, Medium and Large. */
 var DRIVE_PICKER_KEY='AIzaSyCCVwSQzYXmDAZDqJNhyTEW-jpQrlnj00o';
@@ -7783,6 +7783,7 @@ function sigPickDrive(){
   if(!DRV_TC) DRV_TC=google.accounts.oauth2.initTokenClient({
     client_id:GMAIL_CLIENT_ID,
     scope:'https://www.googleapis.com/auth/drive.file',
+    hint:GMAIL_ACCOUNT,
     callback:(r)=>{
       if(!r || r.error){ if(r && !/access_denied/i.test(r.error)){ SIG_ERR='Google Drive did not connect: '+(r.error_description||r.error); sigRender(); } return; }
       DRV_TOK={t:r.access_token, exp:Date.now()+(Number(r.expires_in)||3600)*1000};
@@ -7790,7 +7791,7 @@ function sigPickDrive(){
     },
     error_callback:(e)=>{ const why=e && (e.message||e.type)||''; if(!/popup_closed/i.test(why)){ SIG_ERR='Google Drive did not connect: '+why; sigRender(); } }
   });
-  DRV_TC.requestAccessToken({prompt:''});
+  DRV_TC.requestAccessToken({prompt:'', login_hint:GMAIL_ACCOUNT});
 }
 function sigShowPicker(){
   const view=new google.picker.DocsView(google.picker.ViewId.DOCS_IMAGES).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(google.picker.DocsViewMode.GRID);
