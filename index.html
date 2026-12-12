@@ -115,7 +115,7 @@
   --green-lite:#ecfaf2; --green-liteb:#7cc9a0;
   /* Job stage colours, one tint and one rail per sub-list. Pre-Site runs
      bold red, coral, light orange; Estimates amber, lemon, then light yellow; In
-     Progress bold green, green, seafoam; Invoices deep blue; Surveys
+     Progress bold green, green, seafoam; Invoices deep blue; Payments
      periwinkle. Kept apart from --red/--green etc. so alerts and buttons
      that use those are unaffected. */
   --s-pi:#f2a8a8; --s-pi-b:#e03131;
@@ -727,7 +727,7 @@ main{padding:26px 30px;max-width:1300px;margin:0 auto;}
      yellow-bold  estimate needs building         yellow  estimate pending approval
      yellow-send  estimate needs sending
      green-bold   job needs scheduling            green   scheduled / in progress
-     blue-bold    invoice needs building          blue    invoiced, survey pending
+     blue-bold    invoice needs building          blue    invoiced, payment pending
      blue-send    invoice needs sending
      grey         closed, in job history
 
@@ -806,11 +806,13 @@ main{padding:26px 30px;max-width:1300px;margin:0 auto;}
 .tag.in-prog{background:var(--s-ip-b);color:#fff;}
 .tag.on-site{background:#0e9a7c;color:#fff;}
 html.hc .tag.on-site{color:var(--hc-bg);}
-.tag.survey{background:var(--s-sv-b);color:#fff;}
+.tag.payment{background:var(--s-sv-b);color:#fff;}
+.payBal{font-size:.85em;color:var(--muted);font-weight:600;margin:-2px 0 10px;min-height:1em;}
+.payInvTot{margin:0 0 10px;}
 /* closed */
 .tag.hist{background:var(--grey);color:var(--greyb);border-color:var(--line);}
 .tag.visit{background:var(--orange);color:#fff;}
-html.hc .tag.pending,html.hc .tag.build-est,html.hc .tag.send-est,html.hc .tag.go,html.hc .tag.build-inv,html.hc .tag.send-inv,html.hc .tag.visit,html.hc .tag.sched,html.hc .tag.presite-done,html.hc .tag.awaiting-approval,html.hc .tag.job-sched,html.hc .tag.in-prog,html.hc .tag.survey{color:var(--hc-bg);}
+html.hc .tag.pending,html.hc .tag.build-est,html.hc .tag.send-est,html.hc .tag.go,html.hc .tag.build-inv,html.hc .tag.send-inv,html.hc .tag.visit,html.hc .tag.sched,html.hc .tag.presite-done,html.hc .tag.awaiting-approval,html.hc .tag.job-sched,html.hc .tag.in-prog,html.hc .tag.payment{color:var(--hc-bg);}
 .emptyState{
   text-align:center;padding:64px 24px;color:var(--muted);
   background:var(--paper);border:1px dashed var(--line);border-radius:var(--radius);
@@ -1519,13 +1521,6 @@ html.dark .cvAddJob{color:#ffb36b;}
 
 .notesSection{margin-top:24px;border-top:1px solid var(--line);padding-top:18px;}
 .noteEntryRow{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}
-.surveyScript{border:1px solid var(--line);border-left:4px solid var(--blueb);background:var(--blue);border-radius:var(--radius-sm);padding:12px 14px;font-size:.9em;line-height:1.55;color:var(--ink);margin-bottom:10px;}
-.surveyScript p{margin:0 0 8px;}
-.surveyScript p:last-child{margin-bottom:0;}
-.surveyScript .ssBranch{margin:8px 0 0;padding-left:12px;border-left:2px solid var(--blueb);}
-.surveyScript .ssTag{display:inline-block;font-size:.72em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--blueb);border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:1px;}
-.surveyScript .ssTag.no{background:var(--redb);}
-.surveyScript .ssDir{font-style:italic;color:var(--muted);}
 .noteEntryTop{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;}
 .noteFieldGroup{display:flex;flex-direction:column;gap:5px;}
 .noteFieldGroup label{font-size:.68em;color:var(--muted);font-weight:700;white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;}
@@ -3485,7 +3480,7 @@ html.dark #loginScreen{
 html.dark .tag.pending,html.dark .tag.build-est,html.dark .tag.send-est,
 html.dark .tag.go,html.dark .tag.build-inv,html.dark .tag.send-inv,html.dark .tag.visit,
 html.dark .tag.sched,html.dark .tag.presite-done,html.dark .tag.awaiting-approval,
-html.dark .tag.job-sched,html.dark .tag.in-prog,html.dark .tag.survey{color:#0e1522;}
+html.dark .tag.job-sched,html.dark .tag.in-prog,html.dark .tag.payment{color:#0e1522;}
 html.dark .subListHeader .count{background:var(--navy2);color:var(--ink);}
 html.dark .toastItem{background:#22304a;color:var(--ink);}
 /* Dark mode flips the primary button's label to dark ink, because its fill is
@@ -5053,7 +5048,7 @@ window._bootSafety = setTimeout(function(){
   <symbol id="i-clip-folder" viewBox="0 0 24 24"><path d="M2.5 7a2 2 0 0 1 2-2h4.2l2 2h8.8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/><g transform="translate(12 13.2) rotate(25) scale(.86) translate(-12 -11.6)"><path d="M14.2 9v6.2a2.2 2.2 0 0 1-4.4 0V7.6a1.45 1.45 0 0 1 2.9 0V14.6" stroke-width="1.15"/></g></symbol>
   <symbol id="i-nav-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M8 13.3h.01M12 13.3h.01M16 13.3h.01M8 16.8h.01M12 16.8h.01" stroke-width="2.4"/></symbol>
   <symbol id="i-nav-invoice" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.8 14.6l2.2 2.2 4.3-4.4"/></symbol>
-  <symbol id="i-nav-surveys" viewBox="0 0 24 24"><path d="M12.00 0.80L12.97 3.37L15.71 3.49L13.57 5.21L14.29 7.86L12.00 6.35L9.71 7.86L10.43 5.21L8.29 3.49L11.03 3.37zM19.32 6.12L20.29 8.69L23.03 8.82L20.89 10.53L21.62 13.18L19.32 11.67L17.03 13.18L17.75 10.53L15.61 8.82L18.35 8.69zM16.53 14.73L17.50 17.29L20.24 17.42L18.10 19.14L18.82 21.78L16.53 20.28L14.23 21.78L14.96 19.14L12.82 17.42L15.56 17.29zM7.47 14.73L8.44 17.29L11.18 17.42L9.04 19.14L9.77 21.78L7.47 20.28L5.18 21.78L5.90 19.14L3.76 17.42L6.50 17.29zM4.68 6.12L5.65 8.69L8.39 8.82L6.25 10.53L6.97 13.18L4.68 11.67L2.38 13.18L3.11 10.53L0.97 8.82L3.71 8.69z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-nav-payments" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 12h.01M18 12h.01" stroke-width="2.4"/></symbol>
   <symbol id="i-nav-history" viewBox="0 0 24 24"><path d="M4.5 12a8 8 0 1 1 2.34 5.66"/><path d="M2.2 9.7l2.3 2.3 2.3-2.3"/><path d="M12.5 8v4.5l3 2"/></symbol>
   <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3h3l1.5 4-2 1.4a12 12 0 0 0 5.5 5.5l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.2 2 2 0 0 1 6.6 3z"/></symbol>
@@ -5273,7 +5268,7 @@ window._bootSafety = setTimeout(function(){
       <button data-tab="inprogress" onclick="switchTab('inprogress')"><svg class="ic" aria-hidden="true"><use href="#i-nav-calendar"/></svg><span class="tabLbl">Scheduling</span> <span class="count" id="cnt-inprogress">0</span></button>
       <button data-tab="ongoing" onclick="switchTab('ongoing')"><svg class="ic" aria-hidden="true"><use href="#i-nav-ongoing"/></svg><span class="tabLbl">Ongoing</span> <span class="count" id="cnt-ongoing">0</span></button>
       <button data-tab="invoices" onclick="switchTab('invoices')"><svg class="ic" aria-hidden="true"><use href="#i-nav-invoice"/></svg><span class="tabLbl">Invoices</span> <span class="count" id="cnt-invoices">0</span></button>
-      <button data-tab="surveys" onclick="switchTab('surveys')"><svg class="ic" aria-hidden="true"><use href="#i-nav-surveys"/></svg><span class="tabLbl">Surveys</span> <span class="count" id="cnt-surveys">0</span></button>
+      <button data-tab="payments" onclick="switchTab('payments')"><svg class="ic" aria-hidden="true"><use href="#i-nav-payments"/></svg><span class="tabLbl">Payments</span> <span class="count" id="cnt-payments">0</span></button>
       <button data-tab="jobhistory" onclick="switchTab('jobhistory')"><svg class="ic" aria-hidden="true"><use href="#i-nav-history"/></svg><span class="tabLbl">Job History</span></button>
     </nav>
   </div>
@@ -5565,7 +5560,7 @@ function followUpDueList(){
    the same stage logic used by statusClass()/statusTag(). */
 function workOrderCurrentTab(wo){
   if(inJobHistoryList(wo)) return 'jobhistory';
-  if(inSurveysList(wo)) return 'surveys';
+  if(inPaymentsList(wo)) return 'payments';
   if(inSendInvoiceList(wo)) return 'invoices';
   if(inBuildInvoiceList(wo)) return 'invoices';
   if(inInvoiceInProgressList(wo)) return 'ongoing';
@@ -6007,8 +6002,8 @@ function trainingSampleWOs(by){
   F.progress=Object.assign({},F.scheduled,{jobStarted:true});
   F.binv=Object.assign({},F.progress,{jobComplete:true});
   F.sinv=Object.assign({},F.binv,{invoiceDone:true});
-  F.survey=Object.assign({},F.sinv,{invoiceSent:true});
-  F.history=Object.assign({},F.survey,{movedToHistoryAt:day(-3).getTime()});
+  F.payment=Object.assign({},F.sinv,{invoiceSent:true});
+  F.history=Object.assign({},F.payment,{movedToHistoryAt:day(-3).getTime()});
   const jd=(desc,labor,mats)=>({description:desc, labor:labor||[], materials:mats||[], tools:[], issues:[], exclusions:[], disclaimers:[]});
   const list=[
     ['Lisa Moreno','4821 Clairemont Dr, San Diego, CA 92117','presite',jd('Kitchen faucet leaking at the base. Garbage disposal hums but will not spin.'),[note('NOTE','Called in from the website. Prefers texts.',-1,'09:12 AM')]],
@@ -6022,7 +6017,7 @@ function trainingSampleWOs(by){
     ['Jen Walker','4250 Genesee Ave, San Diego, CA 92117','progress',jd('Tile the laundry room floor, about 60 square feet.',[{item:'Tile laundry room floor',price:'$1,450'}],[{item:'Porcelain tile',qty:66,unit:3.2,price:'$211.20'}]),[note('NOTE','Day one demo done.',-1,'03:45 PM')],[entry('tpA9','full',-1,1,'08:00','16:00',[log(-1,[sess(-1,'08:05 AM','03:40 PM')]),log(0,[]),log(1,[])])]],
     ['Sam Ortiz','9420 Activity Rd, San Diego, CA 92126','binv',jd('Replace the water heater expansion tank.',[{item:'Replace expansion tank',price:'$275'}]),[note('NOTE','Job complete. Customer happy with it.',-1,'12:30 PM')],[entry('tpB0','full',-1,-1,'09:00','12:00',[log(-1,[sess(-1,'09:00 AM','12:10 PM')])])]],
     ['Pat Lee','15721 Bernardo Heights Pkwy, San Diego, CA 92128','sinv',jd('Re-caulk the shower and replace the shower valve trim.',[{item:'Re-caulk shower',price:'$185'}]),[],[entry('tpB1','full',-2,-2,'09:00','13:00',[log(-2,[sess(-2,'09:10 AM','12:50 PM')])])]],
-    ['Beth Larson','3690 Murphy Canyon Rd, San Diego, CA 92123','survey',jd('Install grab bars in two bathrooms.',[{item:'Install 4 grab bars',price:'$360'}]),[],[entry('tpB2','full',-5,-5,'10:00','14:00',[log(-5,[sess(-5,'10:00 AM','01:30 PM')])])]],
+    ['Beth Larson','3690 Murphy Canyon Rd, San Diego, CA 92123','payment',jd('Install grab bars in two bathrooms.',[{item:'Install 4 grab bars',price:'$360'}]),[],[entry('tpB2','full',-5,-5,'10:00','14:00',[log(-5,[sess(-5,'10:00 AM','01:30 PM')])])]],
     ['Ray Fox','5030 Cass St, San Diego, CA 92109','history',jd('Fence repair after the storm.',[{item:'Replace 3 fence panels',price:'$720'}]),[],[entry('tpB3','full',-9,-9,'08:00','15:00',[log(-9,[sess(-9,'08:00 AM','02:45 PM')])])]]
   ];
   return list.map((r,i)=>{
@@ -6139,7 +6134,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026120107;
+var APP_BUILD=2026121101;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -6711,7 +6706,7 @@ function disconnectSync(){
 
 // ADMIN_USERNAMES is declared near the top of this script, ahead of the
 // load-time normalizeDB() call that reads it.
-const NOTE_TYPES=['NOTE','L/M','WCB','SCHD PRESITE','SCHD','RESCHD','PRESITE','SURVEY'];
+const NOTE_TYPES=['NOTE','L/M','WCB','SCHD PRESITE','SCHD','RESCHD','PRESITE'];
 
 /* Ensure work orders created before this feature set have the newer fields. */
 function normalizeWO(wo){
@@ -7084,6 +7079,7 @@ function lastTab(){
 function onDatabaseReady(){
   DATA_LOADED=true;
   try{ seedAccessList(); }catch(e){}
+  try{ dropSurveyNotes(); }catch(e){}
   if(WAITING_USER){ approvedNowIfLinked(); return; }
   try{ if(CURRENT_USER) lostSyncStart(); }catch(e){}
   clearTimeout(window._authStallTimer);
@@ -7391,6 +7387,7 @@ function enterApp(u){
   try{ refreshAdminBadges(); }catch(e){}
   try{ gmailBoot(); }catch(e){}
   setTimeout(()=>{ try{ pushRefresh(); }catch(e){} }, 1500);
+  setTimeout(()=>{ try{ dropSurveyNotes(); }catch(e){} }, 800);
   PW_NUDGE_DISMISSED=false;
   refreshPwNudge();
   document.getElementById('siErr').textContent='';
@@ -7540,7 +7537,7 @@ function hasRequiredInfo(wo){
 }
 function statusClass(wo){
   if(wo.movedToHistoryAt) return 'st-grey';
-  if(wo.invoiceDone && wo.invoiceSent) return 'st-blue'; // Surveys
+  if(wo.invoiceDone && wo.invoiceSent) return 'st-blue'; // Payments
   if(wo.invoiceDone) return 'st-blue-send';            // Invoices > Send Invoice
   if(wo.jobComplete) return 'st-blue-bold';            // Invoices > Build Invoice
   if(wo.jobScheduled && wo.jobStarted) return jobCheckedIn(wo) ? 'st-onsite' : 'st-green-lite'; // Ongoing > In Progress / Ongoing
@@ -7554,21 +7551,41 @@ function statusClass(wo){
   return 'st-red-bold';                                  // Pre-Site > Incomplete
 }
 /* Whether a job in Job History was actually done, read from what the job
-   left behind: a SURVEY note, time checked in on a Whole Job day, or an
-   invoice that went out. Anything else, a declined estimate included, is
+   left behind: time checked in on a Whole Job day, an invoice that went
+   out, or a payment. Anything else, a declined estimate included, is
    Not Completed. */
 function historyOutcome(wo){
   const LABEL={done:'Completed', notdone:'Not Completed'};
   // An admin's call on the job always wins.
   if(wo.outcomeOverride && LABEL[wo.outcomeOverride]) return {key:wo.outcomeOverride, label:LABEL[wo.outcomeOverride], manual:true};
-  const survey=(wo.notes||[]).some(n=>n.type==='SURVEY');
+  const paid=!!wo.workDone || (wo.payments||[]).some(p=>p && p.type!=='reimb' && p.amount>0);
   const logged=(wo.scheduleDates||[]).some(d=>(d.type||'full')==='full' && (d.dayLogs||[]).some(l=>logSessions(l).length));
   /* Only the real workflow counts here: Complete Job tapped, or an invoice
      actually sent. Forcing a job into Job History from Admin switches on the
      invoice flags too, so those flags alone say nothing about the work. */
   const worked=(wo.adminLog||[]).some(l=>/job marked complete|invoice sent/i.test(l.text||'') && !/Overrode workflow/i.test(l.text||''));
-  if(survey || logged || worked) return {key:'done', label:LABEL.done};
+  if(paid || logged || worked) return {key:'done', label:LABEL.done};
   return {key:'notdone', label:LABEL.notdone};
+}
+/* Surveys were retired on 12/11/2026. Once, after the cloud data is in, the
+   old SURVEY notes are deleted. A finished job whose only sign of being
+   done was that note keeps showing as Completed. */
+function dropSurveyNotes(){
+  if(!CURRENT_USER || !DATA_LOADED || window.GH_TRAINING) return;
+  if(!DB.calc) DB.calc={};
+  if(DB.calc.surveyNotesGone) return;
+  let n=0;
+  (DB.workOrders||[]).forEach(w=>{
+    const notes=w.notes||[];
+    if(!notes.some(x=>x && x.type==='SURVEY')) return;
+    w.notes=notes.filter(x=>!(x && x.type==='SURVEY'));
+    n+=notes.length-w.notes.length;
+    // A SURVEY note used to count as proof the work was done.
+    if(w.movedToHistoryAt && historyOutcome(w).key!=='done') w.workDone=true;
+  });
+  DB.calc.surveyNotesGone=true;
+  saveDB(DB);
+  if(n){ try{ renderMain(); }catch(e){} }
 }
 function setHistoryOutcome(id, v){
   const wo=getWO(id); if(!wo) return;
@@ -7594,7 +7611,11 @@ function statusTag(wo){
     const o=historyOutcome(wo);
     return `<span class="tag ho-${o.key}">${o.key==='done'?icon('check'):''}${o.label}</span>`;
   }
-  if(wo.invoiceDone && wo.invoiceSent) return '<span class="tag survey">Awaiting Survey</span>';
+  if(wo.invoiceDone && wo.invoiceSent){
+    const paid=woPaidTotal(wo), tot=Number(wo.invoiceTotal)||0;
+    if(tot>0) return `<span class="tag payment">Balance ${fmtMoney(Math.max(0, sR2(tot-paid)))}</span>`;
+    return `<span class="tag payment">${paid>0?'Paid '+fmtMoney(paid):'Awaiting Payment'}</span>`;
+  }
   if(wo.invoiceDone) return '<span class="tag send-inv">Send Invoice</span>';
   if(wo.jobComplete) return '<span class="tag build-inv">Build Invoice</span>';
   if(wo.jobScheduled && wo.jobStarted) return jobCheckedIn(wo) ? '<span class="tag on-site">In Progress</span>' : '<span class="tag in-prog">Ongoing</span>';
@@ -7619,7 +7640,7 @@ function lastScheduledDay(wo){
   return last;
 }
 /* True while the job still has a date today or later. A job can reach the
-   invoice or survey stage, or be finished outright, and still owe the customer
+   invoice or payment stage, or be finished outright, and still owe the customer
    a follow-up visit. Those stay on the board until that visit is behind them,
    rather than vanishing into Job History the moment the paperwork is done.
    ISO dates compare correctly as plain strings, so no Date objects are built. */
@@ -7686,9 +7707,9 @@ function autoStartScheduledJobs(){
 }
 function inBuildInvoiceList(wo){ return inInvoicesList(wo) && !!wo.jobComplete; }
 
-/* Surveys + Job History */
+/* Payments + Job History */
 function inSendInvoiceList(wo){ return !!wo.invoiceDone && !wo.invoiceSent && !wo.movedToHistoryAt; }
-function inSurveysList(wo){ return !!wo.invoiceDone && !!wo.invoiceSent && !wo.movedToHistoryAt; }
+function inPaymentsList(wo){ return !!wo.invoiceDone && !!wo.invoiceSent && !wo.movedToHistoryAt; }
 /* Job History is the final resting place, so a job only lands here once there
    is nothing left on the calendar. Until then it is still on the board and
    showing in both places would be the duplication this is meant to avoid. */
@@ -7879,7 +7900,7 @@ function renderTabCounts(){
   setCount('cnt-inprogress', DB.workOrders.filter(wo=>inScheduleJobList(wo) || inJobScheduledList(wo)).length);
   setCount('cnt-ongoing', DB.workOrders.filter(inInvoiceInProgressList).length);
   setCount('cnt-invoices', DB.workOrders.filter(wo=>inBuildInvoiceList(wo) || inSendInvoiceList(wo)).length);
-  setCount('cnt-surveys', DB.workOrders.filter(inSurveysList).length);
+  setCount('cnt-payments', DB.workOrders.filter(inPaymentsList).length);
 }
 /* Writes a tab count and bumps the badge only when the number actually moved,
    so a job arriving in Estimates announces itself while a routine re-render
@@ -8448,11 +8469,11 @@ function renderMain(){
     html+=subGroupHTML('Build Invoice', buildInvoice, {emptyText:'Nothing waiting on an invoice right now.', emptyIcon:'receipt', action:'buildInvoice'});
     const sendInvoice=DB.workOrders.filter(inSendInvoiceList).sort((a,b)=>a.id-b.id);
     html+=subGroupHTML('Send Invoice', sendInvoice, {emptyText:'Nothing waiting to be sent right now.', emptyIcon:'receipt', action:'sendInvoice'});
-  } else if(ACTIVE_TAB==='surveys'){
-    const list=DB.workOrders.filter(inSurveysList).sort((a,b)=>a.id-b.id);
-    html+=`<div class="listHeader"><div><h2>Surveys</h2></div></div>`;
-    html+= list.length ? listBodyHTML(list, {}, 'surveys:Surveys')
-      : emptyStateHTML('Nothing awaiting a survey right now.', {icon:'star'});
+  } else if(ACTIVE_TAB==='payments'){
+    const list=DB.workOrders.filter(inPaymentsList).sort((a,b)=>a.id-b.id);
+    html+=`<div class="listHeader"><div><h2>Payments</h2></div></div>`;
+    html+= list.length ? listBodyHTML(list, {action:'payment'}, 'payments:Payments')
+      : emptyStateHTML('Nothing waiting on payment right now.', {icon:'receipt'});
   } else {
     const all=DB.workOrders.filter(inJobHistoryList).sort((a,b)=>(b.movedToHistoryAt||0)-(a.movedToHistoryAt||0));
     const counts={done:0, notdone:0};
@@ -8923,7 +8944,8 @@ function rowHTML(wo, opts){
     decide:         (estimateDoc(wo)?act('viewEstimate','view','file-text','View'):'')+act('approveEstimate','ok','check','Approved')+act('modifyEstimate','modify','pencil','Modify')+act('declineEstimate','no','x','Declined'),
     jobComplete:    act('confirmJobComplete','ok','check-circle','Complete Job'),
     buildInvoice:   act('openInvoiceSplit','solid','pencil','Build'),
-    sendInvoice:    act('openSendInvoice','solid','send','Send')
+    sendInvoice:    act('openSendInvoice','solid','send','Send'),
+    payment:        act('openLogPayment','solid','plus','Log Payment')+act('openPaidInFull','ok','check','Paid In Full')
   }[opts.action];
   /* Today's Check In / Check Out sits in the same row as the card's action
      (Complete Job), the two side by side and the same size. */
@@ -8933,7 +8955,7 @@ function rowHTML(wo, opts){
      and in the same place down the list. */
   const slots = opts.showCheckInOut && actions;
   const cardActs = (actions || ciBtn)
-    ? `<div class="cardActs${opts.action==='decide'?' trio':''}${(ciBtn||slots)?' withCheck':''}" onclick="event.stopPropagation()"><div class="actRow actGrid">${ciBtn || (slots?'<span class="actSlot" aria-hidden="true"></span>':'')}${actions||''}</div></div>`
+    ? `<div class="cardActs${opts.action==='decide'?' trio':''}${(ciBtn||slots||opts.action==='payment')?' withCheck':''}" onclick="event.stopPropagation()"><div class="actRow actGrid">${ciBtn || (slots?'<span class="actSlot" aria-hidden="true"></span>':'')}${actions||''}</div></div>`
     : '';
   const checkInOutRow = (opts.showCheckInOut && todayLog)
     ? ''
@@ -9751,7 +9773,7 @@ function openEsignSplit(id){ openSplit(id, 'esign'); }
    first upload the invoice to the job's Docs, then open a message to the
    customer with a link to that one file. The link is the file's own download
    address, so it shows only the invoice and nothing else in the portal. Every
-   option moves the job to Surveys. */
+   option moves the job to Payments. */
 let SEND_INV=null;   // {id, step, via, doc, err, busy}
 function openSendInvoice(id){
   if(!getWO(id)) return;
@@ -9800,15 +9822,15 @@ function closeSendInvoice(){
   if(SEND_INV && SEND_INV.busy) return;
   SEND_INV=null; closeModal();
 }
-function invoiceToSurveys(id, how){
+function invoiceToPayments(id, how){
   if(!getWO(id)) return;
-  advanceStage(id, w=>{ w.invoiceSent=true; }, 'Moved to Surveys.', 'invoice sent '+how);
+  advanceStage(id, w=>{ w.invoiceSent=true; }, 'Moved to Payments.', 'invoice sent '+how);
 }
 function pickSendInvoice(via){
   const st=SEND_INV; if(!st) return;
   if(via==='self'){
     const id=st.id; SEND_INV=null; closeModal();
-    invoiceToSurveys(id, 'by hand');
+    invoiceToPayments(id, 'by hand');
     return;
   }
   st.via=via; st.step='upload'; st.err='';
@@ -9870,7 +9892,7 @@ function finishSendInvoice(){
   }
   const id=st.id, via=st.via;
   SEND_INV=null; closeModal();
-  invoiceToSurveys(id, via==='email'?'by email':'by text');
+  invoiceToPayments(id, via==='email'?'by email':'by text');
   openMessageLink(href);
 }
 function openMessageLink(href){ location.href=href; }
@@ -11560,7 +11582,7 @@ function priorJobsFor(wo){
 }
 const STAGE_LABELS={
   workorders:'Work Orders', presite:'Pre-Site', estimates:'Estimates',
-  inprogress:'Scheduling', ongoing:'Ongoing', invoices:'Invoices', surveys:'Surveys',
+  inprogress:'Scheduling', ongoing:'Ongoing', invoices:'Invoices', payments:'Payments',
   jobhistory:'Job History'
 };
 function stageLabelFor(wo){
@@ -11686,9 +11708,6 @@ function submitFieldNote(id){
       wo.jobStarted=true;
       movedMsg='Job scheduled. Its first Whole Job day is here, so it moved to Ongoing.';
     }
-  } else if(type==='SURVEY' && inSurveysList(wo)){
-    wo.movedToHistoryAt=Date.now();
-    movedMsg = 'Moved to Job History.';
   }
   logStageChange(wo, stageBefore, type+' note added');
   saveDB(DB);
@@ -11939,7 +11958,6 @@ function fieldNoteComposerHTML(id){
       ${NOTE_TYPES.map(t=>`<option value="${esc(t)}" ${t===FIELD_NOTE_TYPE?'selected':''}>${esc(t)}</option>`).join('')}
     </select>
     ${isPre ? `<div class="small" style="margin-bottom:10px;">This opens the pre-site inspection tool. It writes its own note when you save the walkthrough.</div>` : `
-    ${FIELD_NOTE_TYPE==='SURVEY' ? surveyScriptHTML(wo) : ''}
     <label class="fieldNoteLabel" for="fieldNoteText">Note</label>
     <textarea id="fieldNoteText" rows="5" oninput="fieldNoteInput(${id}, this.value, ${editing?'true':'false'})">${esc(FIELD_NOTE_DRAFT.text||'')}</textarea>
     <label class="fieldNoteLabel" for="fieldNoteFollow">Follow-up date (optional)</label>
@@ -12718,7 +12736,6 @@ function renderWorkOrderModal(id){
               </div>
             </div>
             <div class="small" id="noteTypeHint" style="display:${isPreInit?'block':'none'};margin-bottom:10px;">This opens the pre-site inspection tool. It writes its own note when you save the walkthrough.</div>
-            <div id="noteSurveyScript" style="display:${typeVal==='SURVEY'?'block':'none'}">${surveyScriptHTML(wo)}</div>
             <textarea id="noteText" rows="4" style="display:${isPreInit?'none':''}" oninput="${editingNote ? '' : `saveNoteDraft(${id}, this.value)`}">${esc(textVal)}</textarea>
             <div class="btnRow">
               <button class="btn" id="noteSubmitBtn" onclick="${editingNote ? `saveNoteEdit(${id})` : `submitNote(${id})`}">${editingNote ? 'Save Edit' : (isPreInit ? 'Start Pre-Site' : 'Add Note')}</button>
@@ -15028,12 +15045,35 @@ function paymentsAdminHTML(wo){
       <button type="button" class="editLink" onclick="editPayment(${wo.id},'${p.id}')">Edit</button>
     </div>`).join('');
   return `<div class="paySec">
-    <div class="adminTopRow"><h4>Payments Received</h4><button type="button" class="stageBtn pillNeutral" onclick="editPayment(${wo.id})">+ Add Payment</button></div>
+    <div class="adminTopRow"><h4>Payments Received</h4><button type="button" class="stageBtn pillNeutral" onclick="editPayment(${wo.id})">+ Log Payment</button></div>
     ${rows || '<div class="small">None yet.</div>'}
-    ${list.length ? `<div class="payTotal">Received <b>${fmtMoney(inc)}</b>${rb?` &middot; Reimbursed <b>${fmtMoney(rb)}</b>`:''}</div>` : ''}
+    ${(list.length || wo.invoiceTotal>0) ? `<div class="payTotal">${wo.invoiceTotal>0?`Invoice <b>${fmtMoney(wo.invoiceTotal)}</b> &middot; `:''}Received <b>${fmtMoney(inc)}</b>${wo.invoiceTotal>0?` &middot; Balance <b>${fmtMoney(Math.max(0, sR2(wo.invoiceTotal-inc)))}</b>`:''}${rb?` &middot; Reimbursed <b>${fmtMoney(rb)}</b>`:''}</div>` : ''}
   </div>`;
 }
-let PAY_EDIT=null;   // {woId, id, back}
+let PAY_EDIT=null;   // {woId, id, back, mode}
+/* Payments received on a job, reimbursements left out. */
+function woPaidTotal(wo, skipId){
+  const t=(wo && wo.payments||[]).filter(p=>p && p.type!=='reimb' && p.id!==skipId).reduce((a,p)=>a+(Number(p.amount)||0),0);
+  return Math.round(t*100)/100;
+}
+/* The Payments tab's two buttons: log a payment, or mark the invoice paid
+   in full. Either one moves the job to Job History once it is paid. */
+function openLogPayment(id){ editPayment(id, null, 'list'); }
+function openPaidInFull(id){ editPayment(id, null, 'list', 'full'); }
+function payBalanceText(){
+  const P=PAY_EDIT; if(!P) return '';
+  const wo=getWO(P.woId); if(!wo) return '';
+  const totEl=document.getElementById('payInvTotal'), amtEl=document.getElementById('payAmt');
+  const tot=totEl ? parseMoney(totEl.value) : null;
+  const amt=amtEl ? parseMoney(amtEl.value) : null;
+  const before=woPaidTotal(wo, P.id);
+  const isPay=P.type!=='reimb';
+  const after=Math.round((before+(isPay && amt>0 ? amt : 0))*100)/100;
+  const parts=[`Paid ${fmtMoney(before)}`];
+  if(tot>0) parts.push(`${fmtMoney(Math.max(0, Math.round((tot-after)*100)/100))} left${after!==before?' after this':''}`);
+  return parts.join(' &middot; ');
+}
+function payBalanceUpdate(){ const el=document.getElementById('payBal'); if(el) el.innerHTML=payBalanceText(); }
 /* A new payment is dated to the job's last scheduled work day, so it lands
    in the month the work was done. Never later than today. */
 function payDefaultDate(wo){
@@ -15061,21 +15101,26 @@ function fixSummaryPaymentDates(){
   saveDB(DB);
   if(n) toast(`${n} payment${n===1?'':'s'} moved to ${n===1?'its':'their'} job's scheduled month.`);
 }
-function editPayment(woId, id, back){
+function editPayment(woId, id, back, mode){
   const wo=getWO(woId);
-  if(!wo || !CURRENT_USER || !CURRENT_USER.isAdmin) return;
+  if(!wo || !CURRENT_USER) return;
   const p=id ? (wo.payments||[]).find(x=>x.id===id) : null;
-  PAY_EDIT={woId, id:p?p.id:null, back:back||null, type:p && p.type==='reimb' ? 'reimb' : 'pay'};
+  const full=mode==='full' && !p;
+  PAY_EDIT={woId, id:p?p.id:null, back:back||null, mode:full?'full':null, type:p && p.type==='reimb' ? 'reimb' : 'pay'};
+  const tot=Number(wo.invoiceTotal)||0;
+  const owed=full && tot>0 ? Math.max(0, Math.round((tot-woPaidTotal(wo))*100)/100) : 0;
   const root=document.getElementById('confirmRoot');
   root.innerHTML=`<div class="confirmBox"><div class="confirmCard moneyCard" role="dialog" aria-modal="true" aria-label="Payment">
-    <h3>${p?'Edit Payment':'Add Payment'}</h3>
+    <h3>${p?'Edit Payment':full?'Paid In Full':'Log Payment'}</h3>
     <div class="amtName">${esc((wo.customer||{}).name||'')} &middot; #${esc(woCode(wo))}</div>
-    <label class="amtField"><span>$</span><input id="payAmt" type="text" inputmode="decimal" autocomplete="off" value="${p?esc(Number(p.amount).toFixed(2)):''}" aria-label="Amount"></label>
+    <label class="moneyFld wide payInvTot"><span>Invoice Total</span><input id="payInvTotal" type="text" inputmode="decimal" autocomplete="off" value="${tot>0?esc(tot.toFixed(2)):''}" oninput="payBalanceUpdate()"></label>
+    <label class="amtField"><span>$</span><input id="payAmt" type="text" inputmode="decimal" autocomplete="off" value="${p?esc(Number(p.amount).toFixed(2)):owed>0?esc(owed.toFixed(2)):''}" aria-label="Amount" oninput="payBalanceUpdate()"></label>
+    <div class="payBal" id="payBal"></div>
     <div class="moneyGrid">
       <label class="moneyFld"><span>Date</span><input id="payDate" type="date" value="${esc(p?p.date:payDefaultDate(wo))}"></label>
       <label class="moneyFld"><span>Method</span><select id="payMethod">${PAY_METHODS.map(m=>`<option ${p&&p.method===m?'selected':(!p&&m==='Zelle'?'selected':'')}>${m}</option>`).join('')}</select></label>
     </div>
-    <div class="segSwitch moneySeg" role="group" aria-label="Type">
+    <div class="segSwitch moneySeg${full?' hidden':''}" role="group" aria-label="Type">
       <button type="button" id="payTypePay" class="${PAY_EDIT.type==='pay'?'on':''}" aria-pressed="${PAY_EDIT.type==='pay'}" onclick="setPayType('pay')">Payment</button>
       <button type="button" id="payTypeReimb" class="${PAY_EDIT.type==='reimb'?'on':''}" aria-pressed="${PAY_EDIT.type==='reimb'}" onclick="setPayType('reimb')">Reimbursement</button>
     </div>
@@ -15087,18 +15132,37 @@ function editPayment(woId, id, back){
     </div>
     ${p?`<button type="button" class="secRemove" onclick="deletePayment()">Delete Payment</button>`:''}
   </div></div>`;
+  payBalanceUpdate();
   setTimeout(()=>{ const i=document.getElementById('payAmt'); if(i && !(window.matchMedia && matchMedia('(pointer:coarse)').matches)) i.focus(); }, 60);
 }
 function setPayType(t){
   if(!PAY_EDIT) return;
   PAY_EDIT.type=t;
   ['pay','reimb'].forEach(k=>{ const b=document.getElementById(k==='pay'?'payTypePay':'payTypeReimb'); if(b){ b.classList.toggle('on', k===t); b.setAttribute('aria-pressed', String(k===t)); } });
+  payBalanceUpdate();
 }
 function closePayment(){ PAY_EDIT=null; const r=document.getElementById('confirmRoot'); if(r) r.innerHTML=''; }
+let PAY_FULL_NOW=false;
 function afterPayment(woId, back){
+  const wo=getWO(woId);
+  /* Paid up: a job waiting in Payments moves on to Job History. */
+  let moved=false;
+  if(wo && inPaymentsList(wo)){
+    const tot=Number(wo.invoiceTotal)||0;
+    if(PAY_FULL_NOW || (tot>0 && woPaidTotal(wo)>=tot-0.005)){
+      const before=stageNameOf(wo);
+      wo.movedToHistoryAt=Date.now();
+      addAdminLog(wo, 'Paid in full. Moved to Job History.');
+      logStageChange(wo, before, 'paid in full');
+      moved=true;
+    }
+  }
+  PAY_FULL_NOW=false;
   saveDB(DB);
   if(back==='sum' && document.getElementById('sumModal')) renderSummary();
-  else renderWorkOrderModal(woId);
+  else if(back==='list'){ renderTabCounts(); renderMain(); }
+  else { renderWorkOrderModal(woId); renderTabCounts(); renderMain(); }
+  if(moved) toast('Paid in full. Moved to Job History.');
 }
 function savePayment(){
   const P=PAY_EDIT; if(!P) return;
@@ -15106,8 +15170,24 @@ function savePayment(){
   const v=parseMoney(document.getElementById('payAmt').value);
   const date=document.getElementById('payDate').value;
   const err=t=>{ document.getElementById('payErr').textContent=t; };
-  if(v===null || isNaN(v) || !(v>0)) return err('Enter a dollar amount.');
+  const full=P.mode==='full';
+  const tv=parseMoney(document.getElementById('payInvTotal').value);
+  if(tv!==null && (isNaN(tv) || tv<0)) return err('Enter the invoice total as a dollar amount.');
+  if(!(full && v===null) && (v===null || isNaN(v) || !(v>0))) return err('Enter a dollar amount.');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err('Pick a date.');
+  const oldTot=Number(wo.invoiceTotal)||0;
+  if(tv!==null && tv!==oldTot){
+    if(tv>0){ wo.invoiceTotal=tv; addAdminLog(wo, `Invoice total ${oldTot>0?'changed to':'set to'} ${fmtMoney(tv)}.`); }
+    else { delete wo.invoiceTotal; addAdminLog(wo, 'Invoice total removed.'); }
+  } else if(tv===null && oldTot>0){ delete wo.invoiceTotal; addAdminLog(wo, 'Invoice total removed.'); }
+  if(full && v===null){
+    // Paid in full with no amount to log: the job just moves on.
+    const back=P.back;
+    closePayment();
+    PAY_FULL_NOW=true;
+    afterPayment(wo.id, back);
+    return;
+  }
   const rec={amount:v, date, method:document.getElementById('payMethod').value, type:P.type==='reimb'?'reimb':'pay',
     note:document.getElementById('payNote').value.trim()};
   if(!wo.payments) wo.payments=[];
@@ -15121,6 +15201,7 @@ function savePayment(){
   }
   const back=P.back;
   closePayment();
+  PAY_FULL_NOW=full;
   afterPayment(wo.id, back);
 }
 function deletePayment(){
@@ -19067,7 +19148,7 @@ const ADMIN_STAGE_GROUPS=[
   ['Scheduling',[['schedulejob','Schedule Job','st-green-bold',w=>inScheduleJobList(w)],['jobscheduled','Scheduled','st-green',w=>inJobScheduledList(w)],]],
   ['Ongoing',[['inprogress','Ongoing','st-green-lite',w=>inOngoingList(w)],['onsite','In Progress','st-onsite',w=>inOnSiteList(w)]]],
   ['Invoices',[['invoices','Build Invoice','st-blue-bold',w=>inBuildInvoiceList(w)],['sendinvoice','Send Invoice','st-blue-send',w=>inSendInvoiceList(w)]]],
-  ['Surveys',[['surveys','Surveys','st-blue',w=>inSurveysList(w)]]],
+  ['Payments',[['payments','Payments','st-blue',w=>inPaymentsList(w)]]],
   ['Job History',[['jobhistory','Job History','st-grey',w=>inJobHistoryList(w)]]]
 ];
 function adminStageLabel(target){
@@ -19136,7 +19217,7 @@ function adminSetStage(id, target){
     wo.presiteDone=true; wo.estimateDone=true; wo.estimateApproved=true; wo.estimateDeclined=false;
     wo.jobScheduled=true; wo.jobComplete=true; wo.invoiceDone=true; wo.movedToHistoryAt=null;
   }
-  if(target==='surveys'){
+  if(target==='payments'){
     wo.presiteDone=true; wo.estimateDone=true; wo.estimateApproved=true; wo.estimateDeclined=false;
     wo.jobScheduled=true; wo.jobComplete=true; wo.invoiceDone=true; wo.movedToHistoryAt=null;
   }
@@ -19178,31 +19259,6 @@ function clearNoteDraft(id){
    and follow-up date (the walkthrough supplies both) and turns Add Note into
    Start Pre-Site. Editing an existing note is left alone: that form is for
    correcting text already on the record, not for launching the tool. */
-/* The survey call script, shown whenever SURVEY is the note type so the caller
-   can read from it while typing their notes underneath. */
-function surveyScriptHTML(wo){
-  const first=s=>String(s||'').trim().split(/\s+/)[0]||'';
-  const cust=esc(first(wo && wo.customer && wo.customer.name)) || '[Customer]';
-  const me=esc(first(CURRENT_USER && CURRENT_USER.displayName)) || '[Name]';
-  const tag=(t,cls)=>`<span class="ssTag${cls?' '+cls:''}">${t}</span>`;
-  const dir=t=>`<span class="ssDir">${t}</span>`;
-  return `<div class="surveyScript">
-    <p>"Hi ${cust}, it’s ${me} with Good &amp; Handy. I just wanted to say thank you for having us out and make sure everything went well."</p>
-    <div class="ssBranch">
-      <p>${tag('Yes')}"Great, I’m glad to hear that. If you’d like to help us out, leaving us a recommendation on Nextdoor ${dir('[or a review on Yelp! Or a review on Google]')} is greatly appreciated. Even just a few words is a big help."</p>
-      <div class="ssBranch">
-        <p>${tag('After customer responds')}"Alright, and please keep us in mind if you or anyone you know needs help with any projects or work in the future, and once again, thank you for choosing Good &amp; Handy. I hope you have a great rest of your day!"</p>
-      </div>
-    </div>
-    <div class="ssBranch">
-      <p>${tag('No','no')}"Okay, I’m sorry to hear that. So ${dir('[repeat the issue back to them]')}, am I understanding correctly?"</p>
-      <div class="ssBranch">
-        <p>${tag('Yes')}"Alright. We want to make it right for you and make sure you’re satisfied."</p>
-        <p>${dir('Then, either tell them')} "I will follow up with the team for a resolution and give you a call back with an update as soon as I’m able." ${dir('or, if no additional information is needed, go ahead and schedule the follow up service.')}</p>
-      </div>
-    </div>
-  </div>`;
-}
 function noteTypeChanged(id){
   const sel=document.getElementById('noteType');
   if(!sel) return;
@@ -19213,8 +19269,6 @@ function noteTypeChanged(id){
   const ta=document.getElementById('noteText');
   const btn=document.getElementById('noteSubmitBtn');
   if(hint) hint.style.display = isPre ? 'block' : 'none';
-  const script=document.getElementById('noteSurveyScript');
-  if(script) script.style.display = sel.value==='SURVEY' ? 'block' : 'none';
   if(follow) follow.style.display = isPre ? 'none' : '';
   if(ta) ta.style.display = isPre ? 'none' : '';
   if(btn) btn.textContent = editing ? 'Save Edit' : (isPre ? 'Start Pre-Site' : 'Add Note');
@@ -19262,9 +19316,6 @@ function submitNote(id){
       wo.jobStarted=true;
       movedMsg='Job scheduled. Its first Whole Job day is here, so it moved to Ongoing.';
     }
-  } else if(type==='SURVEY' && inSurveysList(wo)){
-    wo.movedToHistoryAt=Date.now();
-    movedMsg = 'Moved to Job History.';
   }
   logStageChange(wo, stageBefore, type+' note added');
   saveDB(DB);
