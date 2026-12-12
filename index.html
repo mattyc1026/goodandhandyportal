@@ -4724,6 +4724,18 @@ html.dark .profLine{color:var(--ink);}
 .acctSec .subListHeader{margin-top:4px;}
 .acctSec + .acctSec .subListHeader{margin-top:22px;}
 .acctSig{margin-top:18px;}
+.sigPhoto{margin:-4px 0 14px;}
+.sigPhotoAdd{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;}
+.sigPhotoAdd .ic{width:1.2em;height:1.2em;flex:0 0 auto;}
+.sigPhotoPrev{padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);margin-bottom:10px;overflow:hidden;}
+.sigSizes{display:flex;gap:8px;margin-bottom:8px;}
+.sigSizes .btn{flex:1 1 0;min-width:0;padding:10px 4px;font-size:.9em;}
+.sigPhotoBtns{display:flex;flex-wrap:wrap;gap:0 24px;}
+.sigPhotoBtns .editLink{flex:0 0 auto;width:auto;white-space:nowrap;font-size:.85em;padding-left:0;padding-right:0;margin-right:0;}
+.sigPhotoBusy{color:var(--muted);font-weight:600;padding:6px 0;}
+.emSigImg{margin-top:6px;}
+.picker-dialog-bg{z-index:20000 !important;}
+.picker-dialog{z-index:20001 !important;}
 .cropArea{display:flex;flex-direction:column;align-items:center;gap:12px;margin:4px 0 14px;}
 .cropBox{position:relative;overflow:hidden;border-radius:14px;background:#111;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;}
 .cropBox img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;}
@@ -6082,7 +6094,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121212;
+var APP_BUILD=2026121213;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -7546,7 +7558,8 @@ function openAccount(section){
   if(!CURRENT_USER) return;
   closeProfileCard();
   const u=(DB.users||{})[CURRENT_USER.username]||{};
-  PROFILE_PHOTO=undefined;
+  PROFILE_PHOTO=undefined; SIG_IMG=undefined; SIG_SIZE=undefined; SIG_BUSY=false; SIG_ERR="";
+  if(!window.GH_TRAINING) driveLoadLibs().catch(()=>{});
   let authEmail=u.email||'';
   try{ const au=window.firebase && firebase.auth().currentUser; if(au && au.email) authEmail=au.email; }catch(e){}
   const profile=`
@@ -7574,6 +7587,7 @@ function openAccount(section){
     <div class="errMsg" id="ceErr"></div>
     <div class="btnRow"><button class="btn" id="ceBtn" onclick="submitChangeEmail()">Send Link</button></div>
     <div class="field acctSig"><label>Email Signature</label><textarea id="sigText" rows="4" maxlength="600">${esc(myEmailSig())}</textarea></div>
+    <div class="sigPhoto" id="sigPhoto">${sigPhotoInner()}</div>
     <div class="btnRow"><button class="btn" onclick="saveEmailSignature()">Save Signature</button></div>`;
   const pw=`
     <div class="field"><label>Current Password</label><input id="cpOld" type="password" autocomplete="current-password"></div>
@@ -7698,10 +7712,141 @@ function myEmailSig(){
 function saveEmailSignature(){
   const u=CURRENT_USER && (DB.users||{})[CURRENT_USER.username];
   if(!u) return;
+  if(SIG_BUSY){ toast('Still adding the photo.'); return; }
   const t=document.getElementById('sigText').value.replace(/\s+$/,'');
   if(t) u.emailSig=t; else delete u.emailSig;
+  if(SIG_IMG!==undefined){
+    const old=u.emailSigImg;
+    if(old && old.path && (!SIG_IMG || SIG_IMG.path!==old.path) && syncStorage){ try{ syncStorage.ref(old.path).delete().catch(()=>{}); }catch(e){} }
+    if(SIG_IMG) u.emailSigImg=SIG_IMG; else { delete u.emailSigImg; delete u.emailSigSize; }
+    SIG_IMG=undefined;
+  }
+  if(SIG_SIZE!==undefined){ if(u.emailSigImg) u.emailSigSize=SIG_SIZE; SIG_SIZE=undefined; }
   saveDB(DB);
-  toast(t ? 'Signature saved.' : 'Signature removed.');
+  toast((t || u.emailSigImg) ? 'Signature saved.' : 'Signature removed.');
+}
+/* ---- Signature photo ----
+   Picked from the person's own Google Drive, copied into the portal's file
+   storage so it shows for everyone who gets the email, and sized like Gmail's
+   Small, Medium and Large. */
+var DRIVE_PICKER_KEY='AIzaSyCCVwSQzYXmDAZDqJNhyTEW-jpQrlnj00o';
+var GOOGLE_PROJECT_NUM='496170951092';
+const SIG_SIZES=[['small','Small',120],['medium','Medium',200],['large','Large',300]];
+var SIG_IMG, SIG_SIZE, SIG_BUSY=false, SIG_ERR='', DRV_TOK=null, DRV_TC=null;
+function mySigImg(){
+  const u=CURRENT_USER && (DB.users||{})[CURRENT_USER.username];
+  return u && u.emailSigImg && u.emailSigImg.url ? {img:u.emailSigImg, size:u.emailSigSize||'medium'} : null;
+}
+function sigImgHTML(img, size){
+  const w=(SIG_SIZES.find(x=>x[0]===size)||SIG_SIZES[1])[2];
+  const h=img.w && img.h ? Math.round(w*img.h/img.w) : 0;
+  return `<img src="${esc(img.url)}" width="${w}"${h?` height="${h}"`:''} alt="" style="display:block;width:${w}px;max-width:100%;height:auto;border:0;">`;
+}
+function sigPhotoInner(){
+  const u=(CURRENT_USER && (DB.users||{})[CURRENT_USER.username])||{};
+  const img=SIG_IMG!==undefined ? SIG_IMG : (u.emailSigImg||null);
+  const size=SIG_SIZE||u.emailSigSize||'medium';
+  const err=SIG_ERR ? `<div class="errMsg">${esc(SIG_ERR)}</div>` : '';
+  if(SIG_BUSY) return `<div class="sigPhotoBusy">Adding photo…</div>`;
+  if(!img) return `<button type="button" class="btn secondary sigPhotoAdd" onclick="sigPickDrive()">${icon('image')}<span>Add Photo from Google Drive</span></button>${err}`;
+  return `<div class="sigPhotoPrev">${sigImgHTML(img,size)}</div>
+    <div class="sigSizes" role="group" aria-label="Photo size">${SIG_SIZES.map(([k,l])=>`<button type="button" class="btn${k===size?'':' secondary'}" aria-pressed="${k===size}" onclick="sigSetSize('${k}')">${l}</button>`).join('')}</div>
+    <div class="sigPhotoBtns"><button type="button" class="editLink" onclick="sigPickDrive()">Change Photo</button><button type="button" class="editLink" onclick="sigRemovePhoto()">Remove Photo</button></div>${err}`;
+}
+function sigRender(){ const el=document.getElementById('sigPhoto'); if(el) el.innerHTML=sigPhotoInner(); }
+function sigSetSize(k){ SIG_SIZE=k; sigRender(); }
+function sigRemovePhoto(){ SIG_IMG=null; SIG_SIZE=undefined; SIG_ERR=''; sigRender(); }
+function driveLoadLibs(){
+  if(driveLoadLibs.p) return driveLoadLibs.p;
+  const picker=new Promise((res,rej)=>{
+    const fail=()=>{ driveLoadLibs.p=null; rej(new Error('Could not reach Google.')); };
+    const go=()=>gapi.load('picker', {callback:res, onerror:fail, timeout:15000, ontimeout:fail});
+    if(window.gapi && gapi.load) return go();
+    const s=document.createElement('script');
+    s.src='https://apis.google.com/js/api.js'; s.async=true;
+    s.onload=go; s.onerror=fail;
+    document.head.appendChild(s);
+  });
+  driveLoadLibs.p=Promise.all([gmailLoadGis(), picker]);
+  driveLoadLibs.p.catch(()=>{ driveLoadLibs.p=null; });
+  return driveLoadLibs.p;
+}
+/* Must run straight from a tap: Google only opens its sign-in window then. */
+function sigPickDrive(){
+  SIG_ERR='';
+  if(!(window.google && google.accounts && google.accounts.oauth2 && google.picker)){
+    toast('Connecting to Google…');
+    driveLoadLibs().then(()=>toast('Connected. Tap again to choose a photo.')).catch(e=>{ SIG_ERR=e.message; sigRender(); });
+    return;
+  }
+  if(DRV_TOK && DRV_TOK.exp>Date.now()+60000){ sigShowPicker(); return; }
+  if(!DRV_TC) DRV_TC=google.accounts.oauth2.initTokenClient({
+    client_id:GMAIL_CLIENT_ID,
+    scope:'https://www.googleapis.com/auth/drive.file',
+    callback:(r)=>{
+      if(!r || r.error){ if(r && !/access_denied/i.test(r.error)){ SIG_ERR='Google Drive did not connect: '+(r.error_description||r.error); sigRender(); } return; }
+      DRV_TOK={t:r.access_token, exp:Date.now()+(Number(r.expires_in)||3600)*1000};
+      sigShowPicker();
+    },
+    error_callback:(e)=>{ const why=e && (e.message||e.type)||''; if(!/popup_closed/i.test(why)){ SIG_ERR='Google Drive did not connect: '+why; sigRender(); } }
+  });
+  DRV_TC.requestAccessToken({prompt:''});
+}
+function sigShowPicker(){
+  const view=new google.picker.DocsView(google.picker.ViewId.DOCS_IMAGES).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(google.picker.DocsViewMode.GRID);
+  const b=new google.picker.PickerBuilder()
+    .addView(view)
+    .setOAuthToken(DRV_TOK.t)
+    .setAppId(GOOGLE_PROJECT_NUM)
+    .setTitle('Choose a photo')
+    .setOrigin(location.origin)
+    .setCallback(sigPicked);
+  if(DRIVE_PICKER_KEY) b.setDeveloperKey(DRIVE_PICKER_KEY);
+  if(window.innerWidth<1051) b.setSize(Math.max(320,window.innerWidth-16), Math.max(360,window.innerHeight-40));
+  b.build().setVisible(true);
+}
+async function sigPicked(data){
+  if(!data || data.action!==google.picker.Action.PICKED || !(data.docs||[]).length) return;
+  const d=data.docs[0];
+  if(!syncStorage){ SIG_ERR='Uploads are unavailable.'; sigRender(); return; }
+  SIG_BUSY=true; SIG_ERR=''; sigRender();
+  try{
+    const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(d.id)+'?alt=media', {headers:{Authorization:'Bearer '+DRV_TOK.t}});
+    if(!r.ok) throw new Error('drive');
+    const blob=await r.blob();
+    const out=await sigShrink(blob, d.mimeType||blob.type);
+    const path=`docs/signatures/${CURRENT_USER.username}_${Date.now()}.${out.ext}`;
+    const task=syncStorage.ref(path).put(out.blob, {contentType:out.type, cacheControl:'public, max-age=31536000'});
+    const snap=await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error('No response from Firebase after 30 seconds.')), 30000);
+      task.on('state_changed', null, e=>{ clearTimeout(timer); reject(e); }, ()=>{ clearTimeout(timer); resolve(task.snapshot); });
+    });
+    const url=await snap.ref.getDownloadURL();
+    if(SIG_IMG && SIG_IMG.path && SIG_IMG.path!==((mySigImg()||{}).img||{}).path){ try{ syncStorage.ref(SIG_IMG.path).delete().catch(()=>{}); }catch(e){} }
+    SIG_IMG={url, w:out.w, h:out.h, path};
+  }catch(e){
+    SIG_ERR=e && e.message==='drive' ? "Couldn't open that photo from Google Drive." : e && e.message==='image' ? "That file couldn't be read as a photo." : (e && e.message) || "Couldn't add that photo.";
+  }
+  SIG_BUSY=false; sigRender();
+}
+/* Kept to 600 pixels wide at most (twice Large, so it stays sharp on phones). */
+function sigShrink(blob, type){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(blob), im=new Image();
+    im.onload=()=>{
+      URL.revokeObjectURL(u);
+      const k=Math.min(1, 600/(im.naturalWidth||600));
+      const w=Math.max(1,Math.round(im.naturalWidth*k)), h=Math.max(1,Math.round(im.naturalHeight*k));
+      const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+      const png=/png|gif|webp|svg/i.test(type||'');
+      const ctx=cv.getContext('2d');
+      if(!png){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); }
+      ctx.drawImage(im,0,0,w,h);
+      cv.toBlob(b=>{ if(!b) return rej(new Error('image')); res({blob:b, w, h, type:png?'image/png':'image/jpeg', ext:png?'png':'jpg'}); }, png?'image/png':'image/jpeg', .9);
+    };
+    im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('image')); };
+    im.src=u;
+  });
 }
 /* ---- Change email ----
    Firebase sends a link to the new address; the change happens when that
@@ -16520,8 +16665,8 @@ async function emCompose(o){
 function emComposeHTML(){
   const c=EM.compose;
   const field=(k,label,type)=>`<label class="emField"><span>${label}</span><input type="${type||'text'}" id="em${k[0].toUpperCase()+k.slice(1)}" value="${esc(c[k])}" ${type==='email'?'multiple autocomplete="email"':''} oninput="emSet('${k}',this.value)"></label>`;
-  const mine=myEmailSig();
-  const sig=(mine||EM_SIG) ? `<div class="emSig">${mine?`<div>${emTextToHtml(mine)}</div>`:''}${EM_SIG?(mine?'<br>':'')+EM_SIG:''}</div>` : '';
+  const mine=myEmailSig(), si=mySigImg();
+  const sig=(mine||si||EM_SIG) ? `<div class="emSig">${mine?`<div>${emTextToHtml(mine)}</div>`:''}${si?`<div class="emSigImg">${sigImgHTML(si.img,si.size)}</div>`:''}${EM_SIG?((mine||si)?'<br>':'')+EM_SIG:''}</div>` : '';
   return `<div class="emCompose">
     <div class="emFields">
       <div class="emToRow">${field('to','To','email')}${c.showCc?'':`<button type="button" class="editLink" onclick="EM.compose.showCc=true;renderEmail()">Cc / Bcc</button>`}</div>
@@ -16638,8 +16783,8 @@ function emHeaderWord(s){ return /^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${utf
 function emWrap76(b){ return String(b).replace(/(.{76})/g,'$1\r\n'); }
 function emBuildRaw(c){
   const B=()=> 'gh'+Math.random().toString(36).slice(2)+Date.now().toString(36);
-  const mySig=myEmailSig();
-  const html=`<div>${emTextToHtml(c.body)}</div>${mySig?`<br><div>${emTextToHtml(mySig)}</div>`:''}${EM_SIG?`<br><div>${EM_SIG}</div>`:''}${c.quote?`<br>${c.quote}`:''}`;
+  const mySig=myEmailSig(), si=mySigImg();
+  const html=`<div>${emTextToHtml(c.body)}</div>${mySig?`<br><div>${emTextToHtml(mySig)}</div>`:''}${si?`${mySig?'':'<br>'}<div style="margin-top:6px;">${sigImgHTML(si.img,si.size)}</div>`:''}${EM_SIG?`<br><div>${EM_SIG}</div>`:''}${c.quote?`<br>${c.quote}`:''}`;
   const text=[c.body, mySig?'\n'+mySig:'', EM_SIG?'\n-- \n'+emHtmlToText(EM_SIG):'', c.quote?'\n'+emHtmlToText(c.quote):''].join('\n');
   const head=[];
   if(c.to) head.push('To: '+c.to);
