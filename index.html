@@ -21,7 +21,7 @@
   window.GH_PRIVATE = q.get('private')==='1';
   var PFX = window.GH_PRIVATE ? 'ghtp_' : 'ghtrain_';
   document.documentElement.classList.add('training');
-  var SHARED={gh_text_scale:1, gh_dark_mode:1, gh_high_contrast:1, gh_portal_sync_cfg:1, gh_wo_sort:1, gh_field_mode:1, gh_rolodex:1};
+  var SHARED={gh_text_scale:1, gh_dark_mode:1, gh_high_contrast:1, gh_portal_sync_cfg:1, gh_wo_sort:1, gh_field_mode:1};
   var P=Storage.prototype, g=P.getItem, st=P.setItem, rm=P.removeItem;
   function map(k){ k=String(k); return (k.indexOf('gh_')===0 && !SHARED[k]) ? PFX+k.slice(3) : k; }
   if(window.GH_PRIVATE && q.get('fresh')){
@@ -148,7 +148,6 @@
   --sh-2:0 2px 4px rgba(15,38,71,.06), 0 6px 16px rgba(15,38,71,.08);
   --sh-3:0 8px 20px rgba(15,38,71,.10), 0 20px 48px rgba(15,38,71,.14);
   --sh-4:0 24px 70px rgba(6,17,35,.42);
-  --f-display:'DM Serif Display',Georgia,'Times New Roman',serif;
   --f-body:'DM Sans','Segoe UI',system-ui,-apple-system,sans-serif;
   --f-data:'DM Mono','SFMono-Regular',ui-monospace,Menlo,Consolas,monospace;
   /* Base font size for the adjustable text-size control on wide screens.
@@ -358,7 +357,7 @@ html.hc body{background:var(--hc-bg);}
 /* High contrast keeps the status spine, it just makes it heavier, along with
    the surrounding border. Setting only the individual sides leaves the left
    rail intact; a `border-width` shorthand here would flatten it. */
-html.hc .woRow{border-top-width:2px;border-right-width:2px;border-bottom-width:2px;border-left-width:8px;}
+html.hc .woRow{border-top-width:2px;border-right-width:2px;border-bottom-width:2px;}
 html.hc .woRow.st-red-bold,html.hc .woRow.st-yellow-bold,html.hc .woRow.st-green-bold,html.hc .woRow.st-blue-bold,
 html.hc .woRow.st-yellow-send,
 html.hc .woRow.st-blue-send{
@@ -439,8 +438,7 @@ html.hc .loginCard{border:2px solid var(--hc-fg);}
   box-shadow:0 0 0 3px rgba(232,121,26,.16);
 }
 .btn{
-  background:var(--orange);color:#fff;border:none;padding:13px 22px;
-  border-radius:var(--radius-sm);font-weight:700;font-size:1em;min-height:44px;
+  background:var(--orange);color:#fff;border:none;padding:13px 22px;font-weight:700;font-size:1em;min-height:44px;
   font-family:inherit;letter-spacing:.01em;
   box-shadow:0 1px 2px rgba(15,38,71,.12);
   transition:background .15s,transform .1s,box-shadow .15s;
@@ -461,25 +459,21 @@ html.hc .loginCard{border:2px solid var(--hc-fg);}
 /* ---- APP SHELL ---- */
 #appScreen{min-height:100vh;}
 header.top{
-  background:linear-gradient(180deg,#14315b,var(--navy));
   color:#fff;padding:13px 26px;display:flex;align-items:center;justify-content:space-between;
-  box-shadow:0 1px 0 rgba(255,255,255,.06) inset, var(--sh-2);
   position:sticky;top:0;z-index:50;
 }
 html.hc header.top{background:#000;color:#fff;}
 .globalSearchBar{
-  background:var(--paper);border-bottom:1px solid var(--line);
   padding:11px 26px;display:flex;gap:10px;align-items:center;
 }
 .globalSearchBar input{
   flex:1;max-width:480px;padding:10px 14px;border-radius:var(--radius-sm);
   border:1.5px solid var(--line);font-size:.92em;font-family:inherit;
-  box-sizing:border-box;background:var(--cream);color:var(--ink);
+  box-sizing:border-box;
   transition:border-color .15s,box-shadow .15s,background .15s;
 }
 .globalSearchBar input:focus{
-  outline:none;background:var(--paper);border-color:var(--orange);
-  box-shadow:0 0 0 3px rgba(232,121,26,.14);
+  outline:none;
 }
 .globalSearchBar{justify-content:flex-end;}
 .gsField{position:relative;flex:1;max-width:340px;display:flex;align-items:center;}
@@ -493,7 +487,7 @@ header.top .brand span{color:var(--orange);}
 html.training .practicePill{display:inline-block;background:var(--redb);color:#fff;font-size:.66em;padding:3px 9px;border-radius:20px;font-weight:700;letter-spacing:.1em;}
 html.training #dashToggle,html.training #dashPanel,html.training #dashBackdrop,
 html.training .logoutBtn,html.training .logoutRow,html.training #syncPill,html.training #pwNudge,
-html.training .settingsRow:has(#changePwBtn){display:none !important;}
+html.training #changePwBtn{display:none !important;}
 html.training #feedRow,html.training #approvalsRow,html.training #backupRow,html.training #summaryRow,html.training #errorLogRow,html.training #reqNudge{display:none !important;}
 /* The practice copy never moves sideways inside its frame: there is no
    dashboard panel here, and nothing may push the page wider than the frame. */
@@ -505,15 +499,11 @@ html.training #appScreen{margin-left:0 !important;}
 html.training,html.training body{overscroll-behavior:none;}
 html.training .overlay{overscroll-behavior:contain;}
 html.training:has(#modalRoot .overlay){overflow:hidden;}
-.adminPill{
-  background:var(--orange);color:#fff;font-size:.66em;padding:3px 9px;border-radius:20px;
-  font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-}
+
 /* the ADMIN badge is the admin menu's button */
-.userBadge button.adminBtn.settingsBtn{border:0;cursor:pointer;font-family:inherit;position:relative;min-width:0;min-height:26px;padding:3px 10px;border-radius:20px;
-  background:var(--orange);color:#fff;font-size:.66em;line-height:1.4;}
-.userBadge button.adminBtn.settingsBtn:hover{filter:brightness(1.08);background:var(--orange);}
-.userBadge button.adminBtn.settingsBtn.hidden{display:none;}
+
+
+
 /* ---- reimbursements ---- */
 .rbHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 8px;font-weight:800;color:var(--navy);}
 .rbHead:first-child{margin-top:0;}
@@ -584,7 +574,7 @@ html.training:has(#modalRoot .overlay){overflow:hidden;}
 .rpeCard .btnRow .btn:disabled{opacity:.55;}
 .prPages{padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px;}
 .prPage{width:100%;max-width:760px;box-sizing:border-box;background:#fff;color:#111;padding:36px 40px;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.25);font-family:var(--f-body, system-ui, sans-serif);}
-.prPage h1{font-family:var(--f-display);font-weight:400;font-size:28px;margin:0 0 4px;color:#0f2647;}
+.prPage h1{font-size:28px;margin:0 0 4px;color:#0f2647;}
 .prSub{color:#555;font-size:13px;margin-bottom:22px;}
 .prJob{font-weight:800;font-size:17px;color:#0f2647;}
 .prAddr{color:#555;font-size:13px;margin-top:2px;}
@@ -624,7 +614,7 @@ html.training:has(#modalRoot .overlay){overflow:hidden;}
   html.prOpen .prHead.small + .prPic{max-height:185mm;}
   html.prOpen .prTable tr{break-inside:avoid;}
 }
-button.adminBtn[aria-expanded="true"]{box-shadow:0 0 0 3px rgba(255,255,255,.35);}
+
 .admDot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--orange);}
 .admCount{display:inline-block;margin-left:6px;min-width:1.6em;padding:0 6px;border-radius:999px;background:var(--orange);color:#fff;font-size:.82em;text-align:center;font-weight:700;}
 .logoutBtn{
@@ -641,13 +631,9 @@ button.adminBtn[aria-expanded="true"]{box-shadow:0 0 0 3px rgba(255,255,255,.35)
   font-size:1.15em;line-height:1;transition:background .15s;
 }
 .settingsBtn:hover{background:rgba(255,255,255,.18);}
-.hdrIcon{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:40px;min-height:40px;padding:0;border-radius:50%;cursor:pointer;
-  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;
-}
-.hdrIcon .ic{width:20px;height:20px;}
-.hdrIcon:hover{background:rgba(255,255,255,.18);}
+
+
+
 .settingsMenu .logoutRow{border-top:1px solid var(--line);margin-top:4px;padding-top:12px;}
 .settingsMenu .logoutBtn{width:100%;min-height:42px;background:transparent;color:var(--redb);border:1px solid var(--line);font-weight:700;cursor:pointer;}
 .settingsMenu .logoutBtn:hover{background:var(--red);border-color:var(--redb);}
@@ -662,8 +648,7 @@ html.hc .settingsMenu .logoutBtn{color:var(--hc-fg);border-color:var(--hc-fg);}
   stroke-linejoin:round;stroke-linecap:round;
   pointer-events:none;
 }
-.settingsMenu{
-  display:none;position:absolute;top:calc(100% + 10px);right:0;
+.settingsMenu{position:absolute;top:calc(100% + 10px);right:0;
   background:var(--paper);color:var(--ink);border:1px solid var(--line);
   border-radius:var(--radius);box-shadow:var(--sh-3);
   padding:8px;min-width:200px;z-index:200;
@@ -687,7 +672,7 @@ html.hc .settingsMenu .logoutBtn{color:var(--hc-fg);border-color:var(--hc-fg);}
 
 .tabsBarWrap{position:sticky;top:0;z-index:49;}
 
-nav.tabs{display:flex;background:var(--navy2);padding:0 20px;gap:2px;overflow-x:auto;}
+nav.tabs{display:flex;padding:0 20px;gap:2px;overflow-x:auto;}
 /* Tabs sit in the middle; the auto margins still let a too-narrow window scroll from the first tab. */
 nav.tabs > :first-child{margin-left:auto;}
 nav.tabs > :last-child{margin-right:auto;}
@@ -695,12 +680,11 @@ nav.tabs button{
   background:transparent;border:none;color:rgba(255,255,255,.62);
   padding:14px 20px;font-size:.9em;font-weight:600;font-family:inherit;
   border-bottom:3px solid transparent;white-space:nowrap;
-  transition:color .15s,background .15s,border-color .15s;
 }
 nav.tabs button:hover{color:#fff;background:rgba(255,255,255,.06);}
-nav.tabs button.active{color:#fff;border-bottom-color:var(--orange);background:rgba(255,255,255,.08);}
+nav.tabs button.active{color:#fff;background:rgba(255,255,255,.08);}
 nav.tabs button .count{
-  background:rgba(255,255,255,.16);border-radius:20px;padding:2px 8px;margin-left:7px;
+  background:rgba(255,255,255,.16);border-radius:20px;padding:2px 8px;
   font-size:.8em;font-family:var(--f-data);font-weight:500;
 }
 nav.tabs button.active .count{background:var(--orange);color:#fff;}
@@ -737,29 +721,28 @@ main{padding:26px 30px;max-width:1300px;margin:0 auto;}
    "waiting on me" reads at a glance against "waiting on someone else", without
    washing the whole card in colour and drowning the text. */
 .woRow{
-  background:var(--paper);border:1px solid var(--line);
-  border-left:5px solid var(--line);border-radius:var(--radius);
+  background:var(--paper);
   padding:15px 18px;margin-bottom:10px;display:flex;justify-content:space-between;
-  align-items:center;cursor:pointer;box-shadow:var(--sh-1);
+  align-items:center;cursor:pointer;
   transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease;
 }
-.woRow:hover{box-shadow:var(--sh-2);transform:translateY(-2px);}
+
 /* Stage colours here are the spine and border only. The tint across the card
    is handled by the stage meter further down, which sizes the wash by how far
    along the job is rather than giving every stage the same width. */
 .woRow.st-red{border-left-color:var(--s-ps-b);}
 .woRow.st-red-lite{border-left-color:var(--s-pc-b);}
-.woRow.st-red-bold{border-color:var(--s-pi-b);border-left-color:var(--s-pi-b);border-left-width:8px;}
+.woRow.st-red-bold{border-left-color:var(--s-pi-b);border-left-width:8px;}
 .woRow.st-yellow{border-left-color:var(--s-pa-b);}
-.woRow.st-yellow-bold{border-color:var(--s-be-b);border-left-color:var(--s-be-b);border-left-width:8px;}
-.woRow.st-yellow-send{border-color:var(--s-se-b);border-left-color:var(--s-se-b);border-left-width:8px;}
+.woRow.st-yellow-bold{border-left-color:var(--s-be-b);border-left-width:8px;}
+.woRow.st-yellow-send{border-left-color:var(--s-se-b);border-left-width:8px;}
 .woRow.st-green{border-left-color:var(--s-js-b);}
 .woRow.st-green-lite{border-left-color:var(--s-ip-b);}
 .woRow.st-onsite{border-left-color:var(--s-on-b);}
-.woRow.st-green-bold{border-color:var(--s-sj-b);border-left-color:var(--s-sj-b);border-left-width:8px;}
+.woRow.st-green-bold{border-left-color:var(--s-sj-b);border-left-width:8px;}
 .woRow.st-blue{border-left-color:var(--s-sv-b);}
-.woRow.st-blue-bold{border-color:var(--s-bi-b);border-left-color:var(--s-bi-b);border-left-width:8px;}
-.woRow.st-blue-send{border-color:var(--s-si-b);border-left-color:var(--s-si-b);border-left-width:8px;}
+.woRow.st-blue-bold{border-left-color:var(--s-bi-b);border-left-width:8px;}
+.woRow.st-blue-send{border-left-color:var(--s-si-b);border-left-width:8px;}
 .woRow.st-grey{border-left-color:var(--greyb);}
 /* The bold tints are saturated enough that the default muted grey loses
    contrast against them, darken the supporting text on those rows so a
@@ -779,16 +762,16 @@ main{padding:26px 30px;max-width:1300px;margin:0 auto;}
 .woRow.st-blue-send .followupBadge{
   background:rgba(255,255,255,.85);
 }
-.woRow .woMain{display:flex;flex-direction:column;gap:3px;}
-.woRow .woName{font-weight:700;color:var(--navy);font-size:1.02em;letter-spacing:-.01em;}
-.woRow .woSub{font-size:.8em;color:var(--muted);}
-.woRow .woMeta{display:flex;align-items:center;gap:16px;font-size:.78em;color:var(--muted);row-gap:10px;flex-wrap:wrap;}
+.woRow .woMain{display:flex;flex-direction:column;}
+
+.woRow .woSub{color:var(--muted);}
+.woRow .woMeta{display:flex;font-size:.78em;color:var(--muted);row-gap:10px;flex-wrap:wrap;}
 /* Status pills follow the same bold/transparent logic as the row spine:
    a SOLID pill is a stage still waiting on you, an OUTLINED pill is a stage
    already actioned and now in flight. Same hue, so the pill and the rail
    always agree about where the job sits. */
 .tag{
-  padding:3px 11px;border-radius:20px;font-size:.7em;font-weight:700;
+  padding:3px 11px;
   letter-spacing:.07em;white-space:nowrap;text-transform:uppercase;
   border:1.5px solid transparent;
 }
@@ -814,19 +797,16 @@ html.hc .tag.on-site{color:var(--hc-bg);}
 .tag.visit{background:var(--orange);color:#fff;}
 html.hc .tag.pending,html.hc .tag.build-est,html.hc .tag.send-est,html.hc .tag.go,html.hc .tag.build-inv,html.hc .tag.send-inv,html.hc .tag.visit,html.hc .tag.sched,html.hc .tag.presite-done,html.hc .tag.awaiting-approval,html.hc .tag.job-sched,html.hc .tag.in-prog,html.hc .tag.payment{color:var(--hc-bg);}
 .emptyState{
-  text-align:center;padding:64px 24px;color:var(--muted);
-  background:var(--paper);border:1px dashed var(--line);border-radius:var(--radius);
+  text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);
 }
 /* Separates Follow-Up Due from All Work Orders: extra room with a faint line. */
 .subDivider{border:0;border-top:1px solid color-mix(in srgb,var(--muted) 40%,transparent);margin:34px 2px 10px;}
 html.hc .subDivider{border-top-color:var(--line);}
-.subListHeader{
-  margin:26px 2px 12px;font-size:.76em;color:var(--navy);display:flex;align-items:center;gap:10px;
+.subListHeader{display:flex;align-items:center;gap:10px;
   border-bottom:1px solid var(--line);padding-bottom:8px;
-  text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-family:var(--f-body);
+  text-transform:uppercase;letter-spacing:.1em;font-family:var(--f-body);
 }
-.subListHeader .count{
-  background:var(--navy);color:#fff;border-radius:999px;font-size:.9em;padding:2px 9px;
+.subListHeader .count{border-radius:999px;font-size:.9em;padding:2px 9px;
   font-family:var(--f-data);font-weight:500;letter-spacing:0;
 }
 input[type="checkbox"]{width:19px;height:19px;cursor:pointer;accent-color:var(--orange);}
@@ -842,7 +822,7 @@ input[type="checkbox"]{width:19px;height:19px;cursor:pointer;accent-color:var(--
 .cardActs .actRow{justify-content:flex-end;}
 .cardActs .actBtn{min-width:96px;}
 .cardActs.withCheck .actRow{display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:8px;}
-.cardActs.withCheck .ciBtn,.cardActs.withCheck .actBtn{min-width:0;margin:0;box-shadow:var(--sh-1);}
+.cardActs.withCheck .ciBtn,.cardActs.withCheck .actBtn{min-width:0;margin:0;}
 .actSlot{display:block;min-width:0;}
 /* Send Invoice options */
 .sendOpts{display:flex;flex-direction:column;gap:10px;}
@@ -858,9 +838,9 @@ input[type="checkbox"]{width:19px;height:19px;cursor:pointer;accent-color:var(--
 .actBtn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
   font-family:inherit;font-size:.82em;font-weight:700;letter-spacing:.02em;
-  padding:8px 15px;min-height:36px;border-radius:var(--radius-sm);
+  padding:8px 15px;min-height:36px;
   border:1.5px solid var(--line);background:var(--paper);color:var(--navy);
-  cursor:pointer;box-sizing:border-box;box-shadow:var(--sh-1);
+  cursor:pointer;box-sizing:border-box;
 }
 .actBtn .ic{width:15px;height:15px;flex:0 0 auto;}
 .actBtn:hover{border-color:var(--navy);}
@@ -901,15 +881,11 @@ html.hc .actBtn.solid{background:var(--hc-fg);color:var(--hc-bg);}
 .docsTab input[type="file"]:disabled{opacity:.55;cursor:progress;border-style:solid;}
 html.hc .docsTab input[type="file"]{border-color:var(--hc-fg);background:var(--hc-bg);color:var(--hc-fg);}
 html.hc .docsTab input[type="file"]::file-selector-button{background:var(--hc-fg);color:var(--hc-bg);}
-.docRow{
-  display:flex;justify-content:space-between;align-items:center;gap:14px;
-  background:var(--cream);border:1px solid var(--line);border-radius:var(--radius-sm);
-  padding:14px 16px;margin-bottom:12px;flex-wrap:wrap;
-}
-.docInfo{display:flex;flex-direction:column;gap:2px;min-width:0;}
-.docName{font-weight:600;color:var(--navy);word-break:break-word;}
-.docActions{display:flex;gap:12px;flex-wrap:wrap;}
-.docActions .btn{padding:9px 16px;font-size:.88em;min-height:40px;}
+
+
+
+
+
 .woTitleRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
 .woTitleRow h2{margin:0;}
 /* Phones and tablets: the title takes its own line, then Create New Work Order
@@ -1052,11 +1028,7 @@ html.hc .telLink{color:var(--orange);border-bottom:2px solid var(--orange);font-
 }
 .docTagSel option{color:var(--ink);background:var(--paper);}
 html.hc .docTagPick{background:var(--hc-bg);color:var(--hc-fg);border-color:var(--hc-fg);}
-.docTagPill{
-  display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;
-  font-size:.72em;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
-  vertical-align:middle;border:1px solid transparent;white-space:nowrap;
-}
+
 .dt-pre-site{background:#e4eef0;color:#1f5560;border-color:#c2dbe0;}
 .dt-before{background:#e7eefb;color:#20416f;border-color:#c3d5f2;}
 .dt-during{background:#fdf0dd;color:#7a4c07;border-color:#f2dcb6;}
@@ -1080,8 +1052,8 @@ html.hc .docTagPick{background:var(--hc-bg);color:var(--hc-fg);border-color:var(
 .docTagChipN{opacity:.65;margin-left:3px;font-weight:600;}
 
 /* ---- document scanner ---- */
-.docScanBtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
-.docScanBtns .btn{display:inline-flex;align-items:center;}
+
+
 #scanOverlay{position:fixed;inset:0;z-index:3000;background:#0b111c;color:#fff;display:flex;flex-direction:column;}
 #scanBody{display:flex;flex-direction:column;flex:1;min-height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
 .scHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;}
@@ -1137,12 +1109,7 @@ html.prOpen #toastStack{z-index:100001;}
 .priorMain{min-width:0;}
 .priorTitle{font-weight:700;overflow-wrap:anywhere;}
 .priorCode{font-weight:600;color:var(--muted);opacity:.7;margin-left:4px;}
-.priorWhy{
-  display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;
-  background:var(--line-soft);border:1px solid var(--line);color:var(--muted);
-  font-size:.7em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-  vertical-align:middle;white-space:nowrap;
-}
+
 
 /* margin-left:auto rather than relying on the header's space-between. In field
    mode the customer block is empty, so the tabs were the only child and
@@ -1150,15 +1117,13 @@ html.prOpen #toastStack{z-index:100001;}
    tab row started at the left margin too. Pushing from the element itself
    right-aligns it in every one of those cases. */
 .headerActionsWrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;}
-.headerTabs{display:flex;gap:3px;justify-content:flex-end;}
-.headerTabs button{
-  background:var(--cream);border:1px solid var(--line);border-bottom:none;color:var(--muted);
-  font-weight:700;font-size:.74em;padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;
+.headerTabs{display:flex;justify-content:flex-end;}
+.headerTabs button{border-bottom:none;font-size:.74em;cursor:pointer;
   position:relative;top:1px;min-height:36px;font-family:inherit;
   text-transform:uppercase;letter-spacing:.07em;transition:background .15s,color .15s;
 }
-.headerTabs button:hover{background:var(--line-soft);color:var(--navy);}
-.headerTabs button.active{background:var(--paper);color:var(--orange);border-color:var(--line);}
+
+.headerTabs button.active{border-color:var(--line);}
 .closeX{background:transparent;border:none;font-size:1.5em;color:var(--muted);min-width:40px;min-height:40px;border-radius:var(--radius-sm);transition:background .15s,color .15s;}
 .closeX:hover{background:var(--cream);color:var(--navy);}
 .modalBody{padding:22px 24px;overflow-x:hidden;}
@@ -1191,8 +1156,7 @@ html.dark .addrSuggestAttr{color:#c4c4c4;}
    from and would just float a stray rule at the top of the card. */
 .custPanel > .schedSection:first-child{margin-top:0;border-top:none;padding-top:0;}
 .schedSubHeader{font-size:.68em;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;margin:12px 0 6px;}
-.schedRow{
-  display:flex;justify-content:space-between;align-items:flex-start;gap:8px;
+.schedRow{justify-content:space-between;gap:8px;
   background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--orange);
   border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:7px;font-size:.88em;
   box-shadow:var(--sh-1);
@@ -1418,9 +1382,9 @@ html.dark .hoChip.on{color:#111827;}
 .cvAddRow{display:flex;gap:8px;flex-wrap:wrap;}
 .cvAddRow .cvAddJob{flex:1 1 auto;}
 .cvAddJob.off{color:var(--off-biz);border-color:color-mix(in srgb,var(--off-biz) 55%,transparent);background:color-mix(in srgb,var(--off-biz) 7%,transparent);}
-.cvOffChip{display:block;font-size:.62em;font-weight:800;line-height:1.25;padding:1px 4px;border-radius:4px;color:var(--pc);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--pc) 16%,transparent) 0 4px,color-mix(in srgb,var(--pc) 7%,transparent) 4px 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+.cvOffChip{display:block;font-size:.62em;font-weight:800;line-height:1.25;padding:1px 4px;border-radius:4px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--pc) 16%,transparent) 0 4px,color-mix(in srgb,var(--pc) 7%,transparent) 4px 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
 .cvOffChip{color:var(--ink);border-left:3px solid var(--pc);}
-.cvOffRow .cvOffIc{color:var(--ink);box-shadow:inset 0 0 0 2px var(--pc);}
+.cvOffRow .cvOffIc{box-shadow:inset 0 0 0 2px var(--pc);}
 .cvDay.closed,.cvWDay.closed{background-image:repeating-linear-gradient(135deg,color-mix(in srgb,var(--off-biz) 10%,transparent) 0 6px,transparent 6px 12px);}
 .cvOffRow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;margin-bottom:8px;border:1px dashed color-mix(in srgb,var(--pc) 55%,transparent);border-left:4px solid var(--pc);border-radius:12px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--pc) 9%,var(--paper)) 0 8px,var(--paper) 8px 16px);font:inherit;color:var(--ink);text-align:left;box-sizing:border-box;}
 button.cvOffRow{cursor:pointer;}
@@ -1501,23 +1465,21 @@ html.dark .cvAddJob{color:#ffb36b;}
 .schedDayInfo .sdiRow span{white-space:nowrap;}
 .schedDayInfo .sdiRow b{font-weight:700;color:var(--ink);}
 .schedDayInfo .sdiNone{color:var(--muted);}
-.schedCalDay.selStart,.schedCalDay.selEnd{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:500;}
-.schedCalDay.inRange{background:rgba(15,38,71,.12);border-color:rgba(15,38,71,.2);}
-.schedCalDay.skipDay{background:repeating-linear-gradient(45deg,rgba(15,38,71,.06),rgba(15,38,71,.06) 4px,transparent 4px,transparent 8px);color:var(--muted);}
-.schedDayPopup{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 11px;border-radius:var(--radius-sm);font-size:.72em;line-height:1.45;white-space:normal;width:max-content;max-width:200px;z-index:60;box-shadow:var(--sh-3);display:none;text-align:left;cursor:default;font-family:var(--f-body);}
-.schedDayPopup b{color:#fff;display:block;font-size:1em;}
-.schedDayPopup .schedDayPopupRow{margin-top:3px;}
-.schedDayPopup .schedDayPopupRow:first-child{margin-top:0;}
-.schedCalDay.hasJob.showInfo .schedDayPopup{display:block;}
-@media (hover:hover) and (pointer:fine){
-  .schedCalDay.hasJob:hover .schedDayPopup{display:block;}
-}
+
+
+
+
+
+
+
+
+
 .schedTypeToggle{display:flex;gap:8px;margin-bottom:14px;}
 .schedTypeToggle button{flex:1;padding:10px 8px;border-radius:var(--radius-sm);border:1.5px solid var(--line);background:var(--paper);font-weight:700;font-size:.82em;color:var(--muted);font-family:inherit;transition:all .15s;}
 .schedTypeToggle button:hover{border-color:var(--navy);color:var(--navy);}
 .schedTypeToggle button.active{background:var(--navy);color:#fff;border-color:var(--navy);}
-.schedPendingList{margin-top:16px;}
-.schedPendingItem{display:flex;justify-content:space-between;align-items:center;background:var(--cream);border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 12px;margin-bottom:7px;font-size:.85em;}
+
+
 
 .notesSection{margin-top:24px;border-top:1px solid var(--line);padding-top:18px;}
 .noteEntryRow{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}
@@ -1779,9 +1741,9 @@ html.hc .stageBtn{border:1.5px solid var(--hc-fg);}
 .expandLinks details,.sideBySide>details{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 13px;}
 .expandLinks summary,.sideBySide>details>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:.78em;text-transform:uppercase;letter-spacing:.06em;}
 .sideBySide>details>summary{margin-bottom:2px;}
-.schedDayTimesLink{margin:2px 0 8px;text-align:left;}
-.schedDayTimesLink .schedCalLink{text-align:left;}
-.schedDayTimes{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}
+
+
+.schedDayTimes{display:flex;flex-direction:column;margin-bottom:10px;}
 .schedDayTimeRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:8px;row-gap:4px;}
 .schedDayTimesHead{display:none;}
 .schedDayTimeRow.changed{background:var(--purple);border-color:var(--purple-line);}
@@ -1792,7 +1754,7 @@ html.hc .stageBtn{border:1.5px solid var(--hc-fg);}
 .schedDayTimeRow .sdtDash{padding:0 2px;}
 .schedDayTimeRow .tfWheel{flex-basis:28px;}
 .schedDayTimeRow .sdtDash{font-size:.85em;color:var(--muted);}
-.schedDayTimeRow .sdtSpacer{width:30px;}
+
 .schedDayTimeRow .tinyDel{width:30px;height:30px;padding:0;}
 .accessFields{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:4px 0 2px;}
 .accessFields > .accRow{align-self:stretch;}
@@ -1872,8 +1834,7 @@ html.hc .stageBtn{border:1.5px solid var(--hc-fg);}
 }
 /* High contrast: keep the meaning, drop the glow. */
 html.hc .woRow.checkedInGlow{
-  border-color:var(--neon-rail);border-left-color:var(--neon-rail);
-  border-left-width:10px;box-shadow:none;animation:none;
+  border-color:var(--neon-rail);border-left-color:var(--neon-rail);box-shadow:none;animation:none;
 }
 .checkInOutRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px;}
 /* ---- The check in / check out button ----
@@ -1953,7 +1914,7 @@ html.hc .ciBtn{background:var(--hc-bg);color:var(--hc-fg);border:2px solid var(-
 .dlTrip .dlTimes{padding-left:14px;position:relative;color:var(--muted);}
 .dlTrip .dlTimes::before{content:"";position:absolute;left:3px;top:.15em;width:7px;height:.55em;border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);border-bottom-left-radius:3px;}
 .dlTripLbl{font-style:italic;}
-.dlTripGas{font-size:.88em;}
+
 .dlTrip .dlMi{color:var(--navy);}
 .tripMiles input{text-align:left;}
 .tripMiles > span{font-weight:700;color:var(--muted);}
@@ -1997,7 +1958,10 @@ html.hc .dlDay.isToday{box-shadow:inset 3px 0 0 var(--hc-fg);}
 
   /* Visible, gentle tap feedback everywhere so every tap feels confirmed */
   button,.woRow,.btn,a{-webkit-tap-highlight-color:rgba(232,121,26,.25);}
-  button,.btn,.woRow,.tag,.docRow{transition:transform .08s ease,box-shadow .08s ease;}
+  button,
+.btn,
+.woRow,
+.tag{transition:transform .08s ease,box-shadow .08s ease;}
   button:active,.btn:active,.woRow:active{transform:scale(.97);}
 
   /* Inputs at 16px minimum stop iOS from auto-zooming when a field is
@@ -2015,11 +1979,11 @@ html.hc .dlDay.isToday{box-shadow:inset 3px 0 0 var(--hc-fg);}
   .settingsMenu{min-width:210px;}
 
   /* ---- header ---- */
-  header.top{padding:12px 16px;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:60;}
+  header.top{padding:12px 16px;position:sticky;top:0;z-index:60;}
   .globalSearchBar{padding:8px 12px;}
   .globalSearchBar input,.gsField{max-width:none;}
-  header.top .brand img{width:42px;height:42px;}
-  .userBadge{font-size:.85em;gap:10px;flex-wrap:wrap;}
+  
+  .userBadge{font-size:.85em;}
   .logoutBtn{padding:9px 14px;min-height:40px;font-size:.85em;}
   .syncPill{padding:6px 12px;font-size:.78em;min-height:32px;display:inline-flex;align-items:center;}
 
@@ -2039,8 +2003,6 @@ html.hc .dlDay.isToday{box-shadow:inset 3px 0 0 var(--hc-fg);}
   }
   nav.tabs#tabsNav{
     display:flex !important;position:static;
-    background:var(--paper);
-    padding:6px 6px;gap:4px;
     overflow-x:hidden;flex-wrap:nowrap;
     max-height:none;
   }
@@ -2051,11 +2013,9 @@ html.hc .dlDay.isToday{box-shadow:inset 3px 0 0 var(--hc-fg);}
        below is the point at which further shrinking would start causing
        buttons to visually crowd/overlap, so it's the last thing to give. */
     flex:1 1 0;width:auto;min-width:0;text-align:center;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
     color:var(--muted);background:transparent;
-    border:none;border-bottom:none;border-radius:12px;
-    padding:12px 4px;min-height:64px;
-    font-size:clamp(.68em,2.6vw,.88em);font-weight:700;
+    border:none;border-bottom:none;border-radius:12px;min-height:64px;
     white-space:normal;line-height:1.2;
     overflow:hidden;
   }
@@ -2091,16 +2051,14 @@ html.hc .dlDay.isToday{box-shadow:inset 3px 0 0 var(--hc-fg);}
     flex-direction:column;align-items:stretch;gap:10px;
     padding:16px 34px 16px 18px;margin-bottom:14px;
     font-size:1.02em;position:relative;
-    border-left-width:6px;
   }
-  .woRow::after{
-    content:'\2039';display:inline-block;transform:rotate(180deg);
-    position:absolute;right:14px;top:50%;margin-top:-14px;
-    font-size:1.6em;color:var(--muted);opacity:.4;
+  .woRow::after{display:inline-block;transform:rotate(180deg);
+    position:absolute;right:14px;top:50%;
+    font-size:1.6em;color:var(--muted);
   }
-  .woRow .woName{font-size:1.2em;line-height:1.3;}
+  .woRow .woName{line-height:1.3;}
   .woRow .woSub{font-size:.95em;line-height:1.4;}
-  .woRow .woMeta{flex-wrap:wrap;gap:12px;row-gap:12px;font-size:.92em;line-height:1.4;}
+  .woRow .woMeta{gap:12px;row-gap:12px;font-size:.92em;line-height:1.4;}
   .woRow .woLastNote{font-size:.92em;line-height:1.45;}
   .tag{padding:6px 13px;font-size:.88em;}
   .newWoBtn{padding:8px 14px;font-size:.85em;min-height:40px;}
@@ -2171,12 +2129,12 @@ html.hc .dlDay.isToday{box-shadow:inset 3px 0 0 var(--hc-fg);}
   .globalSearchBar{gap:8px;display:none;}
   .globalSearchBar.open{display:flex;}
   .globalSearchBar.open input{flex:1;}
-  .searchToggleBtn.on{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5);}
+  
   header.top{flex-wrap:nowrap;gap:6px;padding-left:12px;padding-right:12px;}
   header.top .brand{gap:8px !important;flex:none;}
   .userBadge{flex-wrap:nowrap;gap:6px;min-width:0;}
   .userBadge .syncPill{white-space:nowrap;font-size:11px;padding:6px 10px;min-height:32px;}
-  .userBadge .adminPill,.userBadge .practicePill{font-size:11px !important;}
+  .userBadge .practicePill{font-size:11px !important;}
   header.top .brand img{width:36px !important;height:36px !important;}
   header.top .dashToggle{flex:none;}
 }
@@ -2243,26 +2201,21 @@ html.hc .dlDay.isToday{box-shadow:inset 3px 0 0 var(--hc-fg);}
   
   .noteItem .noteActions{gap:20px;}
   .noteItem .noteActions button{min-height:40px;font-size:.88em;padding:8px 4px;white-space:nowrap;}
-  .docRow{flex-direction:column;align-items:stretch;gap:12px;padding:16px;}
-  .docActions{width:100%;gap:12px;}
-  .docActions .btn{flex:1 1 auto;min-width:100px;min-height:48px;}
+  
+  
+  
   .btnRow{flex-wrap:wrap;}
   /* On a phone the actions stack full width. When the card is wide enough for
      the current text size, they share one row in equal columns instead, icon
      over label. */
   /* Card buttons sit compact at the bottom right, sized to their label. */
   .woRow .woMeta > .cardActs{font-size:1em;flex:1 1 100%;width:100%;}
-  .cardActs:not(.trio) .actBtn,.cardActs .ciBtn{min-width:0;min-height:40px;padding:8px 14px;font-size:.84em;letter-spacing:.01em;}
+  .cardActs .actBtn,.cardActs .ciBtn{min-width:0;min-height:40px;padding:8px 14px;font-size:.84em;letter-spacing:0;}
   .cardActs.withCheck .actRow{display:flex;justify-content:flex-end;gap:8px;}
   .cardActs.withCheck .actSlot{display:none;}
-  .cardActs.trio{container-type:inline-size;}
-  .trio .actGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
-  @container (min-width: 11.6em){
-    .trio .actGrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);}
-    .trio .actGrid .actBtn{flex-direction:column;gap:3px;padding:7px 2px;font-size:.68em;letter-spacing:0;min-height:48px;min-width:0;}
-    .trio .actGrid .actBtn .ic{width:18px;height:18px;}
-    .trio .actGrid:has(.actBtn.view) .actBtn{font-size:.64em;}
-  }
+  /* Approved, Modify and Declined (and View): equal columns, as many to
+     a row as fit at the current text size. */
+  .trio .actGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.4em,1fr));gap:8px;}
 }
 
 @media (max-width:480px){
@@ -2323,13 +2276,13 @@ html.hc .schedDblTag{background:var(--hc-bg);color:var(--hc-fg);border:1px solid
 .wrapOpt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
 .wrapOpt.on{border-color:var(--navy);background:var(--s2,var(--cream));}
 .wrapBox{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:transparent;}
-.wrapBox .ic{width:15px;height:15px;stroke-width:3;}
+.wrapBox .ic{stroke-width:3;}
 .wrapOpt.on .wrapBox{background:var(--navy);border-color:var(--navy);color:#fff;}
 .wrapTxt{display:flex;flex-direction:column;min-width:0;}
 .wrapTxt b{color:var(--navy);}
 .wrapTxt span{font-size:.85em;color:var(--muted);overflow-wrap:anywhere;}
-.wrapNone{font-size:.88em;color:var(--muted);}
-.wrapNone:empty{display:none;}
+
+
 .wrapCard .btnRow{justify-content:flex-start;flex-wrap:nowrap;}
 .wrapCard .btnRow .btn{flex:1 1 auto;}
 html.hc .wrapOpt{background:var(--hc-bg);color:var(--hc-fg);border-color:var(--hc-fg);}
@@ -2418,7 +2371,7 @@ html.hc .schedHoursTotal{border-top:1px solid var(--hc-fg);}
   padding:19px 20px;text-align:left;background:none;border:none;
   font:inherit;color:inherit;text-decoration:none;cursor:pointer;
 }
-.fgHit:active{background:var(--line-soft);}
+
 .fgLabel{
   font-size:.66em;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
   color:var(--muted);margin-bottom:5px;
@@ -2428,7 +2381,7 @@ html.hc .schedHoursTotal{border-top:1px solid var(--hc-fg);}
   display:flex;align-items:flex-start;gap:7px;
   font-size:.92em;line-height:1.35;overflow-wrap:anywhere;color:var(--navy);font-weight:600;
 }
-.fgValue .ic{flex:0 0 auto;width:15px;height:15px;margin-top:2px;opacity:.8;}
+.fgValue .ic{flex:0 0 auto;width:15px;height:15px;margin-top:2px;}
 
 /* Shared small controls: More toggles, sub-panels, folded sections. */
 /* Pills are a primary control in field view, not a footnote: they are what
@@ -2438,7 +2391,7 @@ html.hc .schedHoursTotal{border-top:1px solid var(--hc-fg);}
 .fieldMoreBtn{
   align-self:flex-start;margin-top:2px;padding:8px 16px;min-height:38px;
   display:inline-flex;align-items:center;justify-content:center;
-  border:1.5px solid var(--orange);border-radius:999px;background:var(--paper);
+  border:1.5px solid var(--orange);border-radius:999px;
   font-family:inherit;font-size:.78em;font-weight:800;letter-spacing:.06em;
   text-transform:uppercase;color:var(--navy);cursor:pointer;
   box-shadow:0 1px 2px rgba(10,24,45,.08);
@@ -2452,7 +2405,7 @@ html.hc .schedHoursTotal{border-top:1px solid var(--hc-fg);}
 .fieldPillRow + .fieldActSm,.fieldPillRow ~ .fieldActSm{margin-top:22px;}
 /* Selected pill. Same shape as the rest, filled so which card is showing is
    readable at arm's length in daylight. */
-.fieldMoreBtn.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+.fieldMoreBtn.on{color:#fff;}
 /* The Job Details sub-list pills are laid out as a grid rather than a wrapping
    row: every pill is the same width, the gaps between them are identical, and
    the row runs the full width of the card inside its padding with no ragged
@@ -2479,12 +2432,11 @@ html.hc .schedHoursTotal{border-top:1px solid var(--hc-fg);}
 }
 .fieldSubPanel{
   margin-top:14px;padding:20px 22px;border:1px solid var(--line);
-  border-radius:var(--radius);background:var(--well);
+  border-radius:var(--radius);
 }
 .fsRow{display:flex;flex-wrap:wrap;gap:4px 10px;padding:5px 0;align-items:baseline;}
 .fsKey{
   font-size:.68em;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
-  color:var(--muted);
 }
 .fsList{margin-bottom:12px;}
 .fsList:last-child{margin-bottom:0;}
@@ -2495,17 +2447,16 @@ html.hc .schedHoursTotal{border-top:1px solid var(--hc-fg);}
 .fsNote > div:last-child{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;}
 .fsNote + .fsNote{border-top:1px solid var(--line-soft);}
 .fsNoteHead{
-  font-size:.68em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--muted);margin-bottom:4px;
+  font-size:.68em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;
 }
 .fieldSec{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);}
 .fieldSecHead{
   display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:space-between;
   padding:21px 24px;background:none;border:none;cursor:pointer;
   font-family:inherit;font-size:.78em;font-weight:800;letter-spacing:.07em;
-  text-transform:uppercase;color:var(--muted);
+  text-transform:uppercase;
 }
-.fieldSecChev{font-size:1.3em;line-height:1;color:var(--orange);}
+.fieldSecChev{line-height:1;}
 /* Collapsed-card preview: 3 lines at normal size, cut off with an ellipsis.
    Tapping it opens the card, same as the title row. */
 .fieldSecPreview{
@@ -2513,15 +2464,8 @@ html.hc .schedHoursTotal{border-top:1px solid var(--hc-fg);}
   margin-top:-10px;padding:0 24px 18px;background:none;border:none;cursor:pointer;
   font-family:inherit;color:var(--ink);-webkit-tap-highlight-color:transparent;
 }
-.fieldSecPreview .fspMeta{
-  font-size:.68em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--muted);margin-bottom:3px;
-}
-.fieldSecPreview .fspText{
-  font-size:.92em;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;
-  overflow:hidden;
-}
+
+
 .fieldSecPreview.fspRich{display:block;line-height:1.55;overflow-wrap:anywhere;}
 .fspClip{max-height:14em;overflow:hidden;}
 .fspClip.more{
@@ -2529,10 +2473,7 @@ html.hc .schedHoursTotal{border-top:1px solid var(--hc-fg);}
   mask-image:linear-gradient(to bottom,#000 70%,transparent);
 }
 .fspRich .fsNote{padding:0;}
-.fspRich .fspNoteText{
-  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;
-}
+
 .fieldSecBody{
   display:flex;flex-direction:column;
   padding:0 24px 24px;line-height:1.55;overflow-wrap:anywhere;
@@ -2695,12 +2636,12 @@ html.hc .fsMissed{background:var(--hc-bg);color:var(--hc-fg);border:2px solid va
   background-size:13px;
 }
 .fieldSchedForm .schedTypeToggle{margin-bottom:14px;}
-.fieldSchedForm .schedPendingItem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-size:.84em;border-top:1px solid var(--line-soft);}
+
 .fieldSchedForm .fieldNoteBtns{margin-top:16px;flex-wrap:wrap;}
 /* Adding a date puts three buttons on this row. At a third of a phone width
    each they truncate, so they wrap to two rows instead. */
 .fieldSchedForm .fieldNoteBtns .btn{flex:1 1 140px;}
-.fieldSchedNote{font-size:.8em;color:var(--muted);margin-top:10px;line-height:1.45;}
+
 /* A scheduled date row inside a field card: same shape as the office list but
    without the padding a desktop panel can afford. */
 .fieldSec .schedRow{padding:8px 10px;margin-bottom:6px;}
@@ -2714,8 +2655,7 @@ html.hc .fsMissed{background:var(--hc-bg);color:var(--hc-fg);border:2px solid va
 /* The day status strip on the check in/out card. */
 .fieldStatus{
   display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;
-  padding:18px 24px;border:1px solid var(--line);border-radius:var(--radius);
-  background:var(--well);font-size:.83em;
+  padding:18px 24px;border:1px solid var(--line);border-radius:var(--radius);font-size:.83em;
 }
 .fsTitle{font-size:.92em;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--navy);}
 
@@ -2933,7 +2873,7 @@ html.hc .fieldGrid .fgCell:nth-child(4) .fgLabel{color:var(--hc-fg);}
 @media (min-width:901px){
   .noteSheetBar{display:none;}
   .noteOpenBtn{display:none;}
-  .searchToggleBtn{display:none;}
+  
   .docCameraBtn{display:none;}
 }
 
@@ -2984,13 +2924,13 @@ html.hc .fieldSec--note:has(.gnSwitch.on) .fsNote{border-color:var(--hc-fg);}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;}
 html.hc .gnSwitch.on .gnTrack{background:var(--hc-fg);}
 .fieldSec--homeowner .fieldSecHead > span:first-child{color:var(--pink-ink);}
-.hoFace{display:inline-flex;align-items:center;justify-content:center;gap:12px;max-width:100%;}
-.hoFace button{background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer;white-space:nowrap;}
-.hoFace button:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;}
-.hoFace .hoPhone{flex:0 0 auto;}
-.hoFace .hoPhone{color:var(--pink-ink);}
+
+
+
+
+
 .fieldSec--homeowner .fieldSecHead > span:first-child{overflow:visible;}
-.fieldSec--homeowner .hoRow + .hoRow{border-top:1px solid color-mix(in srgb,var(--pink-ink) 18%,transparent);}
+
 /* Alternate contact and homeowner cards: same shape as the customer cards */
 /* Card symbols (phones only) */
 .ttlSym{display:none;}
@@ -3033,7 +2973,7 @@ html.hc .gnSwitch.on .gnTrack{background:var(--hc-fg);}
 .fieldPeople > .fgCell:only-child{grid-column:1/-1;}
 .fgPerson{display:flex;flex-direction:column;}
 .fgPerson .fgHit{height:auto;flex:0 0 auto;}
-.fgLblShort{display:none;}
+
 .fgPerson--alt{border-left:5px solid var(--pink-ink);background:linear-gradient(125deg,var(--pink) 0%,var(--paper) 70%);}
 .fgPerson--ho{border-left:5px solid var(--brown-ink);background:linear-gradient(125deg,var(--brown) 0%,var(--paper) 70%);}
 .fgPerson--alt .fgLabel,.fgPerson--alt .fgValue .ic,.fgPerson--alt .fgPPhone{color:var(--pink-ink);}
@@ -3053,8 +2993,8 @@ html.hc .gnSwitch.on .gnTrack{background:var(--hc-fg);}
 html.hc .fgPerson .fgLabel,html.hc .fgPerson .fgPPhone{color:var(--hc-fg);}
 @media (max-width:600px){
   .fieldPeople{grid-template-columns:1fr;gap:8px;margin-top:8px;}
-  .fgLblFull{display:none;}
-  .fgLblShort{display:inline;}
+  
+  
   .fgPNote{margin:-2px 28px 12px;}
 }
 /* Two numbers in the phone card: one row each, both tappable, split by a hairline. */
@@ -3116,18 +3056,14 @@ html.hc .ceBox .kv b,html.hc .ceSecBody .kv b,html.hc .ceSecTitle,html.hc .ceBox
 .ceSecBody .kv b{color:var(--ce-ink);}
 .ceNote{width:100%;padding:7px 9px;border-radius:8px;border:1.5px solid var(--line);margin-top:3px;font-family:inherit;resize:vertical;box-sizing:border-box;font-size:inherit;background:var(--paper);color:var(--ink);}
 .modalHeadCust.editing .accessFields{margin-top:10px;}
-.hoNote{
-  margin-top:-8px;padding:0 24px 14px;text-align:center;
-  font-size:.88em;font-style:italic;color:var(--muted);line-height:1.4;
-  white-space:pre-wrap;overflow-wrap:anywhere;
-}
+
 @media (max-width:560px){
   .fieldSec--homeowner .fieldSecHead--withFace{grid-template-columns:1fr;row-gap:6px;}
   .fieldSec--homeowner .fieldSecHead--withFace > span:last-child{display:none;}
   .fieldSec--homeowner .fieldSecHead--withFace > span:first-child{white-space:normal;overflow-wrap:anywhere;}
-  .hoFace{flex-wrap:wrap;row-gap:2px;}
-  .hoFace button:first-child{white-space:normal;overflow:visible;text-overflow:clip;}
-  .hoFace{gap:8px;font-size:.95em;}
+  
+  
+  
 }
 .phoneActionRow .btn{display:inline-flex;align-items:center;gap:7px;}
 .mapLink,.mailLink{
@@ -3166,8 +3102,6 @@ html.hc .mapLink,html.hc .mailLink{border-bottom:2px solid var(--orange);font-we
   box-shadow:var(--sh-3);font-size:.88em;line-height:1.45;
   text-align:center;opacity:1;transform:translateY(0);
   border:1px solid rgba(255,255,255,.12);
-  transition:opacity .2s ease,transform .2s ease;
-  animation:toastIn .2s cubic-bezier(.2,.8,.3,1);
 }
 html.hc .toastItem{background:var(--hc-fg);color:var(--hc-bg);border:2px solid var(--hc-bg);}
 
@@ -3181,7 +3115,7 @@ html.hc :focus-visible{outline:3px solid var(--hc-fg);}
    wrapping, squeezing the status tag off the edge on narrow screens. */
 .woRow .woMain{min-width:0;overflow-wrap:anywhere;}
 .woRow .woName,.woRow .woSub{overflow-wrap:anywhere;}
-.docActions .btn{white-space:nowrap;}
+
 
 /* Respect a reduced-motion preference: the pulsing follow-up badge and the
    glowing checked-in row are attention-getters, not information. */
@@ -3235,8 +3169,19 @@ html{scroll-behavior:smooth;}
 /* ---- Universal press feedback ----
    Previously only phones got a tap response. A pointer press should feel the
    same on every device: the surface takes the press, then springs back. */
-button,.btn,.woRow,.docRow,.newWoBtn,.tag,.textSizeBtn,.hcToggleBtn,
-.syncPill,.editLink,.copyIcon,.closeX,.schedTypeToggle button,.headerTabs button{
+button,
+.btn,
+.woRow,
+.newWoBtn,
+.tag,
+.textSizeBtn,
+.hcToggleBtn,
+.syncPill,
+.editLink,
+.copyIcon,
+.closeX,
+.schedTypeToggle button,
+.headerTabs button{
   transition:
     transform var(--t-press) var(--e-out),
     box-shadow var(--t-fast) var(--e-out),
@@ -3249,7 +3194,7 @@ button,.btn,.woRow,.docRow,.newWoBtn,.tag,.textSizeBtn,.hcToggleBtn,
 button:active,.btn:active,.newWoBtn:active,.textSizeBtn:active,
 .hcToggleBtn:active,.syncPill:active,.schedTypeToggle button:active,
 .headerTabs button:active{transform:scale(.955);}
-.docRow:active{transform:scale(.975);}
+
 .closeX:active,.copyIcon:active,.editLink:active{transform:scale(.88);}
 /* Row press is gentler than a button's: it's a big surface, so the same
    scale factor would read as the whole list lurching. */
@@ -3505,8 +3450,7 @@ html.dark .woNoteDate{color:#8493ab;}
    it. In dark mode --navy is the light heading ink, so each of these needs
    the pair flipped rather than inherited. */
 html.dark nav.tabs#tabsNav button .count,
-html.dark .schedCalDay.selStart,html.dark .schedCalDay.selEnd,
-html.dark .schedDayPopup,html.dark .schedTypeToggle button.active,
+html.dark .schedTypeToggle button.active,
 html.dark .tinyEdit:hover{background:var(--navy2);color:var(--ink);border-color:var(--navy2);}
 html.dark .schedCalDay.picked,html.dark .segSwitch button.on{background:var(--navy);color:var(--cream);border-color:var(--navy);}
 html.dark .schedCalDay.picked .calDots i{box-shadow:0 0 0 1px var(--cream);}
@@ -3525,9 +3469,6 @@ html.dark .modalHeadCust .mhName{color:var(--navy);}
    id outranks any number of classes. */
 html.dark.hc nav.tabs#tabsNav button .count,
 html.dark.hc .subListHeader .count,
-html.dark.hc .schedCalDay.selStart,
-html.dark.hc .schedCalDay.selEnd,
-html.dark.hc .schedDayPopup,
 html.dark.hc .schedTypeToggle button.active,
 html.dark.hc .tinyEdit:hover{
   background:var(--hc-bg);color:var(--hc-fg);border:1px solid var(--hc-fg);
@@ -3594,12 +3535,12 @@ html.hc body{background-image:none;}
 .woRow.st-green-bold::before{background:var(--s-sj-b);width:6px;}
 .woRow.st-blue-bold::before{background:var(--s-bi-b);width:6px;}
 .woRow.st-blue-send::before{background:var(--s-si-b);width:6px;}
-.woRow.st-red-bold{border-color:var(--s-pi-b);}
-.woRow.st-yellow-bold{border-color:var(--s-be-b);}
-.woRow.st-yellow-send{border-color:var(--s-se-b);}
-.woRow.st-green-bold{border-color:var(--s-sj-b);}
-.woRow.st-blue-bold{border-color:var(--s-bi-b);}
-.woRow.st-blue-send{border-color:var(--s-si-b);}
+
+
+
+
+
+
 /* Proportional tint. Bold states run the wash further and start it heavier,
    which is what keeps "waiting on me" distinct from "waiting on them". */
 .woRow.st-red{background-image:linear-gradient(90deg,var(--s-ps),var(--paper) 42%);}
@@ -3698,8 +3639,8 @@ html.hc .woRow.checkedInGlow::before{width:11px;box-shadow:none;}
    so the border is redundant and the fill alone reads as recessed. This is
    what stops the work order modal turning into four stacked greys. */
 .custPanel,.jobPanel{border:none;background:var(--s2);}
-.docRow{border:none;background:var(--s2);}
-.custPanel .docRow,.jobPanel .docRow{background:var(--paper);}
+
+
 .descParagraph,.listEditor,.expandLinks details,.checkStampBox{
   background:transparent;border:1px solid var(--line);
 }
@@ -3766,7 +3707,7 @@ html.hc .globalSearchBar .btn.secondary{border-color:#fff;color:#fff;}
 }
 .ic.lg{width:1.7em;height:1.7em;}
 .ic.xl{width:2.6em;height:2.6em;stroke-width:1.3;}
-.docName .ic,.telLink .ic{opacity:.75;}
+.telLink .ic{opacity:.75;}
 nav.tabs button{display:inline-flex;align-items:center;gap:8px;}
 nav.tabs button .ic{width:1.25em;height:1.25em;}
 nav.tabs .tabShort{display:none;}
@@ -3784,7 +3725,7 @@ nav.tabs button.active .ic{opacity:1;transform:scale(1.06);}
   nav.tabs#tabsNav button.active .ic{opacity:1;}
 }
 .btn .ic{margin-right:7px;vertical-align:-.16em;}
-.docActions .btn .ic{margin-right:5px;}
+
 
 /* ---- EMPTY STATES ----
    Was a dashed box with a sentence in it. Now it has a subject and, where
@@ -3832,23 +3773,12 @@ html.dark .skelWrap::after{
    An uploaded photo now shows the photo. This is the single cheapest way to
    make the app feel like it is holding real work rather than a list of
    filenames. */
-.docThumb{
-  width:56px;height:56px;flex:0 0 auto;border-radius:var(--radius-sm);
-  object-fit:cover;background:var(--cream);border:1px solid var(--line);
-  cursor:pointer;transition:transform var(--t-fast) var(--e-out);
-}
-.docThumb:hover{transform:scale(1.05);}
-.docIconBox{
-  width:56px;height:56px;flex:0 0 auto;border-radius:var(--radius-sm);
-  display:flex;align-items:center;justify-content:center;
-  background:var(--cream);color:var(--muted);border:1px solid var(--line);
-}
-.docRow{align-items:center;}
-.docLead{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 auto;}
-@media (max-width:900px){
-  .docLead{width:100%;}
-  .docThumb,.docIconBox{width:64px;height:64px;}
-}
+
+
+
+
+
+
 
 /* ---- DATE PICKER HIT AREA ----
    The follow-up field works by floating a transparent <input type="date">
@@ -3885,10 +3815,27 @@ html.no-showpicker .calNativeOverlay::-webkit-calendar-picker-indicator{
 @media print{
   @page{margin:14mm;}
   html,body{background:#fff !important;background-image:none !important;color:#000;}
-  header.top,.globalSearchBar,.tabsBarWrap,nav.tabs,#toastStack,#modalGhost,
-  .newWoBtn,.closeX,.headerTabs,.settingsWrap,.syncPill,.logoutBtn,
-  .sortWrap,.editLink,.copyIcon,.docActions,.btnRow,
-  .checkInOutRow,.cardActs,.actRow,.actBtn,.ciBtn{display:none !important;}
+  header.top,
+.globalSearchBar,
+.tabsBarWrap,
+nav.tabs,
+#toastStack,
+#modalGhost,
+.newWoBtn,
+.closeX,
+.headerTabs,
+.settingsWrap,
+.syncPill,
+.logoutBtn,
+.sortWrap,
+.editLink,
+.copyIcon,
+.btnRow,
+.checkInOutRow,
+.cardActs,
+.actRow,
+.actBtn,
+.ciBtn{display:none !important;}
   /* An open modal becomes the printed page. Without this the scrim prints as
      a full-bleed grey block and the sheet is clipped to the viewport. */
   .overlay,.confirmBox{
@@ -3904,7 +3851,11 @@ html.no-showpicker .calNativeOverlay::-webkit-calendar-picker-indicator{
   /* When a modal is open, the board behind it should not print as well. */
   body:has(#modalRoot > *) #appScreen{display:none !important;}
   main{padding:0 !important;max-width:none !important;}
-  .woRow,.docRow,.lineRow,.custPanel,.jobPanel,.schedRow{
+  .woRow,
+.lineRow,
+.custPanel,
+.jobPanel,
+.schedRow{
     break-inside:avoid;page-break-inside:avoid;
     box-shadow:none !important;
   }
@@ -3921,68 +3872,9 @@ html.no-showpicker .calNativeOverlay::-webkit-calendar-picker-indicator{
   .subListHeader{break-after:avoid;page-break-after:avoid;}
 }
 
-/* =========================================================================
-   ROLODEX VIEW
-   Each sub-list becomes a drum of full work order cards turning on a
-   horizontal axis. The card facing you is flat and full size; the ones
-   ahead of and behind it tip away over the top and bottom of the drum and
-   fade into the paper. Every transform is written per frame from a spring,
-   so the stylesheet's own transitions and entrance animations are switched
-   off on these cards; they would fight the physics.
-========================================================================= */
-.rolo{
-  position:relative;margin:0 0 18px;
-  perspective:1150px;perspective-origin:50% 50%;
-  touch-action:pan-y;-webkit-user-select:none;user-select:none;
-  outline:none;overflow:hidden;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--peekTop,100px)*.62),#000 calc(100% - var(--peekBot,50px)*.9),transparent 100%);
-          mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--peekTop,100px)*.62),#000 calc(100% - var(--peekBot,50px)*.9),transparent 100%);
-}
-.rolo.grabbing .roloZone,.rolo.grabbing .roloCard.front{cursor:grabbing;}
-/* The grab zone frame. It sits behind the cards, so only its thin rim shows
-   around the front card, and it glides to each card's height as you roll. */
-.roloZone{
-  position:absolute;left:2px;right:2px;z-index:1500;  /* over the resting neighbours, under the front card */
-  border-radius:calc(var(--radius) + 8px);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--orange) 7%,transparent),color-mix(in srgb,var(--navy) 5%,transparent));
-  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
-  border:1.5px solid color-mix(in srgb,var(--orange) 32%,var(--line));
-  box-shadow:inset 0 1px 5px rgba(15,38,71,.05), 0 2px 8px rgba(15,38,71,.04);
-  touch-action:none;cursor:grab;
-  transition:top var(--t-med) var(--e-spring),height var(--t-med) var(--e-spring);
-}
-.roloZone.single{background:color-mix(in srgb,var(--navy) 4%,transparent);border-color:var(--line);cursor:default;}
-/* Position bar in the right-hand rim. */
-.roloTrack{position:absolute;right:4px;top:16px;bottom:16px;width:4px;border-radius:4px;background:color-mix(in srgb,var(--navy) 10%,transparent);}
-.roloThumb{position:absolute;left:0;right:0;border-radius:4px;background:var(--orange);opacity:.6;}
-.roloZone.single .roloTrack{display:none;}
-.rolo .roloCard.front{touch-action:none;cursor:grab;}
-html.hc .roloZone{background:transparent;border:2px solid var(--hc-fg);box-shadow:none;}
-html.hc .roloThumb{background:var(--hc-fg);opacity:1;}
-.rolo:focus-visible{outline:none;}
-.rolo:focus-visible .roloCard.front{box-shadow:0 0 0 3px rgba(232,121,26,.45), var(--sh-3) !important;}
-.rolo .woRow.roloCard{
-  position:absolute;left:14px;right:14px;top:0;margin:0;
-  transform-origin:50% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  will-change:transform,opacity;
-  transition:none !important;animation:none !important;
-}
-.rolo .woRow.roloCard.checkedInGlow{animation:checkedInPulse 2.2s ease-in-out infinite !important;}
-.rolo .woRow.roloCard.front{box-shadow:var(--sh-3);}
-.rolo .woRow.roloCard:not(.front){cursor:pointer;}
-.rolo .woRow.roloCard:not(.front) *{pointer-events:none;}
-.roloPos{
-  margin:-14px 10px 16px;text-align:right;
-  font-family:var(--f-data);font-size:.7em;color:var(--muted);
-  pointer-events:none;font-variant-numeric:tabular-nums;
-}
-html.hc .rolo{-webkit-mask-image:none;mask-image:none;}
-.rolodexBtn.on{background:var(--orange);border-color:var(--orange);color:#fff;}
-@media print{
-  .rolo{height:auto !important;-webkit-mask-image:none;mask-image:none;perspective:none;}
-  .rolo .woRow.roloCard{position:static;transform:none !important;opacity:1 !important;margin-bottom:6px;}
-  .roloPos{display:none;}
-}
+
+/* Orange On state for the On/Off switch buttons. */
+.onOffBtn.on{background:var(--orange);border-color:var(--orange);color:#fff;}
 
 /* ---- Date and time fields on phones and tablets ----
    iPhone and iPad give date and time inputs a built-in minimum width that
@@ -4031,8 +3923,8 @@ html.dark.hc select:not([multiple]):not([size]){
   .rtEditor,[contenteditable=true]{font-size:max(16px,.92em) !important;}
 }
 /* ---- receipt amounts ---- */
-.docTagLine{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:7px;}
-.docTagLine .docTagPick{margin-top:0;}
+
+
 .docAmt{display:inline-flex;align-items:center;margin:0;min-height:32px;padding:6px 12px;border-radius:999px;
   border:1px solid var(--greenb);background:var(--green);color:var(--greenb);font-family:var(--f-data,inherit);font-weight:800;font-size:.8em;cursor:pointer;}
 .docAmt.empty{border-style:dashed;background:transparent;color:var(--muted);border-color:var(--line);font-family:inherit;letter-spacing:.04em;text-transform:uppercase;font-size:.72em;}
@@ -4074,7 +3966,7 @@ html.dark.hc select:not([multiple]):not([size]){
   .confirmBox.amtDocBox{padding:8px;align-items:stretch;}
   .confirmCard.amtDocCard{flex-direction:column;height:calc(100dvh - 16px);max-height:none;}
   .amtDocCard .adView{flex:1 1 0;min-height:150px;}
-  .amtDocCard .adForm{flex:0 0 auto;max-height:68%;padding:16px 16px 14px;}
+  .amtDocCard .adForm{flex:0 0 auto;padding:16px 16px 14px;}
   .amtDocCard .adForm h3{font-size:1.1em;}
   .amtDocCard .adForm .amtName{margin-bottom:10px;}
   .amtDocCard .adForm{max-height:76%;}
@@ -4099,9 +3991,9 @@ html.dark.hc select:not([multiple]):not([size]){
 .rateOther span{font-weight:800;color:var(--muted);}
 .amtTax{min-height:1.3em;margin:8px 2px 10px;font-size:.88em;font-weight:700;color:var(--muted);}
 .amtTax .rateCities{font-weight:500;font-size:.94em;line-height:1.35;margin-bottom:3px;}
-.secTagSeg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;}
-.secTagSeg button{min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-weight:700;font-size:.86em;cursor:pointer;}
-.secTagSeg button.on{border-color:var(--navy);background:var(--navy);color:#fff;}
+
+
+
 .secRemove{display:block;margin:12px auto 0;background:none;border:0;color:var(--redb);font-family:inherit;font-weight:700;font-size:.84em;cursor:pointer;}
 .docAmt.second{font-family:inherit;}
 .docAmt.second.dt-receipt{background:#efe9dc;color:#5c4a20;border-color:#ddd1b6;}
@@ -4235,7 +4127,7 @@ html.dark .dkView{color:var(--cream);}
 .dkView:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
 @media (max-width:600px){
   .dkGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;}
-  .dkFile{align-items:flex-start;gap:12px;padding:12px;}
+  .dkFile{align-items:flex-start;gap:12px;}
   .dkBadge{width:46px;height:56px;}
   .dkFileActs .dkView{display:none;}
   .dkFile{padding:12px 10px 12px 12px;}
@@ -4264,13 +4156,13 @@ html.dark .dkView{color:var(--cream);}
 .calcLbl{font-weight:700;color:var(--navy);display:flex;flex-direction:column;min-width:0;}
 .calcLbl small{font-weight:600;font-size:.72em;color:var(--muted);margin-top:2px;}
 .calcVal{font-family:var(--f-data,inherit);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;}
-.calcSubAmt{display:block;font-family:inherit;font-weight:600;font-size:.78em;color:var(--muted);margin-bottom:2px;}
+
 .calcTop .calcVal{font-size:1.15em;}
 .calcOut .calcVal{color:var(--redb);}
 .calcLeft{background:var(--s2,var(--cream));}
 /* ---- Email ---- */
-.hdrIcon{position:relative;}
-.hdrBadge{position:absolute;top:-4px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--orange);color:#fff;font-size:.68rem;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--navy2);}
+
+
 /* Email: a navy header like the customer card, folder pills, each email its
    own card, an orange Compose button, and Reply pinned under an open email. */
 .modal.emModal{max-width:680px;width:100%;height:min(880px, calc(100vh - 60px));display:flex;flex-direction:column;overflow:hidden;position:relative;padding:0;background:var(--well);}
@@ -4535,8 +4427,8 @@ header.top .brand{display:flex;align-items:center;gap:12px;}
 .notifOpen .notifState{font-size:.8em;font-weight:600;color:var(--muted);}
 .notifOpen .umChev{width:15px;height:15px;transform:rotate(180deg);color:var(--muted);}
 .notifMenu{width:min(360px, calc(100vw - 24px));min-width:0;}
-.notifMenu .rolodexBtn{flex-shrink:0;min-width:54px;padding:0 12px;border-radius:999px;font:inherit;font-size:.8em;font-weight:700;color:var(--ink);}
-.notifMenu .rolodexBtn.on{color:#fff;}
+.notifMenu .onOffBtn{flex-shrink:0;min-width:54px;padding:0 12px;border-radius:999px;font:inherit;font-size:.8em;font-weight:700;color:var(--ink);}
+.notifMenu .onOffBtn.on{color:#fff;}
 .notifMenu .notifGroup{padding-top:12px;}
 .notifMenu .notifGroup span{font-weight:700;}
 .notifMenu .notifItem{padding-left:22px;}
@@ -4594,7 +4486,7 @@ header.top .brand .logoBtn img{width:72px !important;height:auto !important;}
 html.dark .sumTabs button.on{color:var(--paper);}
 .sumH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 8px;flex-wrap:wrap;}
 .sumH h3{margin:0;font-size:1em;color:var(--navy);}
-.sumTiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+
 .sumTile.inc{background:#e8f4ea;border-color:#bfdcc5;} .sumTile.inc b{color:#1f6b33;}
 .sumTile.net{background:#e8eef8;border-color:#c4d2ea;} .sumTile.net b{color:#1d4f91;}
 .sumTile.neg{background:#fbe9e7;border-color:#efc4bd;} .sumTile.neg b{color:#a3321f;}
@@ -4801,9 +4693,9 @@ html.hc .woNext{color:var(--hc-fg);}
   .woRow .woSub{font-size:.8em;line-height:1.28;}
   .woRow .woLastNote{font-size:.78em;line-height:1.28;margin-top:0;}
   .woRow .woLastNote .woNoteDate{display:none;}
-  .woRow .woMeta{gap:8px;row-gap:7px;font-size:.84em;}
+  .woRow .woMeta{gap:8px;row-gap:7px;}
   .woRow .woMeta > .woAddr{display:none;}
-  .woRow .woMeta .tag{padding:4px 10px;font-size:.86em;}
+  .woRow .woMeta .tag{font-size:.86em;}
   .woRow .followupBadge{padding:3px 9px;}
   .woRow .followupBadge .fuWord{display:none;}
   .woRow .followupBadge .fuShort{display:inline;}
@@ -4858,7 +4750,62 @@ h1,h2,h3,.woRow .woName,.fgCell .fgName,.modalHeadCust .mhName,.emTitle,.estShee
   font-weight:800;letter-spacing:-.02em;}
 .prPage h1{font-weight:400;letter-spacing:0;}
 .listHeader h2{letter-spacing:-.025em;}
-#sumModal .sumTable td[data-l]:not(.l)::before,.accField span,.adminPill,.adminStageTab,.adminTab h4,.amtCat > span,.calcPay i,.calcPay span,.ceSecTitle,.dayEdTime span,.doLbl,.docAmt.empty,.docTagPick,.docTagPill,.editLink,.emDay,.expandLinks summary,.fgLabel,.field label,.fieldBlockTitle,.fieldMoreBtn,.fieldNoteLabel,.fieldSchedForm .field label,.fieldSecHead,.fieldSecPreview .fspMeta,.followupBadge,.fsKey,.fsNoteHead,.fsTitle,.fuSelBtn,.gnLbl,.headerTabs button,.kv b,.listEditor h5,.loginCard .tag,.modalHeadCust .mhHomeownerTag,.moneyFld > span,.noteFieldGroup label,.noteFollowTag,.noteItem .noteType,.offTag,.panelTitle,.priorWhy,.reqHead,.schedCalGrid .dow,.schedDblTag,.schedHead .schedHeadSub,.schedLoggedTag,.schedRmDow,.schedRmLog,.schedSubHeader,.sideBySide>details>summary,.sortWrap label,.stageCur,.subListHeader,.sumTable thead th,.sumTile span,.syncPill,.tag,.tinyEdit{text-transform:none !important;letter-spacing:0 !important;}
+#sumModal .sumTable td[data-l]:not(.l)::before,
+.accField span,
+.adminStageTab,
+.adminTab h4,
+.amtCat > span,
+.calcPay i,
+.calcPay span,
+.ceSecTitle,
+.dayEdTime span,
+.doLbl,
+.docAmt.empty,
+.docTagPick,
+.editLink,
+.emDay,
+.expandLinks summary,
+.fgLabel,
+.field label,
+.fieldBlockTitle,
+.fieldMoreBtn,
+.fieldNoteLabel,
+.fieldSchedForm .field label,
+.fieldSecHead,
+.followupBadge,
+.fsKey,
+.fsNoteHead,
+.fsTitle,
+.fuSelBtn,
+.gnLbl,
+.headerTabs button,
+.kv b,
+.listEditor h5,
+.loginCard .tag,
+.modalHeadCust .mhHomeownerTag,
+.moneyFld > span,
+.noteFieldGroup label,
+.noteFollowTag,
+.noteItem .noteType,
+.offTag,
+.panelTitle,
+.reqHead,
+.schedCalGrid .dow,
+.schedDblTag,
+.schedHead .schedHeadSub,
+.schedLoggedTag,
+.schedRmDow,
+.schedRmLog,
+.schedSubHeader,
+.sideBySide>details>summary,
+.sortWrap label,
+.stageCur,
+.subListHeader,
+.sumTable thead th,
+.sumTile span,
+.syncPill,
+.tag,
+.tinyEdit{text-transform:none !important;letter-spacing:0 !important;}
 
 /* Page ground */
 html:not(.hc) body, html:not(.hc) main{background-image:none;}
@@ -4946,14 +4893,73 @@ html:not(.hc) .fieldStatus::before,
 html:not(.hc) .ceBox::before,html:not(.hc) .ceSec::before{
   content:'';position:absolute;left:8px;top:10px;bottom:10px;width:5px;border-radius:4px;background:var(--pc);pointer-events:none;}
 .fieldGrid .fgCell.fgName{border-radius:14px;}
-.fieldGrid .fgHit{justify-content:flex-start;text-align:left;}
-.fieldGrid .fgValue{text-align:left;}
 .fieldActions .fieldBtn{border-radius:18px;}
+
+/* ---- Polish (12/12/2026) ---- */
+/* Long lists: cards off screen are not drawn until they scroll into view. */
+#mainArea .woRow{content-visibility:auto;contain-intrinsic-size:auto 170px;}
+/* Card buttons: one shape, size and type treatment. Each keeps its own
+   colors and symbol. */
+.cardActs .actBtn,.cardActs .ciBtn{
+  flex-direction:row;gap:7px;border-radius:12px;border-width:1.5px;border-style:solid;
+  font-weight:700;letter-spacing:0;white-space:nowrap;box-shadow:none;}
+.cardActs .actBtn .ic,.cardActs .ciBtn .ic{width:16px;height:16px;opacity:1;}
+/* Settings: every row is the label on the left with one control on the
+   right, either an On/Off switch or an arrow to open it. */
+.settingsMenu .onOffBtn{flex-shrink:0;min-width:58px;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font:inherit;font-size:.8em;font-weight:800;color:var(--navy);}
+html.dark .settingsMenu .onOffBtn{color:#d8e0ec;}
+.settingsMenu .onOffBtn.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+html.hc .settingsMenu .onOffBtn.on{color:var(--hc-bg);}
+.settingsRow.navRow{width:100%;border:0;border-bottom:1px solid var(--line-soft);background:none;font:inherit;color:inherit;cursor:pointer;text-align:left;justify-content:flex-start;gap:8px;}
+.settingsRow.navRow > span{flex:1;}
+.settingsRow.navRow:hover{background:var(--well);}
+.settingsRow.navRow .umChev{width:15px;height:15px;transform:rotate(180deg);color:var(--muted);flex-shrink:0;}
+/* Count badges: one shape and type everywhere. Navy on light surfaces,
+   translucent white on navy ones, orange on the tab you are on. */
+nav.tabs button .count,.subListHeader .count,.hoChip span,.emTabN{
+  display:inline-grid;place-items:center;min-width:1.8em;height:1.8em;padding:0 .5em;
+  border-radius:999px;font-family:var(--f-body);font-weight:800;font-variant-numeric:tabular-nums;
+  line-height:1;letter-spacing:0;box-sizing:border-box;}
+.subListHeader .count,.hoChip span,.emTabN{font-size:.8em;}
+html:not(.hc) .hoChip span,html:not(.hc) .hoChip.ho-done span,html:not(.hc) .hoChip.ho-notdone span,html:not(.hc) .emTabN{background:var(--navy);color:#fff;}
+html.dark:not(.hc) .hoChip span,html.dark:not(.hc) .hoChip.ho-done span,html.dark:not(.hc) .hoChip.ho-notdone span,html.dark:not(.hc) .emTabN{background:#33425c;color:#fff;}
+html:not(.hc) .hoChip.on span,html:not(.hc) .emPills button.on .emTabN{background:rgba(255,255,255,.22);color:#fff;}
+html.dark:not(.hc) .hoChip.on span{color:#111827;background:rgba(0,0,0,.14);}
+[role=dialog]:focus,[role=dialog]:focus-visible{outline:none;}
+/* Phones: New Work Order and the sort picker sit side by side on one line
+   without wrapping their words. */
+@media (max-width:767px){
+  .listHeader.woHeader .newWoBtn{white-space:nowrap;max-width:none;flex:0 0 auto;font-size:max(14px, calc(var(--mScale,18px)*.56));}
+  .listHeader.woHeader .sortWrap{max-width:none;flex:1 1 0;font-size:max(14px, calc(var(--mScale,18px)*.56));}
+  .listHeader.woHeader .sortWrap select{width:100%;font-size:1em;}
+}
+/* Day Off length: at most two lines per choice. */
+.doLen button{font-size:.74em;line-height:1.15;padding:8px 6px;text-wrap:balance;}
 </style>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<script>
+/* Google's sign-in and sync code loads alongside the page instead of before
+   it, so the portal can draw right away. Anything that needs it waits with
+   whenFirebase(). */
+(function(){
+  var base='https://www.gstatic.com/firebasejs/9.23.0/';
+  var files=['firebase-app-compat.js','firebase-firestore-compat.js','firebase-storage-compat.js','firebase-auth-compat.js'];
+  var left=files.length, waiting=[];
+  window.GH_FB_READY=false;
+  window.whenFirebase=function(cb){ if(window.GH_FB_READY) cb(); else waiting.push(cb); };
+  function done(){
+    if(--left) return;
+    window.GH_FB_READY=true;
+    waiting.splice(0).forEach(function(cb){ try{ cb(); }catch(e){ console.error(e); } });
+  }
+  files.forEach(function(f){
+    var s=document.createElement('script');
+    s.src=base+f; s.async=false; s.onload=done; s.onerror=done;
+    document.head.appendChild(s);
+  });
+})();
+</script>
 <script>
 /* ---- Daily database usage ----
    Every device keeps a running count of the documents it reads and saves and
@@ -5308,15 +5314,15 @@ window._bootSafety = setTimeout(function(){
         </div>
         <div class="settingsMenu subMenu notifMenu" id="notifMenu">
           <button type="button" class="umBack" onclick="openSubMenu('settingsMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Notifications</span></button>
-          <div class="settingsRow notifGroup"><span>Job Alerts</span><button class="hcToggleBtn rolodexBtn" data-pgroup="job" onclick="togglePushGroup('job')" aria-pressed="false">Off</button></div>
-          <div class="settingsRow notifItem"><span>Job Scheduled</span><button class="hcToggleBtn rolodexBtn" data-pkey="sched" onclick="togglePushPref('sched')" aria-pressed="false">Off</button></div>
-          <div class="settingsRow notifItem"><span>Job Rescheduled</span><button class="hcToggleBtn rolodexBtn" data-pkey="resched" onclick="togglePushPref('resched')" aria-pressed="false">Off</button></div>
-          <div class="settingsRow notifItem"><span>Date Changed, Added, or Removed</span><button class="hcToggleBtn rolodexBtn" data-pkey="dates" onclick="togglePushPref('dates')" aria-pressed="false">Off</button></div>
-          <div class="settingsRow notifItem"><span>Time Changed</span><button class="hcToggleBtn rolodexBtn" data-pkey="times" onclick="togglePushPref('times')" aria-pressed="false">Off</button></div>
-          <div class="settingsRow notifGroup"><span>Days Off</span><button class="hcToggleBtn rolodexBtn" data-pgroup="off" onclick="togglePushGroup('off')" aria-pressed="false">Off</button></div>
-          <div class="settingsRow notifItem"><span>Employee Days Off</span><button class="hcToggleBtn rolodexBtn" data-pkey="off" onclick="togglePushPref('off')" aria-pressed="false">Off</button></div>
-          <div class="settingsRow notifItem"><span>Business Closed or Hours Changed</span><button class="hcToggleBtn rolodexBtn" data-pkey="biz" onclick="togglePushPref('biz')" aria-pressed="false">Off</button></div>
-          <div class="settingsRow notifGroup"><span>Follow-Up Due</span><button class="hcToggleBtn rolodexBtn" data-pkey="fu" onclick="togglePushPref('fu')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifGroup"><span>Job Alerts</span><button class="hcToggleBtn onOffBtn" data-pgroup="job" onclick="togglePushGroup('job')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Job Scheduled</span><button class="hcToggleBtn onOffBtn" data-pkey="sched" onclick="togglePushPref('sched')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Job Rescheduled</span><button class="hcToggleBtn onOffBtn" data-pkey="resched" onclick="togglePushPref('resched')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Date Changed, Added, or Removed</span><button class="hcToggleBtn onOffBtn" data-pkey="dates" onclick="togglePushPref('dates')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Time Changed</span><button class="hcToggleBtn onOffBtn" data-pkey="times" onclick="togglePushPref('times')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifGroup"><span>Days Off</span><button class="hcToggleBtn onOffBtn" data-pgroup="off" onclick="togglePushGroup('off')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Employee Days Off</span><button class="hcToggleBtn onOffBtn" data-pkey="off" onclick="togglePushPref('off')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Business Closed or Hours Changed</span><button class="hcToggleBtn onOffBtn" data-pkey="biz" onclick="togglePushPref('biz')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifGroup"><span>Follow-Up Due</span><button class="hcToggleBtn onOffBtn" data-pkey="fu" onclick="togglePushPref('fu')" aria-pressed="false">Off</button></div>
         </div>
         <div class="settingsMenu subMenu" id="settingsMenu">
           <button type="button" class="umBack" onclick="openSubMenu('userMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Settings</span></button>
@@ -5326,32 +5332,15 @@ window._bootSafety = setTimeout(function(){
           </div>
           <div class="settingsRow">
             <span>Dark Mode</span>
-            <button class="hcToggleBtn" id="darkBtn" onclick="toggleDarkMode()" title="Toggle dark mode" aria-pressed="false">
-              <svg class="ic" aria-hidden="true" style="width:20px;height:20px;"><use href="#i-moon"/></svg>
-            </button>
+            <button class="hcToggleBtn onOffBtn" id="darkBtn" onclick="toggleDarkMode()" aria-pressed="false">Off</button>
           </div>
           <div class="settingsRow">
             <span>High Contrast</span>
-            <button class="hcToggleBtn" id="contrastBtn" onclick="toggleHighContrast()" title="Toggle high contrast" aria-pressed="false">
-              <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true">
-                <circle cx="10" cy="10" r="8.5" fill="#fff" stroke="#000" stroke-width="1.4"/>
-                <path d="M10 1.5a8.5 8.5 0 0 1 0 17z" fill="#000"/>
-              </svg>
-            </button>
+            <button class="hcToggleBtn onOffBtn" id="contrastBtn" onclick="toggleHighContrast()" aria-pressed="false">Off</button>
           </div>
-          <div class="settingsRow">
-            <span>Rolodex View</span>
-            <button class="hcToggleBtn rolodexBtn" id="rolodexBtn" onclick="toggleRolodex()" title="Show each list as a rolodex of cards" aria-pressed="false">Off</button>
-          </div>
-          <div class="settingsRow">
-            <span>Password</span>
-            <button class="editLink" id="changePwBtn" onclick="closeSettingsMenus(); openChangePassword()">Change</button>
-          </div>
-          <button type="button" class="settingsRow notifOpen" id="pushRow" onclick="openSubMenu('notifMenu'); syncPushBtn();"><span>Notifications</span><b class="notifState" id="pushState">Off</b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <div class="settingsRow" id="feedRow">
-            <span>Phone Calendar</span>
-            <button class="editLink" onclick="openPhoneCalendar()">Open</button>
-          </div>
+          <button type="button" class="settingsRow navRow" id="changePwBtn" onclick="closeSettingsMenus(); openChangePassword()"><span>Password</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="settingsRow navRow notifOpen" id="pushRow" onclick="openSubMenu('notifMenu'); syncPushBtn();"><span>Notifications</span><b class="notifState" id="pushState">Off</b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="settingsRow navRow" id="feedRow" onclick="openPhoneCalendar()"><span>Phone Calendar</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <div class="settingsRow logoutRow">
             <button class="logoutBtn" onclick="closeSettingsMenus(); confirmLogout()">Sign Out</button>
           </div>
@@ -5690,7 +5679,6 @@ function goToWorkOrderInWorkflow(id){
   switchTab(workOrderCurrentTab(wo));
   setTimeout(()=>{
     const el=document.querySelector('.woRow[data-wo-id="'+id+'"]');
-    if(el && el.__rolo) el.__rolo.goToId(id);
     if(el){
       el.scrollIntoView({behavior:'smooth', block:'center'});
       el.classList.add('jumpHighlight');
@@ -6242,7 +6230,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121201;
+var APP_BUILD=2026121204;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -6796,7 +6784,7 @@ function saveSyncConfig(){
   if(!cfg.apiKey || !cfg.projectId){ err.textContent='Config is missing apiKey or projectId.'; return; }
   localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg));
   closeModal();
-  initSync();
+  whenFirebase(initSync);
   showAuthError('');
   toast('Connecting sync…');
 }
@@ -6954,12 +6942,6 @@ function expandRepeatDates(startIso, endIso, repeat){
   }
   return [startIso]; // 'none' (or unset), a single occurrence
 }
-/* Human-readable note describing how an entry repeats, shown next to its
-   scheduled time so it's clear only that window is booked each occurrence. */
-function repeatLabel(d){
-  if(!d.repeat || d.repeat==='none') return '';
-  return ' (repeats daily)';
-}
 /* The practice customer was renamed twice. Practice jobs saved before that
    still carry the old name, so they are brought up to date wherever they load,
    and the change is sent up once the cloud's copy is in. */
@@ -7109,7 +7091,7 @@ function setAuthBusy(busy, which){
 
 document.getElementById('loginLogo').src = LOGO_SRC_HI;
 // header logo is its own cropped, sharper image
-initSync();
+whenFirebase(()=>{ initSync(); enterFromSavedSession(); });
 if(!getSyncConfig()){
   showAuthError('This device is not connected to the portal yet. Tap "Sync: Off" above to set it up.');
 }
@@ -7122,6 +7104,16 @@ function attachAuthListener(){
   firebase.auth().onAuthStateChanged(user=>{
     AUTH_READY=true;
     if(user){
+      // Opened early from the saved copy as someone else: start over as the
+      // person actually signed in.
+      if(CURRENT_USER){
+        const rec=(DB.users||{})[CURRENT_USER.username];
+        if(!rec || rec.uid!==user.uid){
+          try{ localStorage.setItem(LAST_UID_KEY, user.uid); }catch(e){}
+          location.reload();
+          return;
+        }
+      }
       PENDING_AUTH_USER=user;
       openDataConnection();
       // If a cloud snapshot has already landed this session, resolve straight
@@ -7140,6 +7132,7 @@ function attachAuthListener(){
         }
       }, 20000);
     } else {
+      try{ localStorage.removeItem(LAST_UID_KEY); }catch(e){}
       PENDING_AUTH_USER=null;
       DATA_LOADED=false;
       clearTimeout(window._authStallTimer);
@@ -7148,6 +7141,22 @@ function attachAuthListener(){
       showLoginScreen();
     }
   });
+}
+/* Someone who was signed in on this device last time sees the board from
+   the copy saved here straight away, while sign-in is confirmed and the
+   latest data comes down. Nothing is sent to the cloud until it has
+   answered (see flushToCloud). If the sign-in turns out to have ended, or
+   belongs to someone else, the login screen or the right person's board
+   replaces it. */
+var LAST_UID_KEY='gh_last_uid';
+function enterFromSavedSession(){
+  if(window.GH_TRAINING || window.GH_PRIVATE || CURRENT_USER || !getSyncConfig()) return;
+  let uid=null; try{ uid=localStorage.getItem(LAST_UID_KEY); }catch(e){}
+  if(!uid) return;
+  const record=Object.values(DB.users||{}).find(u=>u && u.uid===uid);
+  if(!record || record.pending) return;
+  setSyncPill('connecting');
+  enterApp(record);
 }
 /* Opens the portal from the copy saved on this device when the cloud cannot
    be reached. Only for someone who has already signed in here before. Changes
@@ -7454,6 +7463,7 @@ function doSignUp(){
 }
 function doSignIn(){
   if(AUTH_BUSY) return;
+  if(!window.GH_FB_READY){ whenFirebase(doSignIn); return; }
   const email=document.getElementById('siEmail').value.trim();
   const pass=document.getElementById('siPass').value;
   const err=document.getElementById('siErr');
@@ -7474,6 +7484,7 @@ function doSignIn(){
     .finally(()=>setAuthBusy(false,'in'));
 }
 function sendPasswordReset(){
+  if(!window.GH_FB_READY){ whenFirebase(sendPasswordReset); return; }
   const email=document.getElementById('siEmail').value.trim();
   const err=document.getElementById('siErr');
   if(!email){ err.textContent='Enter your email address first, then tap Forgot password.'; return; }
@@ -7482,6 +7493,7 @@ function sendPasswordReset(){
     .catch(e=>{ err.textContent=authErrorMessage(e); });
 }
 function enterApp(u){
+  try{ if(u.uid && !window.GH_TRAINING && !window.GH_PRIVATE) localStorage.setItem(LAST_UID_KEY, u.uid); }catch(e){}
   try{ if(window.GH_USAGE && syncDb) GH_USAGE.user(u.username, syncDb, !window.GH_TRAINING); }catch(e){}
   try{ lostSyncStart(); }catch(e){}
   CURRENT_USER={username:u.username, displayName:fullName(u), isAdmin:u.isAdmin};
@@ -7504,7 +7516,6 @@ function enterApp(u){
   switchTab(lastTab());
   fitTabLabelsSoon();
   syncFieldModeBtn();
-  syncRolodexBtn();
   restoreSession();
   hideBootSplash();
   pushOpenFromUrl();
@@ -7631,6 +7642,7 @@ function confirmLogout(){
 }
 function logout(){
   closeModal();
+  try{ localStorage.removeItem(LAST_UID_KEY); }catch(e){}
   // The sort preference is a display setting, not session data, clearing it
   // on sign-out meant it silently reset every single time.
   firebase.auth().signOut().catch(e=>console.error(e));
@@ -8029,24 +8041,6 @@ function setCount(id, n){
   setTimeout(()=>el.classList.remove('bump'), 460);
 }
 
-/* =========================================================================
-   ROLODEX VIEW
-   Position is a continuous number: 0 is the first card facing you, 1.5 is
-   halfway between the second and third. A spring pulls it toward a target,
-   so a flick carries on, slows and settles with a slight, soft overshoot,
-   and a mouse wheel or trackpad moves it smoothly instead of in jumps.
-========================================================================= */
-var ROLODEX_KEY='gh_rolodex';
-var ROLODEX=false;
-try{ ROLODEX = localStorage.getItem(ROLODEX_KEY)==='1'; }catch(e){}
-var ROLO_FRONT={};   // drum key -> work order id at the front, kept across re-renders
-function toggleRolodex(){
-  ROLODEX=!ROLODEX;
-  try{ localStorage.setItem(ROLODEX_KEY, ROLODEX?'1':'0'); }catch(e){}
-  syncRolodexBtn();
-  renderMain();
-  toast(ROLODEX ? 'Rolodex view on.' : 'Rolodex view off.');
-}
 /* ---------------------------------------------------------------------
    Notifications on this device.
 
@@ -8206,298 +8200,6 @@ function pushBookedBefore(wo, type){
   const word=(type==='presite'?'pre-site':'whole job')+' date';
   return (wo.adminLog||[]).some(l=>l && typeof l.text==='string' && /^(Added|Changed a) /.test(l.text) && l.text.indexOf(word)!==-1);
 }
-function syncRolodexBtn(){
-  const b=document.getElementById('rolodexBtn');
-  if(!b) return;
-  b.setAttribute('aria-pressed', ROLODEX?'true':'false');
-  b.classList.toggle('on', ROLODEX);
-  b.textContent = ROLODEX ? 'On' : 'Off';
-}
-/* Every wheel scroll on the page passes through here and is handed to the
-   rolodex under the cursor. A listener on each drum is not enough: Chrome
-   decides ahead of time which parts of the page have a blocking scroll
-   listener, and on a fresh load it can decide before the drums exist, so it
-   scrolls the page straight past them. A page-level listener is always
-   honoured. */
-document.addEventListener('wheel', e=>{
-  if(!ROLODEX) return;
-  const drum=e.target && e.target.closest ? e.target.closest('.rolo') : null;
-  if(drum && drum.__roloWheel) drum.__roloWheel(e);
-}, {passive:false, capture:true});
-function initRolodexes(root){
-  if(!ROLODEX) return;
-  (root||document).querySelectorAll('.rolo').forEach(el=>{ try{ makeRolodex(el); }catch(e){ console.error('Rolodex failed', e); } });
-}
-function makeRolodex(drum){
-  const key=drum.dataset.roloKey;
-  const cards=[...drum.querySelectorAll(':scope > .woRow')];
-  const n=cards.length;
-  if(!n) return;
-  cards.forEach(c=>c.classList.add('roloCard'));
-  const reduce=reducedMotion();
-  const STEP=24*Math.PI/180;          // angle between neighbouring cards
-  const VISIBLE=3.4;                  // cards beyond this are faded out
-
-  let R=200, stepPx=80, maxH=120;
-  /* The grab zone: a soft frame around the front card, a thin edge wider
-     than the card itself. Only touches, drags and wheel scrolls that start
-     inside it move the rolodex; everywhere else scrolls the page. A slim
-     bar down its right side shows where you are in the list. */
-  const EDGE=10;
-  const zone=document.createElement('div');
-  zone.className='roloZone';
-  zone.innerHTML='<div class="roloTrack"><div class="roloThumb"></div></div>';
-  drum.insertBefore(zone, drum.firstChild);
-  const thumb=zone.querySelector('.roloThumb');
-  if(n<2) zone.classList.add('single');
-  let tops=[], hts=[];
-  function placeZone(i){
-    if(tops[i]==null) return;
-    zone.style.top=(tops[i]-EDGE)+'px';
-    zone.style.height=(hts[i]+EDGE*2)+'px';
-  }
-  function inZone(x,y){
-    const r=zone.getBoundingClientRect();
-    return x>=r.left && x<=r.right && y>=r.top && y<=r.bottom;
-  }
-  // The counter sits just under the drum, outside its edge fade.
-  const pos=document.createElement('div');
-  pos.className='roloPos';
-  drum.after(pos);
-
-  function measure(){
-    maxH=0;
-    const hs=cards.map(c=>{ const h=c.offsetHeight; if(h>maxH) maxH=h; return h; });
-    R=Math.max(150, maxH*1.15);
-    stepPx=R*Math.sin(STEP);
-    // Upcoming cards stand above the front one with their names showing;
-    // cards already flipped past drop away underneath in a thinner strip.
-    const peekTop=Math.round(R*Math.sin(STEP*2.3)+16);
-    const peekBot=Math.round(R*Math.sin(STEP*1.0)+8);
-    drum.style.setProperty('--peekTop', peekTop+'px');
-    drum.style.setProperty('--peekBot', peekBot+'px');
-    drum.style.height=(maxH+peekTop+peekBot)+'px';
-    drum.style.perspectiveOrigin='50% '+(peekTop+maxH/2)+'px';
-    tops=hs.map(h=>peekTop+(maxH-h)/2); hts=hs;
-    cards.forEach((c,i)=>{ c.style.top=tops[i]+'px'; });
-    placeZone(lastFront>=0 ? lastFront : Math.round(clampT(p)));
-  }
-
-  let p=0, v=0, target=0;
-  const startId=ROLO_FRONT[key];
-  if(startId!=null){
-    const i=cards.findIndex(c=>String(c.dataset.woId)===String(startId));
-    if(i>=0){ p=target=i; }
-  }
-  const clampT=t=>Math.max(0, Math.min(n-1, t));
-  // Past either end the drum gives way less and less, like pulling against a spring.
-  const rubber=t=>{
-    if(t<0) return -(1-1/(1+(-t)*0.55))/0.55*0.6;
-    if(t>n-1){ const o=t-(n-1); return n-1+(1-1/(1+o*0.55))/0.55*0.6; }
-    return t;
-  };
-
-  let lastFront=-1;
-  function paint(){
-    const front=Math.round(clampT(p));
-    for(let i=0;i<n;i++){
-      const d=i-p, ad=Math.abs(d);
-      const c=cards[i];
-      const lim = d<0 ? 1.7 : VISIBLE;     // fewer flipped cards show below
-      if(ad>lim+0.6){ c.style.opacity='0'; c.style.visibility='hidden'; continue; }
-      c.style.visibility='';
-      const ang=d*STEP;                     // upcoming cards rise over the top
-      c.style.transform=`translate3d(0,0,${-R}px) rotateX(${ang}rad) translate3d(0,0,${R}px)`;
-      // Cards stay solid so nothing behind shows through; depth comes from a
-      // light haze laid over each card's background as it rolls away, and
-      // the drum's edge fade. They only go transparent as they leave the drum.
-      c.style.opacity=(ad>lim ? Math.max(0,(lim+0.6-ad)/0.6) : 1).toFixed(3);
-      const haze=Math.min(70, Math.round(ad*26));
-      c.style.boxShadow = ad<0.35 ? '' : `inset 0 0 0 9999px color-mix(in srgb, var(--cream) ${haze}%, transparent), 0 ${Math.round(4+ad*2)}px ${Math.round(14+ad*6)}px rgba(15,38,71,${(0.10-ad*0.02).toFixed(3)})`;
-      // Cards in motion near the front ride above the grab frame (z 1500);
-      // the resting neighbours sit under it so the frame's rim stays visible.
-      c.style.zIndex=String(ad<0.98 ? 2000-Math.round(ad*100) : 1000-Math.round(ad*100));
-    }
-    if(front!==lastFront){
-      if(cards[lastFront]) cards[lastFront].classList.remove('front');
-      cards[front].classList.add('front');
-      cards.forEach((c,i)=>c.setAttribute('aria-selected', i===front?'true':'false'));
-      lastFront=front;
-      ROLO_FRONT[key]=cards[front].dataset.woId;
-      pos.textContent=(front+1)+' / '+n;
-      placeZone(front);
-    }
-    if(n>1){
-      const frac=Math.max(0.14, 1/n);
-      thumb.style.height=(frac*100)+'%';
-      thumb.style.top=((clampT(p)/(n-1))*(1-frac)*100)+'%';
-    }
-  }
-
-  let raf=0, lastT=0, stiff=110, damp=17;
-  function frame(t){
-    raf=0;
-    if(!drum.isConnected) return;
-    const dt=Math.min(0.034, lastT ? (t-lastT)/1000 : 0.016);
-    lastT=t;
-    const a=stiff*(target-p)-damp*v;
-    v+=a*dt; p+=v*dt;
-    if(Math.abs(target-p)<0.0008 && Math.abs(v)<0.002){ p=target; v=0; paint(); lastT=0; return; }
-    paint();
-    raf=requestAnimationFrame(frame);
-  }
-  function run(k, c){
-    stiff=k||110; damp=c||17;
-    if(reduce){ p=target; v=0; paint(); return; }
-    if(!raf){ lastT=0; raf=requestAnimationFrame(frame); }
-  }
-  function goTo(i, k, c){ target=clampT(i); run(k, c); }
-
-  /* ---- drag and flick ---- */
-  let drag=null, suppressClick=false, pageFling=0;
-  drum.addEventListener('pointerdown', e=>{
-    if(e.button!==undefined && e.button!==0) return;
-    if(!inZone(e.clientX, e.clientY)){ drag=null; return; }   // outside the frame: leave it to the page
-    if(pageFling){ cancelAnimationFrame(pageFling); pageFling=0; }
-    drag={id:e.pointerId, touch:e.pointerType==='touch', y0:e.clientY, lastY:e.clientY, p0:p, raw:p, moved:false, paging:false, samples:[{t:performance.now(), y:e.clientY}]};
-    suppressClick=false;
-  });
-  drum.addEventListener('pointermove', e=>{
-    if(!drag || e.pointerId!==drag.id) return;
-    const dy=e.clientY-drag.y0;
-    if(!drag.moved){
-      if(Math.abs(dy)<6) return;
-      drag.moved=true; suppressClick=true;
-      try{ drum.setPointerCapture(e.pointerId); }catch(_){}
-      drum.classList.add('grabbing');
-      if(raf){ cancelAnimationFrame(raf); raf=0; }
-      v=0; drag.y0=e.clientY; drag.p0=p;
-    }
-    const k=stepPx*0.8;
-    drag.raw=drag.p0+(e.clientY-drag.y0)/k;
-    if(drag.touch && (drag.raw<0 || drag.raw>n-1)){
-      // Past either end on a touch screen, the same swipe carries on and
-      // scrolls the page, so a tall drum never traps the finger.
-      const bound=drag.raw<0 ? 0 : n-1;
-      window.scrollBy(0, -(e.clientY-drag.lastY));
-      drag.y0=e.clientY-(bound-drag.p0)*k;
-      drag.raw=bound; drag.paging=true;
-    } else if(drag.touch){
-      drag.paging=false;
-    }
-    drag.lastY=e.clientY;
-    p=rubber(drag.raw);
-    target=p;
-    const now=performance.now();
-    drag.samples.push({t:now, y:e.clientY});
-    while(drag.samples.length>2 && now-drag.samples[0].t>90) drag.samples.shift();
-    paint();
-  });
-  function endDrag(e){
-    if(!drag || (e && e.pointerId!==drag.id)) return;
-    const d=drag; drag=null;
-    drum.classList.remove('grabbing');
-    if(!d.moved) return;
-    const s0=d.samples[0], s1=d.samples[d.samples.length-1];
-    const dtS=Math.max(0.016,(s1.t-s0.t)/1000);
-    const vel=((s1.y-s0.y)/dtS)/(stepPx*0.8);      // cards per second
-    if(d.paging){
-      // Hand the flick to the page with the same easing-out a native scroll has.
-      let pv=-(s1.y-s0.y)/dtS, last=performance.now();
-      const step=t=>{
-        const dt=Math.min(0.034,(t-last)/1000); last=t;
-        pv*=Math.pow(0.04, dt);
-        if(Math.abs(pv)<20){ pageFling=0; return; }
-        window.scrollBy(0, pv*dt);
-        pageFling=requestAnimationFrame(step);
-      };
-      if(!reduce && Math.abs(pv)>120) pageFling=requestAnimationFrame(step);
-      v=0; goTo(Math.round(clampT(p)));
-      setTimeout(()=>{ suppressClick=false; }, 0);
-      return;
-    }
-    v=vel;
-    goTo(Math.round(clampT(p+vel*0.32)), 95, 15.5);
-    setTimeout(()=>{ suppressClick=false; }, 0);
-  }
-  drum.addEventListener('pointerup', endDrag);
-  drum.addEventListener('pointercancel', endDrag);
-
-  /* A tap on a card behind the front one rolls it forward instead of opening it. */
-  drum.addEventListener('click', e=>{
-    if(suppressClick){ e.preventDefault(); e.stopPropagation(); suppressClick=false; return; }
-    const card=e.target.closest('.roloCard');
-    if(!card) return;
-    const i=cards.indexOf(card);
-    if(i!==Math.round(clampT(p))){ e.preventDefault(); e.stopPropagation(); goTo(i); }
-  }, true);
-
-  /* ---- wheel and trackpad ---- */
-  /* A wheel or trackpad gesture is one unbroken run of wheel events, including
-     the momentum a hard flick keeps sending after the fingers lift. A gesture
-     that moved the drum stays with the drum even after it hits the first or
-     last card, so the page never takes over mid-swipe. Only a fresh gesture
-     that starts at the end goes to the page. */
-  const GESTURE_GAP=300;   // ms of quiet that ends a gesture
-  let wheelTimer=0, lastWheelT=0, gesture={drum:false, page:false};
-  drum.__roloWheel = e=>{
-    if(e.ctrlKey) return;
-    let dy=e.deltaY;
-    if(e.deltaMode===1) dy*=33; else if(e.deltaMode===2) dy*=400;
-    const now=performance.now();
-    if(now-lastWheelT>GESTURE_GAP){
-      gesture={drum:false, page:!inZone(e.clientX, e.clientY)};
-    }
-    lastWheelT=now;
-    if(gesture.page) return;                   // this gesture already belongs to the page
-    // Natural scrolling: the cards travel the same way the fingers do, the
-    // same as dragging. Fingers moving down (deltaY below zero) pull the next
-    // card down over the top, so the drum position moves against deltaY.
-    const atStart=target<=0.001 && dy>0, atEnd=target>=n-1-0.001 && dy<0;
-    if(atStart || atEnd){
-      if(gesture.drum){ e.preventDefault(); return; }   // hold the page still
-      gesture.page=true; return;               // fresh gesture at the end: scroll the page
-    }
-    gesture.drum=true;
-    e.preventDefault();
-    target=clampT(target-dy/110);
-    run(140, 19);
-    clearTimeout(wheelTimer);
-    wheelTimer=setTimeout(()=>goTo(Math.round(target), 120, 16), 130);
-  };
-
-  /* ---- keyboard ---- */
-  drum.addEventListener('keydown', e=>{
-    const f=Math.round(target);
-    if(e.key==='ArrowDown'||e.key==='ArrowRight'){ e.preventDefault(); goTo(f+1); }
-    else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ e.preventDefault(); goTo(f-1); }
-    else if(e.key==='PageDown'){ e.preventDefault(); goTo(f+5); }
-    else if(e.key==='PageUp'){ e.preventDefault(); goTo(f-5); }
-    else if(e.key==='Home'){ e.preventDefault(); goTo(0); }
-    else if(e.key==='End'){ e.preventDefault(); goTo(n-1); }
-    else if(e.key==='Enter' && e.target===drum){ e.preventDefault(); const c=cards[Math.round(clampT(p))]; if(c) c.click(); }
-  });
-
-  const api={ goToId(id){ const i=cards.findIndex(c=>String(c.dataset.woId)===String(id)); if(i>=0) goTo(i); } };
-  cards.forEach(c=>{ c.__rolo=api; });
-
-  measure(); paint();
-  if(window.ResizeObserver){
-    let w=drum.clientWidth, h=cards.map(c=>c.offsetHeight).join(','), queued=false;
-    const ro=new ResizeObserver(()=>{
-      if(queued) return; queued=true;
-      requestAnimationFrame(()=>{
-        queued=false;
-        if(!drum.isConnected){ ro.disconnect(); return; }
-        const nh=cards.map(c=>c.offsetHeight).join(',');
-        if(drum.clientWidth!==w || nh!==h){ w=drum.clientWidth; h=nh; measure(); paint(); }
-      });
-    });
-    ro.observe(drum); cards.forEach(c=>ro.observe(c));
-  }
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(drum.isConnected){ measure(); paint(); } });
-}
-
 function subGroupHTML(label, list, opts){
   opts=opts||{};
   let inner;
@@ -8509,11 +8211,9 @@ function subGroupHTML(label, list, opts){
   }
   return `<h3 class="subListHeader">${label} <span class="count">${list.length}</span>${opts.headerExtra||''}</h3>${opts.before||''}${inner}${opts.after||''}`;
 }
-/* A list of cards, either plain or as a rolodex drum when that view is on. */
+/* A list of cards. */
 function listBodyHTML(list, opts, key){
-  const rows=list.map(wo=>rowHTML(wo, opts)).join('');
-  if(!ROLODEX || opts.plain) return '<div>'+rows+'</div>';
-  return `<div class="rolo" data-rolo-key="${esc(key)}" tabindex="0" role="listbox" aria-label="${esc(String(key).split(':').slice(1).join(':'))}">${rows}</div>`;
+  return '<div>'+list.map(wo=>rowHTML(wo, opts)).join('')+'</div>';
 }
 function renderMain(){
   const main=document.getElementById('mainArea');
@@ -8596,7 +8296,6 @@ function renderMain(){
   }
   main.innerHTML=html;
   applyListMotion(main);
-  initRolodexes(main);
 }
 let HIST_FILTER='all';
 function setHistFilter(k){ HIST_FILTER = HIST_FILTER===k && k!=='all' ? 'all' : k; renderMain(); }
@@ -8899,11 +8598,13 @@ function applyListMotion(main){
   if(!STAGGER_NEXT_RENDER) return;
   STAGGER_NEXT_RENDER=false;
   if(reducedMotion()) return;
+  // Only the first dozen cards are staggered; the rest are off screen.
   const rows=main.querySelectorAll('.woRow');
-  rows.forEach((el,i)=>el.style.setProperty('--i', Math.min(i,12)));
+  for(let i=0;i<rows.length && i<13;i++) rows[i].style.setProperty('--i', i);
   main.classList.remove('stagger');
-  void main.offsetWidth;            // restart the animations on a re-render
-  main.classList.add('stagger');
+  // Restart the animations on the next frame instead of forcing the whole
+  // list to be laid out twice.
+  requestAnimationFrame(()=>main.classList.add('stagger'));
   clearTimeout(LIST_MOTION_TIMER);
   LIST_MOTION_TIMER=setTimeout(()=>main.classList.remove('stagger'), 900);
 }
@@ -10056,20 +9757,6 @@ function openNewWorkOrder(){
 /* =========================================================================
    GLOBAL SEARCH
 ========================================================================= */
-/* The search bar was a full row of screen on a phone for something used a few
-   times a day. It collapses to its icon and expands on tap. */
-function toggleSearchBar(){
-  const bar=document.getElementById('globalSearchBar');
-  if(!bar) return;
-  const opening=!bar.classList.contains('open');
-  bar.classList.toggle('open', opening);
-  const tb=document.getElementById('searchToggleBtn');
-  if(tb){ tb.setAttribute('aria-expanded', opening?'true':'false'); tb.classList.toggle('on', opening); }
-  if(opening){
-    const i=document.getElementById('globalSearchInput');
-    if(i) setTimeout(()=>i.focus(), 40);
-  }
-}
 function runGlobalSearch(){
   const input=document.getElementById('globalSearchInput');
   const raw=input ? input.value.trim() : '';
@@ -10192,23 +9879,12 @@ function addDaysIso(iso, n){
   const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n);
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-function schedDayTimesApply(){ return SCHED_TYPE==='full' && SCHED_DAYS.length>1; }
 function setSchedDayTime(iso, field, val){
   captureSchedFields();
   const cur=SCHED_DAYTIMES[iso] || {startTime:SCHED_STIME, endTime:SCHED_ETIME};
   const next=Object.assign({}, cur, {[field]:val});
   if(next.startTime===SCHED_STIME && next.endTime===SCHED_ETIME) delete SCHED_DAYTIMES[iso];
   else SCHED_DAYTIMES[iso]=next;
-  refreshSchedDayTimes();
-}
-function resetSchedDayTime(iso){
-  captureSchedFields();
-  delete SCHED_DAYTIMES[iso];
-  refreshSchedDayTimes();
-}
-function toggleSchedDayTimes(){
-  captureSchedFields();
-  SCHED_DAYTIMES_OPEN=!SCHED_DAYTIMES_OPEN;
   refreshSchedDayTimes();
 }
 /* Redraws only the by-day times, so a tap on Save right after typing a time
@@ -10411,7 +10087,6 @@ function crewSplitStyle(crew){
   });
   return `border-left:0;padding:3px 6px 5px;background:linear-gradient(90deg,${bar.join(',')}) left bottom/100% 3px no-repeat,linear-gradient(90deg,${tint.join(',')})`;
 }
-function crewTint(c){ try{ return hexA(c,.16); }catch(e){ return c; } }
 function crewAvatarHTML(username){
   return `<span class="crewAv" style="${pcStyle(crewColor(username))}" title="${esc(crewName(username))}">${esc(crewInitial(username))}</span>`;
 }
@@ -11958,26 +11633,6 @@ function fieldPeopleHTML(wo){
   if(t('homeownerName') || t('homeownerPhone') || t('homeownerNote')) cards.push(card('fgPerson--ho','Homeowner','Homeowner', t('homeownerName'), t('homeownerPhone'), t('homeownerNote'), 'home-person'));
   return cards.length ? `<div class="fieldPeople">${cards.join('')}</div>` : '';
 }
-/* The pink card holds every extra person on the job: the alternate contact
-   (name, number and note) and the homeowner. Each is one row in the same
-   style, so the card reads the same whichever of them a job has. */
-function fieldHomeownerHTML(wo){
-  const c=wo.customer||{};
-  const row=(label, nm, ph, note)=>`<div class="fieldSecHead fieldSecHead--withFace">
-      <span>${label}</span>
-      <span class="fieldSecFace"><span class="hoFace">
-        ${nm ? `<button type="button" data-v="${esc(nm)}" onclick="openCopyOnly(this.dataset.v)">${esc(nm)}</button>` : ''}
-        ${ph ? `<button type="button" class="hoPhone" data-v="${esc(ph)}" onclick="openPhoneAction(this.dataset.v)">${esc(ph)}</button>` : ''}
-      </span></span>
-      <span></span>
-    </div>${note ? `<div class="hoNote">${esc(note)}</div>` : ''}`;
-  const rows=[];
-  const t=k=>String(c[k]||'').trim();
-  if(t('altPhoneName') || t('altPhone') || t('altPhoneNote')) rows.push(row('Alternate Contact', t('altPhoneName'), t('altPhone'), t('altPhoneNote')));
-  if(t('homeownerName') || t('homeownerPhone') || t('homeownerNote')) rows.push(row('Homeowner', t('homeownerName'), t('homeownerPhone'), t('homeownerNote')));
-  if(!rows.length) return '';
-  return `<div class="fieldSec fieldSec--homeowner">${rows.map(r=>`<div class="hoRow">${r}</div>`).join('')}</div>`;
-}
 /* Check in and check out are the same button in two states, and it only
    appears on a day the job is actually scheduled for. Tapping it logs a time;
    tapping the strip unfolds every scheduled day, today included, which is
@@ -12942,20 +12597,19 @@ function fitFieldValues(){
   const over=v=>v.scrollWidth>v.clientWidth+1;
   vals.forEach(v=>{
     const row=v.parentElement;
-    // Tried in order: centred; using the space on the right too; for an
-    // address, without the city and state; and only then smaller text.
-    if(over(v)) row.classList.add('fgTight');
-    if(over(v) && v.querySelector('.fgAddrShort')){
-      row.classList.remove('fgTight');
-      v.classList.add('useShort');
-      if(over(v)) row.classList.add('fgTight');
-    }
+    // Tried in order, keeping the value centred as long as possible: as is;
+    // for an address, without the city and state; slightly smaller text;
+    // and only then using the space on the right too.
+    if(over(v) && v.querySelector('.fgAddrShort')) v.classList.add('useShort');
     let size=parseFloat(getComputedStyle(v).fontSize)||16;
-    const min=Math.min(size, 11);
-    for(let i=0;i<10 && v.scrollWidth>v.clientWidth+1 && size>min;i++){
-      size=Math.max(min, Math.floor(size*Math.max(0.8, (v.clientWidth/v.scrollWidth))*10)/10);
-      v.style.fontSize=size+'px';
-    }
+    const shrink=floor=>{
+      for(let i=0;i<10 && over(v) && size>floor;i++){
+        size=Math.max(floor, Math.floor(size*Math.max(0.8, (v.clientWidth/v.scrollWidth))*10)/10);
+        v.style.fontSize=size+'px';
+      }
+    };
+    shrink(Math.max(Math.min(size, 11), size*0.82));
+    if(over(v)){ row.classList.add('fgTight'); shrink(Math.min(size, 11)); }
   });
 }
 window.addEventListener('resize', ()=>{ clearTimeout(window.__fitT); window.__fitT=setTimeout(()=>{ layoutJobLead(); markPreviewOverflow(); fitFieldValues(); }, 120); });
@@ -13083,11 +12737,6 @@ function toggleCeSec(key){
   body.hidden=!open;
   const b=sec.querySelector('.ceSecHead'); if(b) b.setAttribute('aria-expanded', open);
   if(open){ const f=body.querySelector('input'); if(f) setTimeout(()=>f.focus({preventScroll:true}), 30); }
-}
-function altContactFieldsHTML(c){
-  c=c||{};
-  return `${custField('altPhoneName','Alternate Contact Name (optional)', c.altPhoneName)}
-  <div class="kv"><b>Alternate Contact Note (optional)</b><textarea id="cf_altPhoneNote" rows="2" style="width:100%;padding:7px 9px;border-radius:8px;border:1.5px solid var(--line);margin-top:3px;font-family:inherit;resize:vertical;box-sizing:border-box;">${esc(c.altPhoneNote||'')}</textarea></div>`;
 }
 /* Name then number, e.g. "Sarah (619) 555-1212". Just the number with no name. */
 function altPhoneInlineHTML(c){
@@ -22647,14 +22296,6 @@ function renderTextSizeSliders(){
     el.innerHTML=`<div class="tsMarks" aria-hidden="true">${TEXT_SIZES.map((px,i)=>`<b class="tsMark${i===cur?' on':''}" style="--a:${11+i*3}px">A</b>`).join('')}</div><input type="range" class="tsRange" min="0" max="${TEXT_SIZES.length-1}" step="1" value="${cur}" aria-label="Text size" aria-valuetext="${TEXT_SIZE_NAMES[cur]}" oninput="setTextSizeIndex(this.value)" style="--p:${cur/(TEXT_SIZES.length-1)*100}%"><div class="tsName">${TEXT_SIZE_NAMES[cur]}</div>`;
   });
 }
-function cycleTextSize(){
-  var current = parseInt(localStorage.getItem('gh_text_scale'), 10) || DEFAULT_TEXT_SIZE;
-  var idx = TEXT_SIZES.indexOf(current);
-  if(idx<0) idx = TEXT_SIZES.length-1;
-  var next = TEXT_SIZES[(idx - 1 + TEXT_SIZES.length) % TEXT_SIZES.length];
-  localStorage.setItem('gh_text_scale', next);
-  applyTextSize(next);
-}
 applyTextSize(parseInt(localStorage.getItem('gh_text_scale'), 10) || DEFAULT_TEXT_SIZE);
 
 /* ---- High contrast mode ----
@@ -22667,7 +22308,9 @@ function applyHighContrast(on){
   document.documentElement.classList.toggle('hc', !!on);
   ['contrastBtn','loginContrastBtn'].forEach(function(id){
     var b = document.getElementById(id);
-    if(b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if(!b) return;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if(b.classList.contains('onOffBtn')){ b.classList.toggle('on', !!on); b.textContent = on ? 'On' : 'Off'; }
   });
 }
 function toggleHighContrast(){
@@ -22689,7 +22332,9 @@ function applyDarkMode(on){
   document.documentElement.classList.toggle('dark', !!on);
   ['darkBtn','loginDarkBtn'].forEach(function(id){
     var b = document.getElementById(id);
-    if(b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if(!b) return;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if(b.classList.contains('onOffBtn')){ b.classList.toggle('on', !!on); b.textContent = on ? 'On' : 'Off'; }
   });
   /* Keeps the phone's own status bar and browser chrome in step with the
      app, which is most of what makes a dark web app stop looking like a
@@ -22826,8 +22471,10 @@ function topmostDialog(){
       // that re-renders itself mid-edit does not yank the caret out of the
       // field being typed in.
       if(!dlg.contains(document.activeElement)){
-        const first=dlg.querySelector(FOCUSABLE_SEL);
-        (first||dlg).focus({preventScroll:true});
+        // Windows take focus themselves, so no button opens looking selected;
+        // Tab still reaches the first control.
+        if(!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex','-1');
+        dlg.focus({preventScroll:true});
       }
     } else if(had){
       // Everything closed: hand focus back to whatever opened it.
