@@ -382,7 +382,7 @@ html.training .practicePill{display:inline-block;background:var(--redb);color:#f
 html.training #dashToggle,html.training #dashPanel,html.training #dashBackdrop,
 html.training .logoutBtn,html.training .logoutRow,html.training #syncPill,html.training #pwNudge,
 html.training .acctEmail,html.training .acctPw{display:none !important;}
-html.training #feedRow,html.training #approvalsRow,html.training #backupRow,html.training #summaryRow,html.training #errorLogRow,html.training #reqNudge{display:none !important;}
+html.training #feedRow,html.training #approvalsRow,html.training #backupRow,html.training #summaryRow,html.training #errorLogRow,html.training #dataGroupRow,html.training #admGrpData,html.training #reqNudge{display:none !important;}
 /* The practice copy never moves sideways inside its frame: there is no
    dashboard panel here, and nothing may push the page wider than the frame. */
 html.training{overflow-x:hidden;}
@@ -5204,14 +5204,18 @@ window._bootSafety = setTimeout(function(){
         </div>
         <div class="settingsMenu adminMenu subMenu" id="adminMenu">
           <button type="button" class="umBack" onclick="openSubMenu('userMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Admin</span></button>
-          <div class="menuSec">Accounting</div>
+          <button type="button" class="settingsRow navRow setGroup" aria-expanded="false" aria-controls="admGrpAccounting" onclick="toggleSetGroup(this)"><span>Accounting</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="setGroupBody" id="admGrpAccounting" hidden>
           <button type="button" class="settingsRow navRow adminOnly hidden" id="summaryRow" onclick="openSummary()"><span>Summary</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <button type="button" class="settingsRow navRow adminOnly hidden" id="calcRow" onclick="openExpenseCalc()"><span>Expenses Calculator</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <button type="button" class="settingsRow navRow" id="reimbRow" onclick="openReimbursements()"><span>Reimbursements</span><b class="admCount hidden" id="reimbCount"></b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <div class="menuSec">Data</div>
+          </div>
+          <button type="button" class="settingsRow navRow setGroup adminOnly hidden" id="dataGroupRow" aria-expanded="false" aria-controls="admGrpData" onclick="toggleSetGroup(this)"><span>Data</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="setGroupBody" id="admGrpData" hidden>
           <button type="button" class="settingsRow navRow adminOnly hidden" id="approvalsRow" onclick="openApprovals()"><span>Logins</span><b class="admCount hidden" id="loginCount"></b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <button type="button" class="settingsRow navRow adminOnly hidden" id="backupRow" onclick="openBackup()"><span>Backup</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <button type="button" class="settingsRow navRow adminOnly hidden" id="errorLogRow" onclick="openErrorLog()"><span>Error Log</span><b class="admCount hidden" id="errCount"></b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          </div>
         </div>
         <div class="settingsMenu subMenu notifMenu" id="notifMenu">
           <button type="button" class="umBack" onclick="openSubMenu('settingsMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Notifications</span></button>
@@ -6141,7 +6145,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121216;
+var APP_BUILD=2026121217;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -7415,7 +7419,7 @@ function enterApp(u){
   STAGGER_NEXT_RENDER=true;
   document.getElementById('whoami').textContent=CURRENT_USER.displayName;
   document.getElementById('umAdmin').classList.toggle('hidden', !u.isAdmin);
-  ['calcRow','summaryRow','backupRow','errorLogRow','approvalsRow'].forEach(id=>{ const r=document.getElementById(id); if(r) r.classList.toggle('hidden', !u.isAdmin); });
+  ['calcRow','summaryRow','backupRow','errorLogRow','approvalsRow','dataGroupRow'].forEach(id=>{ const r=document.getElementById(id); if(r) r.classList.toggle('hidden', !u.isAdmin); });
   try{ refreshAdminBadges(); }catch(e){}
   try{ gmailBoot(); }catch(e){}
   setTimeout(()=>{ try{ pushRefresh(); }catch(e){} }, 1500);
