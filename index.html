@@ -4736,6 +4736,44 @@ html.dark .profLine{color:var(--ink);}
 .emSigImg{margin-top:6px;}
 .picker-dialog-bg{z-index:20000 !important;}
 .picker-dialog{z-index:20001 !important;}
+
+/* ---- Account page and card action sheets (12/12/2026) ---- */
+#acctPage .modalBody{padding:14px 14px 18px;}
+#acctPage .acctSec{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh-1);padding:4px 16px 16px;margin:0 0 14px;}
+#acctPage .acctSec .subListHeader,#acctPage .acctSec + .acctSec .subListHeader{background:none;color:var(--navy);padding:12px 0 8px;margin:0 0 10px;border-radius:0;border-bottom:1px solid var(--line-soft);font-size:.62em;font-weight:800;letter-spacing:.07em;text-transform:uppercase;}
+html.dark #acctPage .acctSec .subListHeader{color:var(--ink);}
+#acctPage .field{margin-bottom:12px;}
+#acctPage .field label{font-size:.56em;font-weight:700;color:var(--muted);margin-bottom:5px;letter-spacing:0;}
+#acctPage .field input,#acctPage .field textarea{font-size:max(16px,.66em);padding:10px 12px;border-radius:12px;}
+#acctPage .small{font-size:.56em;}
+#acctPage .btnRow{justify-content:flex-end;gap:10px;margin-top:14px;}
+#acctPage .btn{font-size:.62em;padding:10px 18px;min-height:0;border-radius:12px;line-height:1.2;}
+#acctPage .errMsg{font-size:.6em;}
+#acctPage .avatar.big{width:76px;height:76px;font-size:1.25em;}
+#acctPage .profPhotoRow{gap:14px;margin:4px 0 14px;}
+#acctPage .profPhotoBtns{flex-direction:row;flex-wrap:wrap;gap:8px;}
+#acctPage .sigPhotoAdd{display:inline-flex;width:auto;justify-content:flex-start;gap:8px;}
+#acctPage .sigPhotoAdd .ic{width:1.1em;height:1.1em;}
+#acctPage .sigPhotoPrev{padding:10px;border-radius:12px;}
+#acctPage .sigSizes{gap:6px;}
+#acctPage .sigSizes .btn{padding:9px 4px;}
+#acctPage .sigPhotoBtns .editLink{font-size:.56em;min-height:36px;padding-top:4px;padding-bottom:4px;}
+#acctPage .acctSig{margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft);}
+
+.confirmCard.actSheet{padding:22px 18px 16px;border-radius:22px;}
+.actSheet h3{font-size:.82em;line-height:1.35;margin:0 0 16px;overflow-wrap:anywhere;}
+.actTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;}
+.actTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:10px 4px;border-radius:16px;border:1px solid transparent;
+  background:var(--grey);color:var(--navy);font-family:inherit;font-size:.62em;font-weight:700;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer;box-shadow:var(--sh-1);}
+html.dark .actTile{color:var(--ink);}
+.actTile .ic{width:24px;height:24px;flex:0 0 auto;color:var(--greyb);}
+.actTile.atCall{background:var(--green);} .actTile.atCall .ic{color:var(--greenb);}
+.actTile.atText{background:var(--trip);} .actTile.atText .ic{color:var(--trip-ink);}
+.actTile.atMap{background:var(--red);} .actTile.atMap .ic{color:var(--redb);}
+.actTile.atMail{background:var(--cyan);} .actTile.atMail .ic{color:var(--cyan-ink);}
+.actTile.atEdit{background:var(--yellow);} .actTile.atEdit .ic{color:var(--yellowb);}
+.actFoot{display:flex;justify-content:flex-end;margin-top:12px;}
+.actFoot .btn{font-size:.62em;padding:9px 18px;min-height:0;border-radius:12px;}
 .cropArea{display:flex;flex-direction:column;align-items:center;gap:12px;margin:4px 0 14px;}
 .cropBox{position:relative;overflow:hidden;border-radius:14px;background:#111;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;}
 .cropBox img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;}
@@ -4790,6 +4828,11 @@ html.dark .settingsMenu .onOffBtn{color:#d8e0ec;}
 .settingsRow.navRow > span{flex:1;}
 .settingsRow.navRow:hover{background:var(--well);}
 .settingsRow.navRow .umChev{width:15px;height:15px;transform:rotate(180deg);color:var(--muted);flex-shrink:0;}
+.settingsRow.setGroup .umChev{transition:transform .2s;}
+.settingsRow.setGroup[aria-expanded="true"]{border-bottom-color:transparent;}
+.settingsRow.setGroup[aria-expanded="true"] .umChev{transform:rotate(-90deg);}
+.setGroupBody{margin:0 0 4px;padding:0 0 0 12px;border-bottom:1px solid var(--line-soft);}
+.setGroupBody > .settingsRow:last-child{border-bottom:0;}
 /* Count badges: one shape and type everywhere. Navy on light surfaces,
    translucent white on navy ones, orange on the tab you are on. */
 nav.tabs button .count,.subListHeader .count,.hoChip span,.emTabN{
@@ -5185,26 +5228,30 @@ window._bootSafety = setTimeout(function(){
         <div class="settingsMenu subMenu" id="settingsMenu">
           <button type="button" class="umBack" onclick="openSubMenu('userMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Settings</span></button>
           <button type="button" class="settingsRow navRow" id="accountRow" onclick="closeSettingsMenus(); openAccount()"><span>Account</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <div class="menuSec">Display</div>
-          <div class="settingsRow textSizeRow">
-            <span>Text Size</span>
-            <div class="tsSlider" data-ts></div>
+          <button type="button" class="settingsRow navRow setGroup" aria-expanded="false" aria-controls="setGrpAlerts" onclick="toggleSetGroup(this)"><span>Alerts</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="setGroupBody" id="setGrpAlerts" hidden>
+          <button type="button" class="settingsRow navRow notifOpen" id="pushRow" onclick="openSubMenu('notifMenu'); syncPushBtn();"><span>Notifications</span><b class="notifState" id="pushState">Off</b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="settingsRow navRow" id="feedRow" onclick="openPhoneCalendar()"><span>Phone Calendar</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          </div>
+          <button type="button" class="settingsRow navRow setGroup" aria-expanded="false" aria-controls="setGrpDisplay" onclick="toggleSetGroup(this)"><span>Display</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="setGroupBody" id="setGrpDisplay" hidden>
+          <div class="settingsRow">
+            <span>Bold Text</span>
+            <button class="hcToggleBtn onOffBtn" id="boldBtn" onclick="toggleDisplayPref('bold')" aria-pressed="false">Off</button>
           </div>
           <div class="settingsRow">
             <span>Dark Mode</span>
             <button class="hcToggleBtn onOffBtn" id="darkBtn" onclick="toggleDarkMode()" aria-pressed="false">Off</button>
           </div>
           <div class="settingsRow">
-            <span>Bold Text</span>
-            <button class="hcToggleBtn onOffBtn" id="boldBtn" onclick="toggleDisplayPref('bold')" aria-pressed="false">Off</button>
-          </div>
-          <div class="settingsRow">
             <span>Large Buttons</span>
             <button class="hcToggleBtn onOffBtn" id="bigBtn" onclick="toggleDisplayPref('big')" aria-pressed="false">Off</button>
           </div>
-          <div class="menuSec">Alerts</div>
-          <button type="button" class="settingsRow navRow notifOpen" id="pushRow" onclick="openSubMenu('notifMenu'); syncPushBtn();"><span>Notifications</span><b class="notifState" id="pushState">Off</b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <button type="button" class="settingsRow navRow" id="feedRow" onclick="openPhoneCalendar()"><span>Phone Calendar</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="settingsRow textSizeRow">
+            <span>Text Size</span>
+            <div class="tsSlider" data-ts></div>
+          </div>
+          </div>
           <div class="settingsRow logoutRow">
             <button class="logoutBtn" onclick="closeSettingsMenus(); confirmLogout()">Sign Out</button>
           </div>
@@ -6094,7 +6141,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121214;
+var APP_BUILD=2026121216;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -7578,7 +7625,7 @@ function openAccount(section){
     <div class="field"><label>About Me</label><textarea id="pfAbout" rows="4" maxlength="800">${esc(u.about||'')}</textarea></div>
     <div class="field"><label>Phone</label><input id="pfPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" value="${esc(u.phone||'')}" oninput="onPhoneFieldInput(this)"></div>
     <div class="errMsg" id="pfErr"></div>
-    <div class="btnRow"><button class="btn" onclick="saveProfile()">Save Profile</button><button class="btn secondary" onclick="openProfile(CURRENT_USER.username)">View Profile</button></div>`;
+    <div class="btnRow"><button class="btn secondary" onclick="openProfile(CURRENT_USER.username)">View Profile</button><button class="btn" onclick="saveProfile()">Save Profile</button></div>`;
   const email=`
     <div class="field"><label>Current Email</label><input type="email" value="${esc(authEmail)}" disabled></div>
     <div class="field"><label>New Email</label><input id="ceNew" type="email" autocomplete="email" autocapitalize="none"></div>
@@ -13069,15 +13116,13 @@ function openActionSheet(title, value, actionsHTML){
   const root=document.getElementById('confirmRoot');
   if(!root) return;
   root.innerHTML=`<div class="confirmBox" onclick="if(event.target===this)closePhoneAction()">
-    <div class="confirmCard">
+    <div class="confirmCard actSheet">
       <h3>${esc(title)}</h3>
-      <div class="btnRow phoneActionRow">
-        <button class="btn secondary" data-v="${esc(value)}" onclick="copyText(this.dataset.v);closePhoneAction()">Copy</button>
+      <div class="actTiles">
+        <button type="button" class="actTile atCopy" data-v="${esc(value)}" onclick="copyText(this.dataset.v);closePhoneAction()">${icon('clipboard')}<span>Copy</span></button>
         ${actionsHTML}
       </div>
-      <div class="btnRow" style="margin-top:8px;">
-        <button class="btn secondary" onclick="closePhoneAction()">Cancel</button>
-      </div>
+      <div class="actFoot"><button class="btn secondary" onclick="closePhoneAction()">Cancel</button></div>
     </div>
   </div>`;
 }
@@ -13089,14 +13134,14 @@ function openPhoneAction(shown){
   // phone or messages app.
   const dismiss='setTimeout(closePhoneAction,0)';
   openActionSheet(shown, shown,
-    `<a class="btn" href="${telHref(digits)}" onclick="${dismiss}">${icon('phone')}Call</a>
-     <a class="btn" href="${smsHref(digits)}" onclick="${dismiss}">${icon('message')}Text</a>`);
+    `<a class="actTile atCall" href="${telHref(digits)}" onclick="${dismiss}">${icon('phone')}<span>Call</span></a>
+     <a class="actTile atText" href="${smsHref(digits)}" onclick="${dismiss}">${icon('message')}<span>Text</span></a>`);
 }
 function openAddressAction(full){
   full=String(full||'').trim();
   if(!full) return;
   openActionSheet(full, full,
-    `<a class="btn" href="${directionsUrl(full)}" target="_blank" rel="noopener" onclick="setTimeout(closePhoneAction,0)">${icon('map-pin')}Get Directions</a>`);
+    `<a class="actTile atMap" href="${directionsUrl(full)}" target="_blank" rel="noopener" onclick="setTimeout(closePhoneAction,0)">${icon('map-pin')}<span>Get Directions</span></a>`);
 }
 function openEmailAction(email){
   email=String(email||'').trim();
@@ -13104,15 +13149,15 @@ function openEmailAction(email){
   const href='mailto:'+encodeURIComponent(email).replace(/%40/g,'@');
   const wo=(typeof gmailReady==='function' && gmailReady() && OPEN_WO_ID) ? getWO(OPEN_WO_ID) : null;
   const here=(wo && String((wo.customer||{}).email||'').trim().toLowerCase()===email.toLowerCase())
-    ? `<button class="btn" onclick="closePhoneAction();emailCustomer(${wo.id})">${icon('mail')}Send Email</button>` : '';
+    ? `<button type="button" class="actTile atMail" onclick="closePhoneAction();emailCustomer(${wo.id})">${icon('mail')}<span>Send Email</span></button>` : '';
   openActionSheet(email, email, here ||
-    `<a class="btn" href="${href}" onclick="setTimeout(closePhoneAction,0)">${icon('mail')}Send Email</a>`);
+    `<a class="actTile atMail" href="${href}" onclick="setTimeout(closePhoneAction,0)">${icon('mail')}<span>Send Email</span></a>`);
 }
 function openNameAction(id){
   const wo=getWO(id);
   if(!wo) return;
   const name=(wo.customer&&wo.customer.name||'').trim();
-  const actions=`<button class="btn" onclick="closePhoneAction();startHeaderCustEdit(${id})">${icon('pencil')}Edit Customer Info</button>`;
+  const actions=`<button type="button" class="actTile atEdit" onclick="closePhoneAction();startHeaderCustEdit(${id})">${icon('pencil')}<span>Edit Customer Info</span></button>`;
   if(name) openActionSheet(name, name, actions);
   else { closePhoneAction(); startHeaderCustEdit(id); }
 }
@@ -22539,6 +22584,13 @@ function openSubMenu(menuId){
   menu.style.right='';
   const wrap=menu.parentElement, left=wrap.getBoundingClientRect().right-menu.offsetWidth;
   if(left<8) menu.style.right=(left-8)+'px';
+}
+/* Settings groups (Display, Alerts) open in place to show their settings. */
+function toggleSetGroup(btn){
+  const open=btn.getAttribute('aria-expanded')!=='true';
+  btn.setAttribute('aria-expanded', String(open));
+  const body=document.getElementById(btn.getAttribute('aria-controls'));
+  if(body) body.hidden=!open;
 }
 function closeSettingsMenus(){
   document.querySelectorAll('.settingsMenu.open').forEach(m=>m.classList.remove('open'));
