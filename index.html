@@ -6146,7 +6146,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121220;
+var APP_BUILD=2026121221;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -17171,12 +17171,12 @@ function renderExpenseCalc(){
             <div class="calcMoney"><span>$</span><input id="calcInv" type="text" inputmode="decimal" autocomplete="off" value="${esc(CALC.invoice)}" oninput="calcInput('invoice',this)"></div></div>
           <div class="field calcBig"><label for="calcMat">Materials</label>
             <div class="calcMoney"><span>$</span><input id="calcMat" type="text" inputmode="decimal" autocomplete="off" value="${esc(CALC.materials)}" oninput="calcInput('materials',this)"></div>
-            <div class="calcHint">Don't include materials already in Receipts.</div></div>
+            <div class="calcHint">What the customer was charged for materials</div></div>
           <div class="field"><label for="calcMiles">Miles</label>
             <div class="calcMoney"><input id="calcMiles" type="text" inputmode="decimal" autocomplete="off" value="${esc(CALC.miles)}" oninput="calcInput('miles',this)"><span>mi</span></div></div>
           <div class="field"><label for="calcRc">Receipts</label>
             <div class="calcMoney"><span>$</span><input id="calcRc" type="text" inputmode="decimal" autocomplete="off" value="${esc(CALC.receipts)}" oninput="calcInput('receipts',this)"></div>
-            <div class="calcHint">Don't include anything already in Materials or Gas.</div>
+            <div class="calcHint">Costs we split 50/50</div>
             ${r?`<div class="calcHint${r.missing?' warn':''}">${r.count} receipt${r.count===1?'':'s'}${r.missing?`, ${r.missing} with no amount`:''}</div>`:''}</div>
         </div>
         <div class="calcUp" id="calcUpBox">${calcUpHTML()}</div>
