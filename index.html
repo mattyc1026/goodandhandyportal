@@ -6152,7 +6152,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121223;
+var APP_BUILD=2026121224;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -17539,8 +17539,8 @@ function docsTabHTML(wo){
       : '';
     uploaderHTML = `<div class="dkAdd">
          <button type="button" class="dkAddTile docCameraBtn t-photo" onclick="openFieldCamera(${wo.id})"><span class="dkAddIc">${icon('camera')}</span>Take Photo</button>
-         <button type="button" class="dkAddTile t-receipt" onclick="openScanner(${wo.id},'receipt')"><span class="dkAddIc">${icon('receipt')}</span>Scan Receipt</button>
          <button type="button" class="dkAddTile t-doc" onclick="openScanner(${wo.id},'document')"><span class="dkAddIc">${icon('file-text')}</span>Scan Document</button>
+         <button type="button" class="dkAddTile t-receipt" onclick="openScanner(${wo.id},'receipt')"><span class="dkAddIc">${icon('receipt')}</span>Scan Receipt</button>
          <label class="dkAddTile t-upload"><input type="file" class="dkFileInput" id="docUpload_${wo.id}" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" onchange="handleDocUpload(${wo.id}, this)"><span class="dkAddIc">${icon('upload')}</span>Upload Files</label>
        </div>
        <div id="docUploadStatus_${wo.id}" class="small dkStatus"></div>
