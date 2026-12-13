@@ -6146,7 +6146,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121218;
+var APP_BUILD=2026121219;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -17284,7 +17284,7 @@ function calcPaidAmt(k){ const n=parseMoney((CALC.paid||{})[k]); return (n===nul
 function calcPayHTML(name, share, back, paid){
   const tot=Math.round((share+back)*100)/100;
   const owed=Math.round((tot-(paid||0))*100)/100;
-  const lines=[back?`${fmtMoney(share)} share + ${fmtMoney(back)} paid back`:'', paid?`${fmtMoney(tot)} total − ${fmtMoney(paid)} paid`:''].filter(Boolean);
+  const lines=[paid?`${fmtMoney(tot)} total − ${fmtMoney(paid)} paid`:''].filter(Boolean);
   return `<div class="calcPay${(paid?owed:tot)<0?' neg':''}"><span>${name}</span><b>${fmtMoney(paid?owed:tot)}</b>${paid?'<i>Still Owed</i>':''}${lines.map(l=>`<small>${l}</small>`).join('')}</div>`;
 }
 function renderCalcResult(){
