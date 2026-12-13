@@ -4739,27 +4739,27 @@ html.dark .profLine{color:var(--ink);}
 .picker-dialog{z-index:20001 !important;}
 
 /* ---- Account page and card action sheets (12/12/2026) ---- */
-#acctPage .modalBody{padding:14px 14px 18px;}
-#acctPage .acctSec{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh-1);padding:4px 16px 16px;margin:0 0 14px;}
-#acctPage .acctSec .subListHeader,#acctPage .acctSec + .acctSec .subListHeader{background:none;color:var(--navy);padding:12px 0 8px;margin:0 0 10px;border-radius:0;border-bottom:1px solid var(--line-soft);font-size:.62em;font-weight:800;letter-spacing:.07em;text-transform:uppercase;}
-html.dark #acctPage .acctSec .subListHeader{color:var(--ink);}
-#acctPage .field{margin-bottom:12px;}
-#acctPage .field label{font-size:.56em;font-weight:700;color:var(--muted);margin-bottom:5px;letter-spacing:0;}
-#acctPage .field input,#acctPage .field textarea{font-size:max(16px,.66em);padding:10px 12px;border-radius:12px;}
-#acctPage .small{font-size:.56em;}
-#acctPage .btnRow{justify-content:flex-end;gap:10px;margin-top:14px;}
-#acctPage .btn{font-size:.62em;padding:10px 18px;min-height:0;border-radius:12px;line-height:1.2;}
-#acctPage .errMsg{font-size:.6em;}
-#acctPage .avatar.big{width:76px;height:76px;font-size:1.25em;}
-#acctPage .profPhotoRow{gap:14px;margin:4px 0 14px;}
-#acctPage .profPhotoBtns{flex-direction:row;flex-wrap:wrap;gap:8px;}
-#acctPage .sigPhotoAdd{display:inline-flex;width:auto;justify-content:flex-start;gap:8px;}
-#acctPage .sigPhotoAdd .ic{width:1.1em;height:1.1em;}
-#acctPage .sigPhotoPrev{padding:10px;border-radius:12px;}
-#acctPage .sigSizes{gap:6px;}
-#acctPage .sigSizes .btn{padding:9px 4px;}
-#acctPage .sigPhotoBtns .editLink{font-size:.56em;min-height:36px;padding-top:4px;padding-bottom:4px;}
-#acctPage .acctSig{margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft);}
+:is(#acctPage,#custPage) .modalBody{padding:14px 14px 18px;}
+:is(#acctPage,#custPage) .acctSec{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh-1);padding:4px 16px 16px;margin:0 0 14px;}
+:is(#acctPage,#custPage) .acctSec .subListHeader,:is(#acctPage,#custPage) .acctSec + .acctSec .subListHeader{background:none;color:var(--navy);padding:12px 0 8px;margin:0 0 10px;border-radius:0;border-bottom:1px solid var(--line-soft);font-size:.62em;font-weight:800;letter-spacing:.07em;text-transform:uppercase;}
+html.dark :is(#acctPage,#custPage) .acctSec .subListHeader{color:var(--ink);}
+:is(#acctPage,#custPage) .field{margin-bottom:12px;}
+:is(#acctPage,#custPage) .field label{font-size:.56em;font-weight:700;color:var(--muted);margin-bottom:5px;letter-spacing:0;}
+:is(#acctPage,#custPage) .field input,:is(#acctPage,#custPage) .field textarea{font-size:max(16px,.66em);padding:10px 12px;border-radius:12px;}
+:is(#acctPage,#custPage) .small{font-size:.56em;}
+:is(#acctPage,#custPage) .btnRow{justify-content:flex-end;gap:10px;margin-top:14px;}
+:is(#acctPage,#custPage) .btn{font-size:.62em;padding:10px 18px;min-height:0;border-radius:12px;line-height:1.2;}
+:is(#acctPage,#custPage) .errMsg{font-size:.6em;}
+:is(#acctPage,#custPage) .avatar.big{width:76px;height:76px;font-size:1.25em;}
+:is(#acctPage,#custPage) .profPhotoRow{gap:14px;margin:4px 0 14px;}
+:is(#acctPage,#custPage) .profPhotoBtns{flex-direction:row;flex-wrap:wrap;gap:8px;}
+:is(#acctPage,#custPage) .sigPhotoAdd{display:inline-flex;width:auto;justify-content:flex-start;gap:8px;}
+:is(#acctPage,#custPage) .sigPhotoAdd .ic{width:1.1em;height:1.1em;}
+:is(#acctPage,#custPage) .sigPhotoPrev{padding:10px;border-radius:12px;}
+:is(#acctPage,#custPage) .sigSizes{gap:6px;}
+:is(#acctPage,#custPage) .sigSizes .btn{padding:9px 4px;}
+:is(#acctPage,#custPage) .sigPhotoBtns .editLink{font-size:.56em;min-height:36px;padding-top:4px;padding-bottom:4px;}
+:is(#acctPage,#custPage) .acctSig{margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft);}
 
 .confirmCard.actSheet{padding:22px 18px 16px;border-radius:22px;}
 .actSheet h3{font-size:.82em;line-height:1.35;margin:0 0 16px;overflow-wrap:anywhere;}
@@ -4779,6 +4779,87 @@ html.dark .actTile{color:var(--ink);}
    like Add Trip, Upload Files like Add Note). */
 .dk .dkAdd .dkAddTile.t-photo{background:var(--grey);border-color:transparent;box-shadow:var(--sh-1);--tc:var(--greyb);--tbg:transparent;}
 .dk .dkAdd .dkAddTile.t-receipt{background:var(--brown);border-color:transparent;box-shadow:var(--sh-1);--tc:var(--brown-ink);--tbg:transparent;}
+/* ---- Customized profile cards (12/13/2026) ---- */
+.profileCard.pcCustom{padding:26px 22px 22px;max-width:440px;color:var(--pcText);}
+.profileCard.pcCustom .profName,.profileCard.pcCustom .profTitle,.profileCard.pcCustom .profHeader,.profileCard.pcCustom .profAbout,.profileCard.pcCustom .profLine,.profileCard.pcCustom .btn{font-family:inherit;}
+.pcCustom .profName{color:var(--pcName);}
+.pcCustom .profTitle{color:var(--pcAccent);}
+.pcCustom .profHeader,.pcCustom .profAbout{color:var(--pcText);}
+.pcCustom .profLine{color:var(--pcText);border-color:color-mix(in srgb,var(--pcText) 24%,transparent);background:color-mix(in srgb,var(--pcText) 7%,transparent);}
+.pcCustom .profLine .ic{color:var(--pcAccent);}
+.pcCustom .profClose{color:var(--pcText);}
+.pcCustom .profAva{display:inline-grid;place-items:center;border-radius:50%;box-sizing:content-box;}
+.pcCustom .profAva .avatar.big{margin:0;}
+.pcL-classic .profTop,.pcL-banner .profTop{display:flex;flex-direction:column;align-items:center;}
+.pcL-classic .profAva{margin:6px 0 10px;}
+.pcL-banner .profBanner{margin:-26px -22px 0;height:118px;border-top-left-radius:inherit;border-top-right-radius:inherit;}
+.pcL-banner .profAva{margin:-58px 0 10px;background-color:var(--paper);}
+.pcL-side .profTop{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;text-align:left;margin:6px 0 4px;}
+.pcL-side .avatar.big{width:92px;height:92px;font-size:1.8em;}
+.pcL-compact{text-align:left;}
+.pcL-compact .profTop{display:flex;align-items:center;gap:14px;margin:2px 0 4px;padding-right:34px;}
+.pcL-compact .avatar.big{width:64px;height:64px;font-size:1.3em;}
+.pcL-side .profHeader,.pcL-compact .profHeader{text-align:left;}
+.pcL-side .profId,.pcL-compact .profId{min-width:0;overflow-wrap:anywhere;}
+
+/* Customize Profile page */
+.cuPrevWrap{position:sticky;top:-14px;z-index:3;margin:-14px -14px 14px;padding:14px;background:var(--cream);border-bottom:1px solid var(--line);max-height:48vh;overflow:auto;overscroll-behavior:contain;}
+html.dark .cuPrevWrap{background:var(--bg,#0f1724);}
+.cuPrev{zoom:.62;}
+.cuPrev .profileCard{margin:0 auto;animation:none;box-shadow:var(--sh-2);}
+.cuPrev .profileCard .profLine{pointer-events:none;}
+.cuChips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px;}
+.cuChip{font:inherit;font-size:.56em;font-weight:700;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--navy);cursor:pointer;}
+html.dark .cuChip{color:var(--ink);}
+.cuChip.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+html.dark .cuChip.on{background:var(--orange);border-color:var(--orange);}
+.cuRow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;}
+.cuLbl{font-size:.58em;font-weight:700;color:var(--muted);}
+.cuColorBtns{display:flex;align-items:center;gap:8px;}
+.cuColorBtns .cuChip{margin:0;}
+.cuSwatch{width:44px;height:32px;border-radius:10px;border:1px solid var(--line);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);cursor:pointer;}
+.cuSwatch.empty{background:repeating-linear-gradient(45deg,var(--grey) 0 6px,var(--paper) 6px 12px);}
+.cuSliderRow input[type=range]{flex:1;min-width:0;accent-color:var(--orange);}
+.cuVal{font-size:.56em;font-weight:700;color:var(--navy);min-width:3.2em;text-align:right;}
+html.dark .cuVal{color:var(--ink);}
+.cuTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.cuTile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font:inherit;font-size:.52em;font-weight:700;color:var(--navy);cursor:pointer;line-height:1.15;text-align:center;}
+html.dark .cuTile{color:var(--ink);}
+.cuTile.on,.cuPat.on,.cuFont.on{border-color:var(--orange);box-shadow:0 0 0 2px color-mix(in srgb,var(--orange) 35%,transparent);}
+.cuMini{position:relative;display:block;width:46px;height:56px;border-radius:7px;background:var(--grey);overflow:hidden;}
+.cuMini i{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--navy);}
+.cuMini b{position:absolute;height:4px;border-radius:2px;background:var(--greyb);}
+.cuMini-classic i{left:15px;top:7px}.cuMini-classic b:nth-of-type(1){left:10px;right:10px;top:28px}.cuMini-classic b:nth-of-type(2){left:14px;right:14px;top:36px}.cuMini-classic b:nth-of-type(3){left:8px;right:8px;top:44px}
+.cuMini-banner{background:linear-gradient(var(--orange) 0 18px,var(--grey) 18px)}.cuMini-banner i{left:15px;top:10px;box-shadow:0 0 0 2px var(--grey)}.cuMini-banner b:nth-of-type(1){left:10px;right:10px;top:31px}.cuMini-banner b:nth-of-type(2){left:14px;right:14px;top:39px}.cuMini-banner b:nth-of-type(3){left:8px;right:8px;top:47px}
+.cuMini-side i{left:5px;top:8px}.cuMini-side b:nth-of-type(1){left:24px;right:5px;top:11px}.cuMini-side b:nth-of-type(2){left:24px;right:10px;top:18px}.cuMini-side b:nth-of-type(3){left:5px;right:5px;top:34px}
+.cuMini-compact i{left:5px;top:5px;width:10px;height:10px}.cuMini-compact b:nth-of-type(1){left:18px;right:8px;top:8px}.cuMini-compact b:nth-of-type(2){left:5px;right:5px;top:22px}.cuMini-compact b:nth-of-type(3){left:5px;right:12px;top:30px}
+.cuGrads{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;}
+.cuGradSw{width:36px;height:36px;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line);cursor:pointer;}
+.cuPats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px;}
+.cuPat{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 4px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font:inherit;font-size:.52em;font-weight:700;color:var(--navy);cursor:pointer;}
+html.dark .cuPat{color:var(--ink);}
+.cuPat span{display:block;width:100%;height:40px;border-radius:9px;border:1px solid var(--line-soft);}
+.cuFonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px;}
+.cuFont{padding:10px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:.66em;color:var(--navy);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.dark .cuFont{color:var(--ink);}
+#custPage .cuFoot{position:sticky;bottom:-18px;background:var(--paper);padding:12px 0 6px;margin:0;border-top:1px solid var(--line);}
+
+/* Color wheel */
+#cwRoot .confirmBox{z-index:30000;}
+.cwCard{max-width:340px;padding:20px 18px 16px;}
+.cwWheelWrap{position:relative;width:240px;height:240px;margin:0 auto 14px;touch-action:none;}
+.cwWheelWrap canvas{width:100%;height:100%;border-radius:50%;display:block;cursor:crosshair;}
+.cwKnob{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35);pointer-events:none;}
+.cwBright{width:100%;height:18px;border-radius:999px;-webkit-appearance:none;appearance:none;margin:0 0 14px;outline:none;}
+.cwBright::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.3);box-shadow:0 2px 6px rgba(0,0,0,.3);}
+.cwBright::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.3);}
+.cwHexRow{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.cwNow{width:44px;height:38px;border-radius:10px;border:1px solid var(--line);flex:0 0 auto;}
+.cwHexRow input{flex:1;min-width:0;font-size:16px;font-family:'DM Mono',monospace;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);}
+.cwSwatches{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-bottom:6px;}
+.cwSwatches button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);cursor:pointer;}
+.cwCard .btnRow{justify-content:flex-end;gap:10px;}
+.cwCard .btn{font-size:.62em;padding:10px 18px;min-height:0;border-radius:12px;}
 .dk .dkAdd .dkAddTile.t-doc{background:var(--trip);border-color:transparent;box-shadow:var(--sh-1);--tc:var(--trip-ink);--tbg:transparent;}
 .dk .dkAdd .dkAddTile.t-upload,html.dark .dk .dkAdd .dkAddTile.t-upload{background:var(--yellow);border-color:transparent;box-shadow:var(--sh-1);--tc:var(--yellowb);--tbg:transparent;}
 .cropArea{display:flex;flex-direction:column;align-items:center;gap:12px;margin:4px 0 14px;}
@@ -6152,7 +6233,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121225;
+var APP_BUILD=2026121226;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -7582,27 +7663,315 @@ function avatarHTML(u, cls){
   const initials=((u.firstName||u.username||'?').charAt(0)+(u.lastName||u.lastInitial||'').charAt(0)).toUpperCase();
   return u.photo ? `<img class="avatar ${cls||''}" src="${esc(u.photo)}" alt="">` : `<span class="avatar ${cls||''}" aria-hidden="true">${esc(initials)}</span>`;
 }
+/* ---- Profile customizing ----
+   A person's look lives on their user record as profStyle and shows on their
+   profile card for everyone. No profStyle means the standard card. */
+const PROF_FONTS=[
+  ['dm','DM Sans',"'DM Sans',sans-serif",''],
+  ['poppins','Poppins',"'Poppins',sans-serif",'Poppins:wght@400;600;800'],
+  ['montserrat','Montserrat',"'Montserrat',sans-serif",'Montserrat:wght@400;600;800'],
+  ['raleway','Raleway',"'Raleway',sans-serif",'Raleway:wght@400;600;800'],
+  ['nunito','Nunito',"'Nunito',sans-serif",'Nunito:wght@400;700;900'],
+  ['spacegrotesk','Space Grotesk',"'Space Grotesk',sans-serif",'Space+Grotesk:wght@400;600;700'],
+  ['oswald','Oswald',"'Oswald',sans-serif",'Oswald:wght@400;600;700'],
+  ['bebas','Bebas Neue',"'Bebas Neue',sans-serif",'Bebas+Neue'],
+  ['archivo','Archivo Black',"'Archivo Black',sans-serif",'Archivo+Black'],
+  ['playfair','Playfair Display',"'Playfair Display',serif",'Playfair+Display:wght@400;700;900'],
+  ['dmserif','DM Serif Display',"'DM Serif Display',serif",''],
+  ['lora','Lora',"'Lora',serif",'Lora:wght@400;600;700'],
+  ['merriweather','Merriweather',"'Merriweather',serif",'Merriweather:wght@400;700;900'],
+  ['robotoslab','Roboto Slab',"'Roboto Slab',serif",'Roboto+Slab:wght@400;600;800'],
+  ['spacemono','Space Mono',"'Space Mono',monospace",'Space+Mono:wght@400;700'],
+  ['caveat','Caveat',"'Caveat',cursive",'Caveat:wght@400;700'],
+  ['dancing','Dancing Script',"'Dancing Script',cursive",'Dancing+Script:wght@400;700'],
+  ['pacifico','Pacifico',"'Pacifico',cursive",'Pacifico'],
+  ['marker','Permanent Marker',"'Permanent Marker',cursive",'Permanent+Marker']
+];
+const PROF_LAYOUTS=[['classic','Classic'],['banner','Banner'],['side','Side by Side'],['compact','Compact']];
+const PROF_PATTERNS=[['none','None'],['dots','Dots'],['grid','Grid'],['stripes','Stripes'],['diagonal','Diagonal'],['checks','Checks'],['waves','Waves']];
+const PROF_BORDERS=[['none','None'],['solid','Solid'],['dashed','Dashed'],['dotted','Dotted'],['double','Double'],['groove','Groove'],['ridge','Ridge'],['glow','Glow'],['rainbow','Rainbow']];
+const PROF_GRADS=[['#ff7e5f','#feb47b'],['#2193b0','#6dd5ed'],['#cc2b5e','#753a88'],['#11998e','#38ef7d'],['#f7971e','#ffd200'],['#141e30','#243b55'],['#8e2de2','#4a00e0'],['#ee0979','#ff6a00'],['#1f3a68','#f07a1f'],['#bdc3c7','#2c3e50']];
+const PROF_SWATCHES=['#ffffff','#f4f1ea','#e5e7eb','#9ca3af','#374151','#111827','#1f3a68','#2563eb','#0ea5e9','#14b8a6','#16a34a','#84cc16','#facc15','#f59e0b','#f07a1f','#ef4444','#e11d48','#ec4899','#a855f7','#7c3aed','#8b5a2b'];
+const RAINBOW='conic-gradient(from 0deg,#ff004c,#ff8a00,#ffe600,#2ee66b,#00c3ff,#7a5cff,#ff00c8,#ff004c)';
+function profDefaultStyle(){
+  return {layout:'classic', bgType:'solid', bg:'#ffffff', bg2:'#1f3a68', angle:135, grad:'linear',
+    pattern:'none', patStr:30, font:'dm', nameC:'', accentC:'', textC:'',
+    cb:{style:'none', w:3, c:'#1f3a68', r:22}, ab:{style:'none', w:4, c:'#f07a1f'}};
+}
+function loadProfFonts(keys){
+  const want=PROF_FONTS.filter(f=>f[3] && keys.includes(f[0]) && !loadProfFonts.done[f[0]]);
+  if(!want.length) return;
+  want.forEach(f=>{ loadProfFonts.done[f[0]]=1; });
+  const l=document.createElement('link'); l.rel='stylesheet';
+  l.href='https://fonts.googleapis.com/css2?'+want.map(f=>'family='+f[3]).join('&')+'&display=swap';
+  document.head.appendChild(l);
+}
+loadProfFonts.done={};
+function hexToRgb(h){ h=String(h||'').replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); const n=parseInt(h,16)||0; return [(n>>16)&255,(n>>8)&255,n&255]; }
+function rgbToHex(r,g,b){ return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''); }
+function hexLum(h){ const [r,g,b]=hexToRgb(h).map(v=>{ v/=255; return v<=.03928? v/12.92 : Math.pow((v+.055)/1.055,2.4); }); return .2126*r+.7152*g+.0722*b; }
+function profBgLum(st){ return st.bgType==='gradient' ? (hexLum(st.bg)+hexLum(st.bg2))/2 : hexLum(st.bg); }
+function profFill(st){
+  if(st.bgType!=='gradient') return `linear-gradient(${st.bg},${st.bg})`;
+  return st.grad==='radial' ? `radial-gradient(circle at 30% 20%,${st.bg},${st.bg2})` : `linear-gradient(${st.angle}deg,${st.bg},${st.bg2})`;
+}
+/* Pattern layers drawn over the color, light on dark colors and dark on light. */
+function profPatternLayers(st){
+  if(!st.pattern || st.pattern==='none') return [];
+  const a=Math.max(.03, (st.patStr||30)/100*.5).toFixed(3);
+  const c=profBgLum(st)>.4 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`;
+  switch(st.pattern){
+    case 'dots': return [[`radial-gradient(${c} 1.7px,transparent 2px)`,'16px 16px']];
+    case 'grid': return [[`linear-gradient(${c} 1px,transparent 1px)`,'20px 20px'],[`linear-gradient(90deg,${c} 1px,transparent 1px)`,'20px 20px']];
+    case 'stripes': return [[`repeating-linear-gradient(90deg,${c} 0 3px,transparent 3px 16px)`,'auto']];
+    case 'diagonal': return [[`repeating-linear-gradient(45deg,${c} 0 3px,transparent 3px 14px)`,'auto']];
+    case 'checks': return [[`conic-gradient(${c} 25%,transparent 0 50%,${c} 0 75%,transparent 0)`,'28px 28px']];
+    case 'waves': { const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="16"><path d="M0 8 Q10 0 20 8 T40 8" fill="none" stroke="${c}" stroke-width="2"/></svg>`;
+      return [[`url('data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g,'%27')}')`,'40px 16px']]; }
+  }
+  return [];
+}
+function profBorderCSS(b, isRing){
+  const w=Math.max(0, Number(b.w)||0), c=b.c||'#1f3a68';
+  if(!b.style || b.style==='none' || !w) return {css:'', rainbow:false};
+  if(b.style==='glow') return {css:`border:${Math.max(1,Math.round(w/3))}px solid ${c};box-shadow:0 0 ${w*3+6}px ${c};`, rainbow:false};
+  if(b.style==='rainbow') return isRing ? {css:`padding:${w}px;background:${RAINBOW};`, rainbow:true} : {css:`border:${w}px solid transparent;`, rainbow:true};
+  return {css:`border:${w}px ${b.style} ${c};`, rainbow:false};
+}
+/* Everything a styled card needs: its inline style, class names, the banner
+   style (Banner layout) and the photo ring style. */
+function profLook(st){
+  const banner=st.layout==='banner';
+  const fill=profFill(st), pats=profPatternLayers(st);
+  const cb=profBorderCSS(st.cb||{}, false);
+  const font=(PROF_FONTS.find(f=>f[0]===st.font)||PROF_FONTS[0])[2];
+  const layers=[], sizes=[], clips=[], origins=[];
+  const add=(img,size,clip,origin)=>{ layers.push(img); sizes.push(size); clips.push(clip); origins.push(origin); };
+  if(!banner){ pats.forEach(p=>add(p[0],p[1],'padding-box','padding-box')); add(fill,'auto','padding-box','padding-box'); }
+  else add('linear-gradient(var(--paper),var(--paper))','auto','padding-box','padding-box');
+  if(cb.rainbow) add(RAINBOW,'auto','border-box','border-box');
+  const dark=banner ? null : profBgLum(st)<=.4;
+  const autoText=banner ? 'var(--ink)' : dark ? '#f3f5f9' : '#1f2937';
+  const autoName=banner ? 'var(--navy)' : dark ? '#ffffff' : '#14284b';
+  let card=`font-family:${font};background-image:${layers.join(',')};background-size:${sizes.join(',')};background-clip:${clips.join(',')};background-origin:${origins.join(',')};background-color:transparent;`
+    +`border-radius:${Number((st.cb||{}).r??22)}px;${cb.css}`
+    +`--pcText:${st.textC||autoText};--pcName:${st.nameC||autoName};--pcAccent:${st.accentC||'var(--orange)'};`;
+  const bannerStyle=banner ? `background-image:${pats.map(p=>p[0]).concat(fill).join(',')};background-size:${pats.map(p=>p[1]).concat('auto').join(',')};` : '';
+  const ring=profBorderCSS(st.ab||{}, true).css;
+  return {card, cls:`pcCustom pcL-${st.layout||'classic'}`+(dark?' pcDark':''), bannerStyle, ring};
+}
+/* The inside of a profile card. st null = the standard card. */
+function profileCardHTML(u, st, opts){
+  opts=opts||{};
+  const phone=String(u.phone||'').trim(), email=String(u.email||'').trim();
+  const name=u.firstName||u.lastName ? profileName(u) : 'Your Name';
+  const body=`${u.header?`<div class="profHeader">${esc(u.header)}</div>`:''}
+    ${u.about?`<div class="profAbout">${esc(u.about)}</div>`:''}
+    ${(phone||email)?`<div class="profContact">
+      ${phone?`<a class="profLine" href="tel:${esc(phone.replace(/[^\d+]/g,''))}">${icon('phone')}<span>${esc(phone)}</span></a>`:''}
+      ${email?`<a class="profLine" href="mailto:${esc(email)}">${icon('mail')}<span>${esc(email)}</span></a>`:''}
+    </div>`:''}`;
+  if(!st) return `${avatarHTML(u,'big')}
+    <h3 class="profName">${esc(name)}</h3>
+    ${u.title?`<div class="profTitle">${esc(u.title)}</div>`:''}${body}`;
+  const lk=profLook(st);
+  return `${st.layout==='banner'?`<div class="profBanner" style="${lk.bannerStyle}"></div>`:''}
+    <div class="profTop"><span class="profAva" style="${lk.ring}">${avatarHTML(u,'big')}</span>
+      <div class="profId"><h3 class="profName">${esc(name)}</h3>${u.title?`<div class="profTitle">${esc(u.title)}</div>`:''}</div>
+    </div>${body}`;
+}
+function profCardAttrs(st){
+  if(!st) return {cls:'', style:''};
+  const lk=profLook(st); return {cls:lk.cls, style:lk.card};
+}
+function balanceProfHeader(root, st){
+  const el=root && root.querySelector('.profHeader');
+  if(!el) return;
+  if(st && (st.layout==='side' || st.layout==='compact')){ el.style.maxWidth=''; el.style.marginLeft=''; el.style.marginRight=''; return; }
+  balanceLines(el);
+}
+
+/* ---- Customize Profile page ---- */
+var CU=null;
+function openCustomizeProfile(){
+  if(!CURRENT_USER) return;
+  closeProfileCard();
+  const u=(DB.users||{})[CURRENT_USER.username]||{};
+  CU=u.profStyle ? JSON.parse(JSON.stringify(u.profStyle)) : null;
+  loadProfFonts(PROF_FONTS.map(f=>f[0]));
+  document.getElementById('modalRoot').innerHTML=`
+  <div class="overlay" id="custPage">
+    <div class="modal" style="max-width:560px;">
+      <div class="modalHead"><h2>Customize Profile</h2><button class="closeX" onclick="closeModal()" aria-label="Close">&times;</button></div>
+      <div class="modalBody">
+        <div class="cuPrevWrap"><div class="cuPrev" id="cuPrev"></div></div>
+        <div id="cuControls"></div>
+        <div class="btnRow cuFoot"><button class="btn secondary" onclick="cuReset()">Reset</button><button class="btn secondary" onclick="openAccount('profile')">Cancel</button><button class="btn" onclick="cuSave()">Save</button></div>
+      </div>
+    </div>
+  </div>`;
+  cuRenderAll();
+}
+function cuSt(){ return CU || profDefaultStyle(); }
+function cuEdit(fn){ if(!CU) CU=profDefaultStyle(); fn(CU); }
+function cuRenderPreview(){
+  const el=document.getElementById('cuPrev'); if(!el) return;
+  const u=(DB.users||{})[CURRENT_USER.username]||{};
+  const a=profCardAttrs(CU);
+  el.innerHTML=`<div class="confirmCard profileCard ${a.cls}" style="${a.style}">${profileCardHTML(u, CU)}</div>`;
+  balanceProfHeader(el, CU);
+}
+function cuChips(list, cur, fn){ return `<div class="cuChips">${list.map(([k,l])=>`<button type="button" class="cuChip${k===cur?' on':''}" aria-pressed="${k===cur}" onclick="${fn}('${k}')">${l}</button>`).join('')}</div>`; }
+function cuColorRow(label, val, key, auto){
+  const shown=val||'';
+  return `<div class="cuRow"><span class="cuLbl">${label}</span>
+    <span class="cuColorBtns">${auto?`<button type="button" class="cuChip${shown?'':' on'}" onclick="cuSetColor('${key}','')">Auto</button>`:''}
+    <button type="button" class="cuSwatch${shown?'':' empty'}" style="${shown?`background:${shown}`:''}" aria-label="${label}" onclick="cuPickColor('${key}')"></button></span></div>`;
+}
+function cuSlider(label, key, min, max, val, unit){
+  return `<div class="cuRow cuSliderRow"><span class="cuLbl">${label}</span>
+    <input type="range" min="${min}" max="${max}" value="${val}" oninput="cuSetNum('${key}',this.value)" aria-label="${label}">
+    <span class="cuVal" id="cuVal_${key.replace('.','_')}">${val}${unit||''}</span></div>`;
+}
+function cuRenderAll(){
+  const st=cuSt(), box=document.getElementById('cuControls'); if(!box) return;
+  const layoutTiles=PROF_LAYOUTS.map(([k,l])=>`<button type="button" class="cuTile${st.layout===k?' on':''}" aria-pressed="${st.layout===k}" onclick="cuSet('layout','${k}')"><span class="cuMini cuMini-${k}"><i></i><b></b><b></b><b></b></span>${l}</button>`).join('');
+  const gradSw=PROF_GRADS.map(([a,b])=>`<button type="button" class="cuGradSw" style="background:linear-gradient(135deg,${a},${b})" aria-label="Gradient" onclick="cuSetGrad('${a}','${b}')"></button>`).join('');
+  const patTiles=PROF_PATTERNS.map(([k,l])=>{ const p=profPatternLayers(Object.assign({},st,{pattern:k}));
+    const bg=p.map(x=>x[0]).concat(profFill(st)).join(','), sz=p.map(x=>x[1]).concat('auto').join(',');
+    return `<button type="button" class="cuPat${st.pattern===k?' on':''}" aria-pressed="${st.pattern===k}" onclick="cuSet('pattern','${k}')"><span style="background-image:${bg};background-size:${sz}"></span>${l}</button>`; }).join('');
+  const fonts=PROF_FONTS.map(([k,l,fam])=>`<button type="button" class="cuFont${st.font===k?' on':''}" aria-pressed="${st.font===k}" style="font-family:${fam}" onclick="cuSet('font','${k}')">${l}</button>`).join('');
+  box.innerHTML=`
+    <section class="acctSec"><h3 class="subListHeader">Layout</h3><div class="cuTiles">${layoutTiles}</div></section>
+    <section class="acctSec"><h3 class="subListHeader">Background</h3>
+      ${cuChips([['solid','Solid Color'],['gradient','Gradient']], st.bgType, 'cuSetBgType')}
+      ${st.bgType==='gradient' ? `
+        <div class="cuGrads">${gradSw}</div>
+        ${cuColorRow('First Color', st.bg, 'bg')}
+        ${cuColorRow('Second Color', st.bg2, 'bg2')}
+        ${cuChips([['linear','Straight'],['radial','Circle']], st.grad, 'cuSetGradType')}
+        ${st.grad==='linear' ? cuSlider('Angle','angle',0,360,st.angle,'°') : ''}`
+      : cuColorRow('Color', st.bg, 'bg')}
+    </section>
+    <section class="acctSec"><h3 class="subListHeader">Pattern</h3><div class="cuPats">${patTiles}</div>
+      ${st.pattern!=='none' ? cuSlider('Strength','patStr',5,100,st.patStr,'%') : ''}</section>
+    <section class="acctSec"><h3 class="subListHeader">Text</h3>
+      <div class="cuFonts">${fonts}</div>
+      ${cuColorRow('Name', st.nameC, 'nameC', true)}
+      ${cuColorRow('Job Title and Icons', st.accentC, 'accentC', true)}
+      ${cuColorRow('Other Text', st.textC, 'textC', true)}
+    </section>
+    <section class="acctSec"><h3 class="subListHeader">Profile Border</h3>
+      ${cuChips(PROF_BORDERS, st.cb.style, 'cuSetCb')}
+      ${st.cb.style!=='none' ? cuSlider('Thickness','cb.w',1,14,st.cb.w,'px') + (st.cb.style!=='rainbow' ? cuColorRow('Color', st.cb.c, 'cb.c') : '') : ''}
+      ${cuSlider('Corners','cb.r',0,40,st.cb.r,'px')}
+    </section>
+    <section class="acctSec"><h3 class="subListHeader">Photo Border</h3>
+      ${cuChips(PROF_BORDERS, st.ab.style, 'cuSetAb')}
+      ${st.ab.style!=='none' ? cuSlider('Thickness','ab.w',1,14,st.ab.w,'px') + (st.ab.style!=='rainbow' ? cuColorRow('Color', st.ab.c, 'ab.c') : '') : ''}
+    </section>`;
+  cuRenderPreview();
+}
+function cuGet(key){ const st=cuSt(); return key.split('.').reduce((o,k)=>o&&o[k], st); }
+function cuPut(o, key, v){ const ks=key.split('.'); const last=ks.pop(); ks.reduce((x,k)=>x[k], o)[last]=v; }
+function cuSet(key, v){ cuEdit(s=>cuPut(s,key,v)); cuRenderAll(); }
+function cuSetBgType(v){ cuSet('bgType', v); }
+function cuSetGradType(v){ cuSet('grad', v); }
+function cuSetCb(v){ cuSet('cb.style', v); }
+function cuSetAb(v){ cuSet('ab.style', v); }
+function cuSetGrad(a,b){ cuEdit(s=>{ s.bg=a; s.bg2=b; }); cuRenderAll(); }
+function cuSetColor(key, v){ cuSet(key, v); }
+function cuSetNum(key, v){
+  cuEdit(s=>cuPut(s,key,Number(v)));
+  const lab=document.getElementById('cuVal_'+key.replace('.','_'));
+  if(lab) lab.textContent=v+(key==='angle'?'°':key==='patStr'?'%':'px');
+  cuRenderPreview();
+}
+function cuPickColor(key){
+  const before=cuGet(key);
+  const start=before || (key==='nameC'||key==='textC' ? (profBgLum(cuSt())>.4?'#14284b':'#ffffff') : key==='accentC' ? '#f07a1f' : '#1f3a68');
+  openColorWheel(start, c=>{ cuEdit(s=>cuPut(s,key,c)); cuRenderPreview(); }, ok=>{
+    if(!ok) cuEdit(s=>cuPut(s,key,before||''));
+    cuRenderAll();
+  });
+}
+function cuReset(){ CU=null; cuRenderAll(); }
+function cuSave(){
+  const u=CURRENT_USER && (DB.users||{})[CURRENT_USER.username];
+  if(!u) return;
+  if(CU) u.profStyle=JSON.parse(JSON.stringify(CU)); else delete u.profStyle;
+  saveDB(DB);
+  toast('Profile saved.');
+  closeModal();
+  openProfile(CURRENT_USER.username);
+}
+
+/* ---- Color wheel ----
+   Hue around the wheel, richness toward the edge, brightness on the slider. */
+var CW=null;
+function hsvToRgb(h,s,v){ const f=n=>{ const k=(n+h/60)%6; return v-v*s*Math.max(0,Math.min(k,4-k,1)); }; return [f(5)*255,f(3)*255,f(1)*255]; }
+function rgbToHsv(r,g,b){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let h=0;
+  if(d){ h= mx===r ? ((g-b)/d)%6 : mx===g ? (b-r)/d+2 : (r-g)/d+4; h*=60; if(h<0) h+=360; }
+  return [h, mx?d/mx:0, mx]; }
+function openColorWheel(hex, onChange, onDone){
+  let root=document.getElementById('cwRoot');
+  if(!root){ root=document.createElement('div'); root.id='cwRoot'; document.body.appendChild(root); }
+  const [h,s,v]=rgbToHsv(...hexToRgb(hex));
+  CW={h,s,v,onChange,onDone};
+  root.innerHTML=`<div class="confirmBox cwBox" onclick="if(event.target===this) closeColorWheel(false)"><div class="confirmCard cwCard" role="dialog" aria-modal="true" aria-label="Pick a color">
+    <div class="cwWheelWrap"><canvas id="cwWheel" width="480" height="480"></canvas><span class="cwKnob" id="cwKnob"></span></div>
+    <input type="range" class="cwBright" id="cwBright" min="0" max="100" value="${Math.round(v*100)}" aria-label="Brightness" oninput="cwSetV(this.value)">
+    <div class="cwHexRow"><span class="cwNow" id="cwNow"></span><input id="cwHex" type="text" maxlength="7" autocapitalize="none" spellcheck="false" aria-label="Color code" oninput="cwHexTyped(this.value)"></div>
+    <div class="cwSwatches">${PROF_SWATCHES.map(c=>`<button type="button" style="background:${c}" aria-label="${c}" onclick="cwSetHex('${c}')"></button>`).join('')}</div>
+    <div class="btnRow"><button class="btn secondary" onclick="closeColorWheel(false)">Cancel</button><button class="btn" onclick="closeColorWheel(true)">Done</button></div>
+  </div></div>`;
+  const cv=document.getElementById('cwWheel');
+  const pick=e=>{ const r=cv.getBoundingClientRect(); const x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2;
+    const rad=r.width/2; CW.h=(Math.atan2(y,x)*180/Math.PI+360)%360; CW.s=Math.min(1,Math.hypot(x,y)/rad); cwUpdate(true); };
+  cv.addEventListener('pointerdown', e=>{ e.preventDefault(); cv.setPointerCapture(e.pointerId); pick(e); });
+  cv.addEventListener('pointermove', e=>{ if(cv.hasPointerCapture(e.pointerId)) pick(e); });
+  cwDraw(); cwUpdate(false);
+}
+function cwDraw(){
+  const cv=document.getElementById('cwWheel'); if(!cv) return;
+  const ctx=cv.getContext('2d'), W=cv.width, R=W/2, img=ctx.createImageData(W,W), d=img.data;
+  for(let y=0;y<W;y++) for(let x=0;x<W;x++){
+    const dx=x-R+.5, dy=y-R+.5, dist=Math.hypot(dx,dy), i=(y*W+x)*4;
+    if(dist>R){ d[i+3]=0; continue; }
+    const [r,g,b]=hsvToRgb((Math.atan2(dy,dx)*180/Math.PI+360)%360, dist/R, CW.v);
+    d[i]=r; d[i+1]=g; d[i+2]=b; d[i+3]= dist>R-1 ? Math.round((R-dist)*255) : 255;
+  }
+  ctx.putImageData(img,0,0);
+}
+function cwHex(){ return rgbToHex(...hsvToRgb(CW.h,CW.s,CW.v)); }
+function cwUpdate(fire, skipHex){
+  const hex=cwHex(), k=document.getElementById('cwKnob');
+  if(k){ const a=CW.h*Math.PI/180; k.style.left=(50+Math.cos(a)*CW.s*50)+'%'; k.style.top=(50+Math.sin(a)*CW.s*50)+'%'; k.style.background=hex; }
+  const b=document.getElementById('cwBright'); if(b) b.style.background=`linear-gradient(90deg,#000,${rgbToHex(...hsvToRgb(CW.h,CW.s,1))})`;
+  const n=document.getElementById('cwNow'); if(n) n.style.background=hex;
+  if(!skipHex){ const t=document.getElementById('cwHex'); if(t) t.value=hex.toUpperCase(); }
+  if(fire && CW.onChange) CW.onChange(hex);
+}
+function cwSetV(v){ CW.v=Number(v)/100; cwDraw(); cwUpdate(true); }
+function cwSetHex(hex){ const [h,s,v]=rgbToHsv(...hexToRgb(hex)); CW.h=h; CW.s=s; CW.v=v; const b=document.getElementById('cwBright'); if(b) b.value=Math.round(v*100); cwDraw(); cwUpdate(true); }
+function cwHexTyped(val){ const m=String(val).trim().match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i); if(!m) return; const [h,s,v]=rgbToHsv(...hexToRgb(m[1])); CW.h=h; CW.s=s; CW.v=v; const b=document.getElementById('cwBright'); if(b) b.value=Math.round(v*100); cwDraw(); cwUpdate(true, true); }
+function closeColorWheel(ok){ const r=document.getElementById('cwRoot'); if(r) r.innerHTML=''; const cb=CW&&CW.onDone; CW=null; if(cb) cb(ok); }
 function closeProfileCard(){ const r=document.getElementById('confirmRoot'); if(r) r.innerHTML=''; }
 function openProfile(username){
   const u=(DB.users||{})[username];
   if(!u){ toast('No profile found.'); return; }
   const mine=CURRENT_USER && CURRENT_USER.username===username;
-  const phone=String(u.phone||'').trim(), email=String(u.email||'').trim();
+  const st=u.profStyle||null;
+  if(st && st.font) loadProfFonts([st.font]);
+  const a=profCardAttrs(st);
   const root=document.getElementById('confirmRoot');
-  root.innerHTML=`<div class="confirmBox" onclick="if(event.target===this) closeProfileCard()"><div class="confirmCard profileCard" role="dialog" aria-modal="true" aria-label="Profile">
+  root.innerHTML=`<div class="confirmBox" onclick="if(event.target===this) closeProfileCard()"><div class="confirmCard profileCard ${a.cls}" style="${a.style}" role="dialog" aria-modal="true" aria-label="Profile">
     <button class="closeX profClose" onclick="closeProfileCard()" aria-label="Close">&times;</button>
-    ${avatarHTML(u,'big')}
-    <h3 class="profName">${esc(profileName(u))}</h3>
-    ${u.title?`<div class="profTitle">${esc(u.title)}</div>`:''}
-    ${u.header?`<div class="profHeader">${esc(u.header)}</div>`:''}
-    ${u.about?`<div class="profAbout">${esc(u.about)}</div>`:''}
-    ${(phone||email)?`<div class="profContact">
-      ${phone?`<a class="profLine" href="tel:${esc(phone.replace(/[^\d+]/g,''))}">${icon('phone')}<span>${esc(phone)}</span></a>`:''}
-      ${email?`<a class="profLine" href="mailto:${esc(email)}">${icon('mail')}<span>${esc(email)}</span></a>`:''}
-    </div>`:''}
+    ${profileCardHTML(u, st)}
     ${mine?`<div class="btnRow"><button class="btn" onclick="openAccount('profile')">Edit Profile</button></div>`:''}
   </div></div>`;
-  balanceLines(root.querySelector('.profHeader'));
+  balanceProfHeader(root, st);
+  if(st && st.font && document.fonts) document.fonts.ready.then(()=>balanceProfHeader(root, st));
 }
 /* Evens out a centered header that wraps, so the last line is never one or two
    words under a full line. Narrows the box to the smallest width that keeps
@@ -7655,7 +8024,7 @@ function openAccount(section){
     <div class="field"><label>About Me</label><textarea id="pfAbout" rows="4" maxlength="800">${esc(u.about||'')}</textarea></div>
     <div class="field"><label>Phone</label><input id="pfPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" value="${esc(u.phone||'')}" oninput="onPhoneFieldInput(this)"></div>
     <div class="errMsg" id="pfErr"></div>
-    <div class="btnRow"><button class="btn secondary" onclick="openProfile(CURRENT_USER.username)">View Profile</button><button class="btn" onclick="saveProfile()">Save Profile</button></div>`;
+    <div class="btnRow"><button class="btn secondary" onclick="openCustomizeProfile()">Customize</button><button class="btn secondary" onclick="openProfile(CURRENT_USER.username)">View Profile</button><button class="btn" onclick="saveProfile()">Save Profile</button></div>`;
   const email=`
     <div class="field"><label>Current Email</label><input type="email" value="${esc(authEmail)}" disabled></div>
     <div class="field"><label>New Email</label><input id="ceNew" type="email" autocomplete="email" autocapitalize="none"></div>
