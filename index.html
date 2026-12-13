@@ -4775,9 +4775,12 @@ html.dark .actTile{color:var(--ink);}
 .actTile.atEdit{background:var(--yellow);} .actTile.atEdit .ic{color:var(--yellowb);}
 .actFoot{display:flex;justify-content:flex-end;margin-top:12px;}
 .actFoot .btn{font-size:.62em;padding:9px 18px;min-height:0;border-radius:12px;}
-/* Docs tab: Take Photo and Scan Receipt use the same colors as in the work order. */
+/* Docs tab: the add buttons use the work order's button colors (Scan Document
+   like Add Trip, Upload Files like Add Note). */
 .dk .dkAdd .dkAddTile.t-photo{background:var(--grey);border-color:transparent;box-shadow:var(--sh-1);--tc:var(--greyb);--tbg:transparent;}
 .dk .dkAdd .dkAddTile.t-receipt{background:var(--brown);border-color:transparent;box-shadow:var(--sh-1);--tc:var(--brown-ink);--tbg:transparent;}
+.dk .dkAdd .dkAddTile.t-doc{background:var(--trip);border-color:transparent;box-shadow:var(--sh-1);--tc:var(--trip-ink);--tbg:transparent;}
+.dk .dkAdd .dkAddTile.t-upload,html.dark .dk .dkAdd .dkAddTile.t-upload{background:var(--yellow);border-color:transparent;box-shadow:var(--sh-1);--tc:var(--yellowb);--tbg:transparent;}
 .cropArea{display:flex;flex-direction:column;align-items:center;gap:12px;margin:4px 0 14px;}
 .cropBox{position:relative;overflow:hidden;border-radius:14px;background:#111;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;}
 .cropBox img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;}
@@ -6149,7 +6152,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121222;
+var APP_BUILD=2026121223;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
