@@ -4715,6 +4715,7 @@ html.dark .modalHeadCust.mhSimple .mhName{color:var(--ink);}
 .profName{margin:0;font-size:1.35em;}
 .profTitle{color:var(--orange);font-weight:800;margin-top:2px;}
 .profHeader{font-weight:600;margin-top:10px;}
+.profHeader{text-wrap:balance;}
 .profAbout{white-space:pre-wrap;text-align:left;margin-top:12px;color:var(--ink);line-height:1.5;}
 .profContact{display:flex;flex-direction:column;gap:6px;margin-top:14px;text-align:left;}
 .profLine{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;color:var(--navy);text-decoration:none;font-weight:700;overflow-wrap:anywhere;}
@@ -6145,7 +6146,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121217;
+var APP_BUILD=2026121218;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -7595,6 +7596,25 @@ function openProfile(username){
     </div>`:''}
     ${mine?`<div class="btnRow"><button class="btn" onclick="openAccount('profile')">Edit Profile</button></div>`:''}
   </div></div>`;
+  balanceLines(root.querySelector('.profHeader'));
+}
+/* Evens out a centered header that wraps, so the last line is never one or two
+   words under a full line. Narrows the box to the smallest width that keeps
+   the same number of lines; words are never split. Phones whose browser
+   already balances text get the same result. */
+function balanceLines(el){
+  if(!el) return;
+  el.style.maxWidth=''; el.style.marginLeft=''; el.style.marginRight='';
+  const h=el.getBoundingClientRect().height, lh=parseFloat(getComputedStyle(el).lineHeight)||h;
+  if(h < lh*1.5) return;
+  let lo=0, hi=el.getBoundingClientRect().width;
+  while(hi-lo>1){
+    const mid=(lo+hi)/2;
+    el.style.maxWidth=mid+'px';
+    if(el.getBoundingClientRect().height > h+1) lo=mid; else hi=mid;
+  }
+  el.style.maxWidth=Math.ceil(hi)+1+'px';
+  el.style.marginLeft='auto'; el.style.marginRight='auto';
 }
 /* =========================================================================
    ACCOUNT PAGE
