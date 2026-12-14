@@ -4735,9 +4735,25 @@ html.dark .profLine{color:var(--ink);}
 .sigPhotoBtns .editLink{flex:0 0 auto;width:auto;white-space:nowrap;font-size:.85em;padding-left:0;padding-right:0;margin-right:0;}
 .sigPhotoBusy{color:var(--muted);font-weight:600;padding:6px 0;}
 .emSigImg{margin-top:6px;}
-.picker-dialog-bg{z-index:20000 !important;}
-.picker-dialog{z-index:20001 !important;}
-.pickerClose{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:20002;width:44px;height:44px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:28px;line-height:1;box-shadow:var(--sh-2);cursor:pointer;}
+#drvRoot .confirmBox{z-index:30000;}
+.drvCard{max-width:520px;width:100%;padding:0;text-align:left;display:flex;flex-direction:column;max-height:calc(100dvh - 40px);overflow:hidden;}
+.drvHead{display:flex;align-items:center;gap:6px;padding:14px 10px 10px 18px;border-bottom:1px solid var(--line);}
+.drvHead h3{flex:1;min-width:0;margin:0;font-size:.82em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.drvBack{width:40px;height:40px;margin-left:-10px;border:0;background:none;color:var(--navy);border-radius:10px;display:grid;place-items:center;cursor:pointer;}
+html.dark .drvBack{color:var(--ink);}
+.drvBack .ic{width:18px;height:18px;}
+.drvBody{overflow:auto;padding:12px 14px 16px;-webkit-overflow-scrolling:touch;}
+.drvMsg{padding:28px 6px;text-align:center;color:var(--muted);font-weight:600;font-size:.7em;}
+.drvFolders{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.drvFolder{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:inherit;font-size:.66em;font-weight:700;color:var(--navy);cursor:pointer;text-align:left;}
+html.dark .drvFolder{color:var(--ink);}
+.drvFolder > .ic{width:20px;height:20px;color:var(--yellowb);flex:0 0 auto;}
+.drvFolder span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.drvFolder .drvChev{width:14px;height:14px;transform:rotate(180deg);color:var(--muted);}
+.drvGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.drvPic{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;cursor:pointer;font:inherit;text-align:left;}
+.drvPic img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--grey);border:1px solid var(--line-soft);}
+.drvPic span{font-size:.5em;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 /* ---- Account page and card action sheets (12/12/2026) ---- */
 :is(#acctPage,#custPage) .modalBody{padding:14px 14px 18px;}
@@ -6234,7 +6250,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121227;
+var APP_BUILD=2026121228;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -8176,8 +8192,6 @@ function saveEmailSignature(){
    Picked from the Good & Handy Google Drive, copied into the portal's file
    storage so it shows for everyone who gets the email, and sized like Gmail's
    Small, Medium and Large. */
-var DRIVE_PICKER_KEY='AIzaSyCCVwSQzYXmDAZDqJNhyTEW-jpQrlnj00o';
-var GOOGLE_PROJECT_NUM='496170951092';
 const SIG_SIZES=[['small','Small',120],['medium','Medium',200],['large','Large',300]];
 var SIG_IMG, SIG_SIZE, SIG_BUSY=false, SIG_ERR='', DRV_TOK=null, DRV_TC=null;
 function mySigImg(){
@@ -8203,72 +8217,83 @@ function sigPhotoInner(){
 function sigRender(){ const el=document.getElementById('sigPhoto'); if(el) el.innerHTML=sigPhotoInner(); }
 function sigSetSize(k){ SIG_SIZE=k; sigRender(); }
 function sigRemovePhoto(){ SIG_IMG=null; SIG_SIZE=undefined; SIG_ERR=''; sigRender(); }
-function driveLoadLibs(){
-  if(driveLoadLibs.p) return driveLoadLibs.p;
-  const picker=new Promise((res,rej)=>{
-    const fail=()=>{ driveLoadLibs.p=null; rej(new Error('Could not reach Google.')); };
-    const go=()=>gapi.load('picker', {callback:res, onerror:fail, timeout:15000, ontimeout:fail});
-    if(window.gapi && gapi.load) return go();
-    const s=document.createElement('script');
-    s.src='https://apis.google.com/js/api.js'; s.async=true;
-    s.onload=go; s.onerror=fail;
-    document.head.appendChild(s);
-  });
-  driveLoadLibs.p=Promise.all([gmailLoadGis(), picker]);
-  driveLoadLibs.p.catch(()=>{ driveLoadLibs.p=null; });
-  return driveLoadLibs.p;
-}
+function driveLoadLibs(){ return gmailLoadGis(); }
 /* Must run straight from a tap: Google only opens its sign-in window then. */
 function sigPickDrive(){
   SIG_ERR='';
-  if(!(window.google && google.accounts && google.accounts.oauth2 && google.picker)){
+  if(!(window.google && google.accounts && google.accounts.oauth2)){
     toast('Connecting to Google…');
-    driveLoadLibs().then(()=>toast('Connected. Tap again to choose a photo.')).catch(e=>{ SIG_ERR=e.message; sigRender(); });
+    driveLoadLibs().then(()=>toast('Connected. Tap again to choose a photo.')).catch(e=>{ SIG_ERR=(e&&e.message)||'Could not reach Google.'; sigRender(); });
     return;
   }
-  if(DRV_TOK && DRV_TOK.exp>Date.now()+60000){ sigShowPicker(); return; }
+  if(DRV_TOK && DRV_TOK.exp>Date.now()+60000){ drvOpen(); return; }
   if(!DRV_TC) DRV_TC=google.accounts.oauth2.initTokenClient({
     client_id:GMAIL_CLIENT_ID,
-    scope:'https://www.googleapis.com/auth/drive.file',
+    scope:'https://www.googleapis.com/auth/drive.readonly',
     hint:GMAIL_ACCOUNT,
     callback:(r)=>{
       if(!r || r.error){ if(r && !/access_denied/i.test(r.error)){ SIG_ERR='Google Drive did not connect: '+(r.error_description||r.error); sigRender(); } return; }
       DRV_TOK={t:r.access_token, exp:Date.now()+(Number(r.expires_in)||3600)*1000};
-      sigShowPicker();
+      drvOpen();
     },
     error_callback:(e)=>{ const why=e && (e.message||e.type)||''; if(!/popup_closed/i.test(why)){ SIG_ERR='Google Drive did not connect: '+why; sigRender(); } }
   });
   DRV_TC.requestAccessToken({prompt:'', login_hint:GMAIL_ACCOUNT});
 }
-function sigShowPicker(){
-  const view=new google.picker.DocsView(google.picker.ViewId.DOCS_IMAGES).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(google.picker.DocsViewMode.GRID);
-  const b=new google.picker.PickerBuilder()
-    .addView(view)
-    .setOAuthToken(DRV_TOK.t)
-    .setAppId(GOOGLE_PROJECT_NUM)
-    .setTitle('Choose a photo')
-    .setOrigin(location.origin)
-    .setCallback(sigPicked);
-  if(DRIVE_PICKER_KEY) b.setDeveloperKey(DRIVE_PICKER_KEY);
-  if(window.innerWidth<1051) b.setSize(Math.max(320,window.innerWidth-16), Math.max(360,window.innerHeight-40));
-  SIG_PICKER=b.build(); SIG_PICKER.setVisible(true);
-  let x=document.getElementById('pickerClose');
-  if(!x){ x=document.createElement('button'); x.id='pickerClose'; x.type='button'; x.className='pickerClose'; x.setAttribute('aria-label','Close'); x.innerHTML='&times;'; x.onclick=sigClosePicker; document.body.appendChild(x); }
+/* ---- Drive browser ----
+   The portal's own window for browsing the Good & Handy Drive. Google's ready
+   made window doesn't work on iPhones, which hide the Google sign in from it. */
+var DRV={path:[], items:[], busy:false, err:''};
+function drvOpen(){
+  DRV={path:[{id:'root', name:'My Drive'}], items:[], busy:false, err:''};
+  let root=document.getElementById('drvRoot');
+  if(!root){ root=document.createElement('div'); root.id='drvRoot'; document.body.appendChild(root); }
+  drvLoad();
 }
-/* Google's Drive window has no close button when it shows an error, so the
-   portal adds its own. */
-var SIG_PICKER=null;
-function sigClosePicker(){
-  try{ if(SIG_PICKER) SIG_PICKER.setVisible(false); }catch(e){}
-  try{ if(SIG_PICKER && SIG_PICKER.dispose) SIG_PICKER.dispose(); }catch(e){}
-  SIG_PICKER=null;
-  document.querySelectorAll('.picker-dialog,.picker-dialog-bg').forEach(el=>el.remove());
-  const x=document.getElementById('pickerClose'); if(x) x.remove();
+function drvClose(){ const r=document.getElementById('drvRoot'); if(r) r.innerHTML=''; document.querySelectorAll('#drvRoot img[data-blob]').forEach(i=>URL.revokeObjectURL(i.src)); }
+async function drvLoad(){
+  const cur=DRV.path[DRV.path.length-1];
+  DRV.busy=true; DRV.err=''; DRV.items=[]; drvRender();
+  try{
+    const q=`'${cur.id}' in parents and trashed=false and (mimeType='application/vnd.google-apps.folder' or mimeType contains 'image/')`;
+    const url='https://www.googleapis.com/drive/v3/files?pageSize=200&orderBy=folder,name_natural&fields='+encodeURIComponent('files(id,name,mimeType,thumbnailLink)')+'&q='+encodeURIComponent(q);
+    const r=await fetch(url, {headers:{Authorization:'Bearer '+DRV_TOK.t}});
+    if(r.status===401){ DRV_TOK=null; throw new Error('Google Drive sign in expired. Close this and tap Add Photo again.'); }
+    if(!r.ok) throw new Error("Couldn't open Google Drive.");
+    DRV.items=(await r.json()).files||[];
+  }catch(e){ DRV.err=(e&&e.message)||"Couldn't open Google Drive."; }
+  DRV.busy=false; drvRender();
 }
-async function sigPicked(data){
-  if(data && (data.action===google.picker.Action.PICKED || data.action===google.picker.Action.CANCEL)) sigClosePicker();
-  if(!data || data.action!==google.picker.Action.PICKED || !(data.docs||[]).length) return;
-  const d=data.docs[0];
+function drvRender(){
+  const root=document.getElementById('drvRoot'); if(!root) return;
+  const cur=DRV.path[DRV.path.length-1], up=DRV.path.length>1;
+  const folders=DRV.items.filter(f=>f.mimeType==='application/vnd.google-apps.folder');
+  const pics=DRV.items.filter(f=>f.mimeType!=='application/vnd.google-apps.folder');
+  const body=DRV.busy ? `<div class="drvMsg">Loading…</div>`
+    : DRV.err ? `<div class="drvMsg errMsg">${esc(DRV.err)}</div>`
+    : (!folders.length && !pics.length) ? `<div class="drvMsg">No photos here</div>`
+    : `${folders.length?`<div class="drvFolders">${folders.map(f=>`<button type="button" class="drvFolder" data-id="${esc(f.id)}" data-name="${esc(f.name)}" onclick="drvInto(this.dataset.id,this.dataset.name)">${icon('folder')}<span>${esc(f.name)}</span><svg class="ic drvChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>`).join('')}</div>`:''}
+       ${pics.length?`<div class="drvGrid">${pics.map(f=>`<button type="button" class="drvPic" data-id="${esc(f.id)}" data-mime="${esc(f.mimeType)}" onclick="drvChoose(this.dataset.id,this.dataset.mime)" aria-label="${esc(f.name)}"><img alt="" loading="lazy" data-id="${esc(f.id)}" ${f.thumbnailLink?`src="${esc(f.thumbnailLink.replace(/=s\d+$/,'=s300'))}" referrerpolicy="no-referrer"`:''} onerror="drvThumbFallback(this)"><span>${esc(f.name)}</span></button>`).join('')}</div>`:''}`;
+  root.innerHTML=`<div class="confirmBox drvBox" onclick="if(event.target===this) drvClose()"><div class="confirmCard drvCard" role="dialog" aria-modal="true" aria-label="Google Drive">
+    <div class="drvHead">${up?`<button type="button" class="drvBack" onclick="drvUp()" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>`:''}<h3>${esc(cur.name)}</h3><button type="button" class="closeX" onclick="drvClose()" aria-label="Close">&times;</button></div>
+    <div class="drvBody">${body}</div>
+  </div></div>`;
+  root.querySelectorAll('.drvPic img:not([src])').forEach(drvThumbFallback);
+}
+function drvInto(id,name){ DRV.path.push({id,name}); drvLoad(); }
+function drvUp(){ if(DRV.path.length>1){ DRV.path.pop(); drvLoad(); } }
+/* Some thumbnails need the Drive sign in, so load those through the Drive API. */
+async function drvThumbFallback(img){
+  if(!img || img.dataset.tried) return; img.dataset.tried='1';
+  try{
+    const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(img.dataset.id)+'?alt=media', {headers:{Authorization:'Bearer '+DRV_TOK.t}});
+    if(!r.ok) return;
+    img.src=URL.createObjectURL(await r.blob()); img.dataset.blob='1';
+  }catch(e){}
+}
+function drvChoose(id, mime){ drvClose(); sigPicked({id, mimeType:mime}); }
+async function sigPicked(d){
+  if(!d || !d.id) return;
   if(!syncStorage){ SIG_ERR='Uploads are unavailable.'; sigRender(); return; }
   SIG_BUSY=true; SIG_ERR=''; sigRender();
   try{
