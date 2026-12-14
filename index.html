@@ -6250,7 +6250,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121228;
+var APP_BUILD=2026121229;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -23891,11 +23891,33 @@ if(window.GH_TRAINING){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ frame.style.opacity=''; }));
     setTimeout(()=>{ frame.style.opacity='0.99'; requestAnimationFrame(()=>{ frame.style.opacity=''; }); }, 300);
   }
+  /* After the portal has been in the background (a dashboard link opened
+     another app or tab), Safari on iPhone throws away the dashboard's drawing
+     and never redraws it, leaving the links tappable but invisible. Opening
+     the panel after that reloads the dashboard so it's drawn fresh; any other
+     time it just takes the frame out and puts it back. */
+  let stale=false;
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden){ stale=true; return; }
+    if(document.body.classList.contains('dashOpen') && !isPhone()) redraw();
+  });
+  window.addEventListener('pageshow', e=>{ if(e.persisted) stale=true; });
+  function redraw(){
+    if(!frame || !frame.getAttribute('src')) return;
+    if(stale && isPhone()){
+      stale=false;
+      try{ frame.contentWindow.location.reload(); }catch(e){ frame.setAttribute('src', frame.getAttribute('src')); }
+      return;
+    }
+    stale=false;
+    frame.style.display='none'; void frame.offsetHeight; frame.style.display='';
+    repaint();
+  }
   window.setDashOpen=function(open){
     document.body.classList.toggle('dashOpen', !!open);
     if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if(open && frame && !frame.getAttribute('src')) frame.setAttribute('src', DASH_URL);
-    else if(open) repaint();
+    if(open && frame && !frame.getAttribute('src')){ frame.setAttribute('src', DASH_URL); stale=false; }
+    else if(open) redraw();
     if(!isPhone()){ try{ localStorage.setItem(KEY, open ? '1' : '0'); }catch(e){} }
     // The tab bar changes width as the panel slides, so refit it after.
     setTimeout(()=>{ try{ fitTabLabels(); }catch(e){} }, 300);
