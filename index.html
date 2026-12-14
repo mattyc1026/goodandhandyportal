@@ -4737,6 +4737,7 @@ html.dark .profLine{color:var(--ink);}
 .emSigImg{margin-top:6px;}
 .picker-dialog-bg{z-index:20000 !important;}
 .picker-dialog{z-index:20001 !important;}
+.pickerClose{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:20002;width:44px;height:44px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:28px;line-height:1;box-shadow:var(--sh-2);cursor:pointer;}
 
 /* ---- Account page and card action sheets (12/12/2026) ---- */
 :is(#acctPage,#custPage) .modalBody{padding:14px 14px 18px;}
@@ -6233,7 +6234,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121226;
+var APP_BUILD=2026121227;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -8250,9 +8251,22 @@ function sigShowPicker(){
     .setCallback(sigPicked);
   if(DRIVE_PICKER_KEY) b.setDeveloperKey(DRIVE_PICKER_KEY);
   if(window.innerWidth<1051) b.setSize(Math.max(320,window.innerWidth-16), Math.max(360,window.innerHeight-40));
-  b.build().setVisible(true);
+  SIG_PICKER=b.build(); SIG_PICKER.setVisible(true);
+  let x=document.getElementById('pickerClose');
+  if(!x){ x=document.createElement('button'); x.id='pickerClose'; x.type='button'; x.className='pickerClose'; x.setAttribute('aria-label','Close'); x.innerHTML='&times;'; x.onclick=sigClosePicker; document.body.appendChild(x); }
+}
+/* Google's Drive window has no close button when it shows an error, so the
+   portal adds its own. */
+var SIG_PICKER=null;
+function sigClosePicker(){
+  try{ if(SIG_PICKER) SIG_PICKER.setVisible(false); }catch(e){}
+  try{ if(SIG_PICKER && SIG_PICKER.dispose) SIG_PICKER.dispose(); }catch(e){}
+  SIG_PICKER=null;
+  document.querySelectorAll('.picker-dialog,.picker-dialog-bg').forEach(el=>el.remove());
+  const x=document.getElementById('pickerClose'); if(x) x.remove();
 }
 async function sigPicked(data){
+  if(data && (data.action===google.picker.Action.PICKED || data.action===google.picker.Action.CANCEL)) sigClosePicker();
   if(!data || data.action!==google.picker.Action.PICKED || !(data.docs||[]).length) return;
   const d=data.docs[0];
   if(!syncStorage){ SIG_ERR='Uploads are unavailable.'; sigRender(); return; }
