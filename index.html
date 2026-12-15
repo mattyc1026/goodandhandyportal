@@ -4767,7 +4767,7 @@ html.dark :is(#acctPage,#custPage) .acctSec .subListHeader{color:var(--ink);}
 :is(#acctPage,#custPage) .btnRow{justify-content:flex-end;gap:10px;margin-top:14px;}
 :is(#acctPage,#custPage) .btn{font-size:.62em;padding:10px 18px;min-height:0;border-radius:12px;line-height:1.2;}
 :is(#acctPage,#custPage) .errMsg{font-size:.6em;}
-:is(#acctPage,#custPage) .avatar.big{width:76px;height:76px;font-size:1.25em;}
+#acctPage .avatar.big{width:76px;height:76px;font-size:1.25em;}
 :is(#acctPage,#custPage) .profPhotoRow{gap:14px;margin:4px 0 14px;}
 :is(#acctPage,#custPage) .profPhotoBtns{flex-direction:row;flex-wrap:wrap;gap:8px;}
 :is(#acctPage,#custPage) .sigPhotoAdd{display:inline-flex;width:auto;justify-content:flex-start;gap:8px;}
@@ -6294,7 +6294,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121230;
+var APP_BUILD=2026121231;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
