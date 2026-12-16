@@ -4944,18 +4944,20 @@ html.dark .cuBadge.none{color:var(--ink);}
 .settingsRow.navRow .admCount{margin-left:auto;}
 /* Bold Text: every letter a little heavier, keeping headings heavier still. */
 /* Bigger Buttons: larger targets for gloves and quick taps. */
-/* Large Buttons: everything tappable grows by about half, in step with the text size. */
-html.bigTap :is(.btn,.actBtn,.ciBtn,.stageBtn,.newWoBtn,.fuSelBtn){min-height:3em;padding-top:.85em;padding-bottom:.85em;padding-left:1.25em;padding-right:1.25em;}
-html.bigTap :is(.editLink,.segSwitch button,.crewChip,.hoChip,.headerTabs button,.cuChip,.cuTab){min-height:2.8em;padding-top:.7em;padding-bottom:.7em;}
-html.bigTap :is(.settingsRow,.umRow,.umBack){min-height:3.3em;padding-top:.8em;padding-bottom:.8em;}
-html.bigTap :is(select,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){min-height:3em;padding-top:.8em;padding-bottom:.8em;}
-html.bigTap .fieldActions .fieldBtn,html.bigTap .fieldBtn{padding-top:1.35em;padding-bottom:1.35em;}
+/* Large Buttons: everything tappable grows, in step with the text size, but
+   never below a floor that's already bigger than the normal size (so nothing
+   gets smaller at the small text sizes). */
+html.bigTap :is(.btn,.actBtn,.ciBtn,.stageBtn,.newWoBtn,.fuSelBtn){min-height:max(56px,3em);padding-top:max(14px,.85em);padding-bottom:max(14px,.85em);padding-left:max(20px,1.25em);padding-right:max(20px,1.25em);}
+html.bigTap :is(.editLink,.segSwitch button,.crewChip,.hoChip,.headerTabs button,.cuChip,.cuTab){min-height:max(48px,2.8em);padding-top:max(12px,.7em);padding-bottom:max(12px,.7em);}
+html.bigTap :is(.settingsRow,.umRow,.umBack){min-height:max(56px,3.3em);padding-top:max(15px,.8em);padding-bottom:max(15px,.8em);}
+html.bigTap :is(select,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){min-height:max(54px,3em);padding-top:max(15px,.8em);padding-bottom:max(15px,.8em);}
+html.bigTap .fieldActions .fieldBtn,html.bigTap .fieldBtn{min-height:124px;padding-top:max(20px,1.35em);padding-bottom:max(20px,1.35em);}
 html.bigTap .fieldBtn .ic{width:38px;height:38px;}
-html.bigTap .actTile{min-height:6.2em;}
+html.bigTap .actTile{min-height:max(96px,6.2em);}
 html.bigTap .actTile .ic{width:32px;height:32px;}
-html.bigTap .dk .dkAdd .dkAddTile{padding-top:1.3em;padding-bottom:1.3em;}
-html.bigTap .settingsMenu .onOffBtn{min-height:2.6em;min-width:4em;}
-html.bigTap nav.tabs#tabsNav button{min-height:76px;}
+html.bigTap .dk .dkAdd .dkAddTile{padding-top:max(20px,1.3em);padding-bottom:max(20px,1.3em);}
+html.bigTap .settingsMenu .onOffBtn{min-height:max(46px,2.6em);min-width:max(76px,4em);}
+html.bigTap nav.tabs#tabsNav button{min-height:104px;}
 html.bigTap .closeX{width:54px;height:54px;}
 html.bigTap input[type=checkbox],html.bigTap input[type=radio]{width:32px;height:32px;}
 @media (min-width:901px){
@@ -6307,7 +6309,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121234;
+var APP_BUILD=2026121235;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
