@@ -4942,14 +4942,21 @@ html.dark .cuBadge.none{color:var(--ink);}
 .umBack + .menuSec{padding-top:6px;}
 .settingsRow.navRow .admCount{margin-left:auto;}
 /* Bold Text: every letter a little heavier, keeping headings heavier still. */
-html.boldText body{-webkit-text-stroke:.03em currentColor;}
-html.boldText input,html.boldText textarea,html.boldText select{-webkit-text-stroke:0;font-weight:600;}
 /* Bigger Buttons: larger targets for gloves and quick taps. */
-html.bigTap :is(.btn,.actBtn,.ciBtn,.stageBtn,.editLink,.segSwitch button,.settingsRow.navRow,.umRow,.crewChip,.headerTabs button,.newWoBtn,.fuSelBtn,.hoChip,select,input:not([type=checkbox]):not([type=radio]):not([type=range])){min-height:50px;}
-html.bigTap :is(.actBtn,.ciBtn,.btn){padding-top:12px;padding-bottom:12px;}
-html.bigTap .settingsMenu .onOffBtn{min-height:44px;min-width:66px;}
-html.bigTap nav.tabs#tabsNav button{min-height:58px;}
-html.bigTap input[type=checkbox]{width:26px;height:26px;}
+/* Large Buttons: everything tappable grows by about half, in step with the text size. */
+html.bigTap :is(.btn,.actBtn,.ciBtn,.stageBtn,.newWoBtn,.fuSelBtn){min-height:3em;padding-top:.85em;padding-bottom:.85em;padding-left:1.25em;padding-right:1.25em;}
+html.bigTap :is(.editLink,.segSwitch button,.crewChip,.hoChip,.headerTabs button,.cuChip,.cuTab){min-height:2.8em;padding-top:.7em;padding-bottom:.7em;}
+html.bigTap :is(.settingsRow,.umRow,.umBack){min-height:3.3em;padding-top:.8em;padding-bottom:.8em;}
+html.bigTap :is(select,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){min-height:3em;padding-top:.8em;padding-bottom:.8em;}
+html.bigTap .fieldActions .fieldBtn,html.bigTap .fieldBtn{padding-top:1.35em;padding-bottom:1.35em;}
+html.bigTap .fieldBtn .ic{width:38px;height:38px;}
+html.bigTap .actTile{min-height:6.2em;}
+html.bigTap .actTile .ic{width:32px;height:32px;}
+html.bigTap .dk .dkAdd .dkAddTile{padding-top:1.3em;padding-bottom:1.3em;}
+html.bigTap .settingsMenu .onOffBtn{min-height:2.6em;min-width:4em;}
+html.bigTap nav.tabs#tabsNav button{min-height:76px;}
+html.bigTap .closeX{width:54px;height:54px;}
+html.bigTap input[type=checkbox],html.bigTap input[type=radio]{width:32px;height:32px;}
 @media (min-width:901px){
   nav.tabs#tabsNav button{font-size:var(--tabDeskFs, .9em);}
   nav.tabs#tabsNav.tabsShort .tabFull{display:none;}
@@ -6299,7 +6306,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121232;
+var APP_BUILD=2026121233;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -23268,8 +23275,31 @@ applyDarkMode(localStorage.getItem(DARK_KEY) === '1');
 /* ---- Bold Text and Bigger Buttons ----
    Two more display choices, kept on this device like Dark Mode. */
 var DISPLAY_PREFS={bold:{key:'gh_bold_text', cls:'boldText', btn:'boldBtn'}, big:{key:'gh_big_buttons', cls:'bigTap', btn:'bigBtn'}};
+/* Bold Text uses truly heavier letters instead of outlining them (which made
+   text look blurry): every weight the stylesheet sets is copied one or two
+   steps heavier under html.boldText, and the heavier font files are loaded. */
+function buildBoldStyles(){
+  if(document.getElementById('boldCss')) return;
+  var l=document.createElement('link'); l.rel='stylesheet';
+  l.href='https://fonts.googleapis.com/css2?family=DM+Sans:wght@800;900&display=swap';
+  document.head.appendChild(l);
+  var map={'100':500,'200':500,'300':500,'400':600,'normal':600,'500':700,'600':800,'700':800,'bold':800,'800':900};
+  var pre=function(sel){ return sel.split(',').map(function(x){ x=x.trim();
+    if(/^html\b/.test(x)) return x.replace(/^html/,'html.boldText');
+    if(/^:root\b/.test(x)) return x.replace(/^:root/,':root.boldText');
+    return 'html.boldText '+x; }).join(','); };
+  var out=['html.boldText body{font-weight:600}','html.boldText :is(input,textarea,select,button){font-weight:600}'];
+  var walk=function(rules, wrap){
+    for(var i=0;i<rules.length;i++){ var r=rules[i];
+      if(r.type===1){ var w=map[String(r.style.fontWeight||'').trim()]; if(w && r.selectorText && r.selectorText.indexOf('boldText')<0) out.push(wrap(pre(r.selectorText)+'{font-weight:'+w+'}')); }
+      else if(r.type===4 && r.cssRules){ (function(m){ walk(m.cssRules, function(t){ return wrap('@media '+m.conditionText+'{'+t+'}'); }); })(r); }
+    } };
+  for(var j=0;j<document.styleSheets.length;j++){ try{ walk(document.styleSheets[j].cssRules, function(t){ return t; }); }catch(e){} }
+  var st=document.createElement('style'); st.id='boldCss'; st.textContent=out.join('\n'); document.head.appendChild(st);
+}
 function applyDisplayPref(k, on){
   var p=DISPLAY_PREFS[k]; if(!p) return;
+  if(k==='bold' && on) buildBoldStyles();
   document.documentElement.classList.toggle(p.cls, !!on);
   var b=document.getElementById(p.btn);
   if(b){ b.setAttribute('aria-pressed', on?'true':'false'); b.classList.toggle('on', !!on); b.textContent=on?'On':'Off'; }
