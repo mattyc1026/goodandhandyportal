@@ -4189,7 +4189,8 @@ header.top .brand{display:flex;align-items:center;gap:12px;}
 .userBtn .umChev{width:15px;height:15px;transform:rotate(-90deg);transition:transform .2s;}
 .userBtn[aria-expanded="true"] .umChev{transform:rotate(90deg);}
 .userBtn .admDot{top:-2px;right:-2px;}
-.userMenu,.subMenu{min-width:230px;}
+.userMenu{min-width:230px;}
+.subMenu{min-width:min(300px, calc(100vw - 16px));}
 .umRow,.umBack{display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;border:0;background:none;color:var(--ink);font:inherit;font-size:.92em;font-weight:700;text-align:left;cursor:pointer;border-radius:10px;}
 .umRow:hover,.umBack:hover{background:var(--well);}
 .umRow span{flex:1;}
@@ -6306,7 +6307,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121233;
+var APP_BUILD=2026121234;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -23188,23 +23189,24 @@ function closeSettingsMenus(){
 }
 
 /* ---- Adjustable text size (mobile) ----
-   Five steps, Small / Normal / Large / Extra Large / Extra Extra Large,
+   Six steps, Extra Small / Small / Normal / Large / Extra Large / Extra
+   Extra Large,
    covering the whole app at once: --mScale feeds the mobile stylesheet's
    base font size and --dScale the desktop one, both set together from a
-   single stored setting. Defaults to the largest size for readability; the
+   single stored setting. Defaults to Normal; the
    Aa button steps it down (and wraps back around) from there. Persisted so
    it's remembered next visit. */
-var TEXT_SIZES = [15, 18, 21, 25, 29];
+var TEXT_SIZES = [13, 15, 18, 21, 25, 29];
 /* Matching desktop baselines. A phone is held close and needs a larger base
    than a monitor at arm's length, so the two ladders aren't the same numbers,
    but they step together, one index at a time, from a single stored setting. */
-var TEXT_SIZES_DESKTOP = [14, 16, 18, 21, 24];
-var TEXT_SIZE_NAMES = ['Small', 'Normal', 'Large', 'Extra Large', 'Extra Extra Large'];
-var TEXT_SIZE_BTN_SCALE = [0.75, 0.9, 1.05, 1.2, 1.35];
-var DEFAULT_TEXT_SIZE = TEXT_SIZES[TEXT_SIZES.length-1];
+var TEXT_SIZES_DESKTOP = [12, 14, 16, 18, 21, 24];
+var TEXT_SIZE_NAMES = ['Extra Small', 'Small', 'Normal', 'Large', 'Extra Large', 'Extra Extra Large'];
+var TEXT_SIZE_BTN_SCALE = [0.65, 0.75, 0.9, 1.05, 1.2, 1.35];
+var DEFAULT_TEXT_SIZE = 18;
 function applyTextSize(px){
   var idx = TEXT_SIZES.indexOf(px);
-  if(idx<0) idx = 0;
+  if(idx<0){ idx = TEXT_SIZES.indexOf(DEFAULT_TEXT_SIZE); px = DEFAULT_TEXT_SIZE; }
   // --mScale drives the mobile stylesheet, --dScale the desktop one, so the
   // control resizes the whole app on every screen rather than phones only.
   document.documentElement.style.setProperty('--mScale', px + 'px');
@@ -23213,9 +23215,9 @@ function applyTextSize(px){
   try{ renderTextSizeSliders(); }catch(e){}
   try{ fitTabLabelsSoon(); }catch(e){}
 }
-/* Text size is a five-step slider: each stop shows an A at that size, the
+/* Text size is a six-step slider: each stop shows an A at that size, the
    current one is filled, and any stop can be tapped directly. */
-function textSizeIndex(){ const i=TEXT_SIZES.indexOf(parseInt(localStorage.getItem('gh_text_scale'),10)||DEFAULT_TEXT_SIZE); return i<0 ? TEXT_SIZES.length-1 : i; }
+function textSizeIndex(){ const i=TEXT_SIZES.indexOf(parseInt(localStorage.getItem('gh_text_scale'),10)||DEFAULT_TEXT_SIZE); return i<0 ? TEXT_SIZES.indexOf(DEFAULT_TEXT_SIZE) : i; }
 function setTextSizeIndex(i){
   i=Math.max(0, Math.min(TEXT_SIZES.length-1, Number(i)||0));
   localStorage.setItem('gh_text_scale', TEXT_SIZES[i]);
