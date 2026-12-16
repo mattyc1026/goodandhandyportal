@@ -4980,7 +4980,12 @@ html.dark .settingsMenu .onOffBtn{color:#d8e0ec;}
 .settingsRow.setGroup .umChev{transition:transform .2s;}
 .settingsRow.setGroup[aria-expanded="true"]{border-bottom-color:transparent;}
 .settingsRow.setGroup[aria-expanded="true"] .umChev{transform:rotate(-90deg);}
-.setGroupBody{margin:0 0 4px;padding:0 0 0 12px;border-bottom:1px solid var(--line-soft);}
+.setGroupBody{margin:2px 0 8px 6px;padding:2px 0 2px 12px;border-left:3px solid var(--orange);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--navy) 5%,transparent);}
+html.dark .setGroupBody{background:rgba(255,255,255,.05);}
+.settingsRow.setGroup > span{font-weight:800;color:var(--navy);}
+html.dark .settingsRow.setGroup > span{color:var(--ink);}
+.setGroupBody > .settingsRow,.setGroupBody > .settingsRow > span{font-weight:600;}
+.setGroupBody > .settingsRow{font-size:.94em;}
 .setGroupBody > .settingsRow:last-child{border-bottom:0;}
 /* Count badges: one shape and type everywhere. Navy on light surfaces,
    translucent white on navy ones, orange on the tab you are on. */
@@ -5347,9 +5352,9 @@ window._bootSafety = setTimeout(function(){
       <div class="settingsWrap userWrap">
         <button type="button" class="settingsBtn userBtn" id="userBtn" onclick="toggleSettingsMenu('userMenu')" aria-haspopup="true" aria-expanded="false"><span id="whoami"></span><i class="admDot hidden" id="admDot"></i><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
         <div class="settingsMenu userMenu" id="userMenu">
-          <button type="button" class="umRow hidden" id="umAdmin" onclick="openSubMenu('adminMenu')"><span>Admin</span><b class="admCount hidden" id="umAdminCount"></b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <button type="button" class="umRow hidden" id="emailHdrBtn" onclick="closeSettingsMenus(); openEmail()"><span>Email</span><b class="admCount hidden" id="emailCount"></b></button>
           <button type="button" class="umRow" onclick="openSubMenu('settingsMenu')"><span>Settings</span><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="umRow hidden" id="umAdmin" onclick="openSubMenu('adminMenu')"><span>Admin</span><b class="admCount hidden" id="umAdminCount"></b><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
         </div>
         <div class="settingsMenu adminMenu subMenu" id="adminMenu">
           <button type="button" class="umBack" onclick="openSubMenu('userMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Admin</span></button>
@@ -6294,7 +6299,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121231;
+var APP_BUILD=2026121232;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -23129,6 +23134,7 @@ document.addEventListener('DOMContentLoaded', positionTabsBar);
 function toggleSettingsMenu(menuId){
   const menu = document.getElementById(menuId);
   if(!menu) return;
+  collapseSetGroups();
   const isOpen = menu.classList.contains('open');
   document.querySelectorAll('.settingsMenu.open').forEach(m=>m.classList.remove('open'));
   document.querySelectorAll('.settingsBtn[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));
@@ -23146,6 +23152,7 @@ function toggleSettingsMenu(menuId){
    way back. */
 function openSubMenu(menuId){
   const menu=document.getElementById(menuId); if(!menu) return;
+  collapseSetGroups();
   document.querySelectorAll('.settingsMenu.open').forEach(m=>{ if(m!==menu) m.classList.remove('open'); });
   menu.classList.add('open');
   const b=document.getElementById('userBtn'); if(b) b.setAttribute('aria-expanded','true');
@@ -23160,7 +23167,15 @@ function toggleSetGroup(btn){
   const body=document.getElementById(btn.getAttribute('aria-controls'));
   if(body) body.hidden=!open;
 }
+/* Groups start closed every time a menu opens, and close when the menus do. */
+function collapseSetGroups(){
+  document.querySelectorAll('.setGroup[aria-expanded="true"]').forEach(b=>{
+    b.setAttribute('aria-expanded','false');
+    const body=document.getElementById(b.getAttribute('aria-controls')); if(body) body.hidden=true;
+  });
+}
 function closeSettingsMenus(){
+  collapseSetGroups();
   document.querySelectorAll('.settingsMenu.open').forEach(m=>m.classList.remove('open'));
   document.querySelectorAll('.settingsBtn[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));
 }
