@@ -5388,10 +5388,11 @@ window._bootSafety = setTimeout(function(){
           <div class="settingsRow notifItem"><span>Job Rescheduled</span><button class="hcToggleBtn onOffBtn" data-pkey="resched" onclick="togglePushPref('resched')" aria-pressed="false">Off</button></div>
           <div class="settingsRow notifItem"><span>Date Changed, Added, or Removed</span><button class="hcToggleBtn onOffBtn" data-pkey="dates" onclick="togglePushPref('dates')" aria-pressed="false">Off</button></div>
           <div class="settingsRow notifItem"><span>Time Changed</span><button class="hcToggleBtn onOffBtn" data-pkey="times" onclick="togglePushPref('times')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Ready to Schedule</span><button class="hcToggleBtn onOffBtn" data-pkey="ready" onclick="togglePushPref('ready')" aria-pressed="false">Off</button></div>
+          <div class="settingsRow notifItem"><span>Follow-Up Due</span><button class="hcToggleBtn onOffBtn" data-pkey="fu" onclick="togglePushPref('fu')" aria-pressed="false">Off</button></div>
           <div class="settingsRow notifGroup"><span>Days Off</span><button class="hcToggleBtn onOffBtn" data-pgroup="off" onclick="togglePushGroup('off')" aria-pressed="false">Off</button></div>
           <div class="settingsRow notifItem"><span>Employee Days Off</span><button class="hcToggleBtn onOffBtn" data-pkey="off" onclick="togglePushPref('off')" aria-pressed="false">Off</button></div>
           <div class="settingsRow notifItem"><span>Business Closed or Hours Changed</span><button class="hcToggleBtn onOffBtn" data-pkey="biz" onclick="togglePushPref('biz')" aria-pressed="false">Off</button></div>
-          <div class="settingsRow notifGroup"><span>Follow-Up Due</span><button class="hcToggleBtn onOffBtn" data-pkey="fu" onclick="togglePushPref('fu')" aria-pressed="false">Off</button></div>
         </div>
         <div class="settingsMenu subMenu" id="settingsMenu">
           <button type="button" class="umBack" onclick="openSubMenu('userMenu')"><svg class="ic umChev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Settings</span></button>
@@ -5977,6 +5978,13 @@ function openDataConnection(){
       if(firstLoad || needPush) pushToCloud();
       if(firstLoad) setTimeout(backfillMileage, 3000);
     }, syncErrorHandler));
+
+    // ---- signed documents coming back from the e-sign tool -----------
+    if(!window.GH_TRAINING){
+      unsubs.push(syncDb.collection('gh_portal').doc('esign').collection('inbox').where('status','==','new').onSnapshot(snap=>{
+        snap.docs.forEach(d=>processEsignInbox(d.ref));
+      }, err=>console.error('E-sign inbox', err)));
+    }
 
     syncUnsub=()=>unsubs.forEach(u=>{ try{ u(); }catch(e){} });
   }catch(e){
@@ -8949,8 +8957,8 @@ async function pushCurrentSub(){
 }
 /* What this device gets alerts for. Each switch is its own setting; the
    Job Alerts and Days Off switches turn their whole group on or off. */
-const PUSH_GROUPS={job:['sched','resched','dates','times'], off:['off','biz']};
-const PUSH_ALL=['sched','resched','dates','times','off','biz','fu'];
+const PUSH_GROUPS={job:['sched','resched','dates','times','ready','fu'], off:['off','biz']};
+const PUSH_ALL=['sched','resched','dates','times','ready','off','biz','fu'];
 let PUSH_PREFS=null;
 function pushPrefs(){
   if(PUSH_PREFS) return PUSH_PREFS;
@@ -10460,6 +10468,74 @@ function approveEstimate(id, checkboxEl){
    when the browser won't keep the tool signed in inside the split screen. */
 const ESIGN_URL='https://document-esign-tool.web.app/';
 function openEsignSplit(id){ openSplit(id, 'esign'); }
+/* ---- Signed documents from the e-sign tool ----
+   A customer signing an estimate or change order that was sent from
+   Document Builder lands in gh_portal/esign/inbox (see the ghEsignSigned
+   function). The first device to see it saves it to the job's Docs. A signed
+   estimate also moves its job to Schedule Job; a change order never moves
+   the job. */
+const ESIGN_BUSY=new Set();
+function esignNorm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+/* Same customer: same name, one name inside the other, or same last name. */
+function esignSameCustomer(a, b){
+  a=esignNorm(a); b=esignNorm(b);
+  if(!a || !b) return true;
+  if(a===b || a.includes(b) || b.includes(a)) return true;
+  return a.split(' ').pop()===b.split(' ').pop();
+}
+function esignFindJob(item){
+  const want=esignNorm(item.customerName);
+  if(item.woId!=null){
+    const hit=(DB.workOrders||[]).find(w=>String(w.id)===String(item.woId));
+    // The job Document Builder was opened for, unless it's a different customer.
+    if(hit && esignSameCustomer(hit.customer&&hit.customer.name, item.customerName)) return hit;
+  }
+  if(!want) return null;
+  const open=(DB.workOrders||[]).filter(w=>!w.movedToHistoryAt && esignNorm(w.customer&&w.customer.name)===want);
+  return open.length===1 ? open[0] : null;
+}
+async function processEsignInbox(ref){
+  if(!syncDb || window.GH_TRAINING) return;
+  if(!CURRENT_USER || !CLOUD_READY.wos){ setTimeout(()=>processEsignInbox(ref), 3000); return; }
+  if(ESIGN_BUSY.has(ref.id)) return;
+  ESIGN_BUSY.add(ref.id);
+  try{
+    const snap=await ref.get();
+    if(!snap.exists || (snap.data()||{}).status!=='new') return;
+    const peek=snap.data();
+    if(!esignFindJob(peek)){ await ref.update({status:'unmatched', checkedAt:Date.now()}); return; }
+    let item=null;
+    await syncDb.runTransaction(async t=>{
+      const s2=await t.get(ref);
+      if(!s2.exists || (s2.data()||{}).status!=='new') return;
+      item=s2.data();
+      t.update(ref, {status:'done', doneAt:Date.now(), doneBy:CURRENT_USER.username||''});
+    });
+    if(!item) return;
+    const wo=esignFindJob(item);
+    if(!wo) return;
+    const ts=nowStamp();
+    const doc=Object.assign({}, item.doc, {uploadedBy:'E-Sign', date:ts.date, uploadedAt:Date.now()});
+    if(!Array.isArray(wo.docs)) wo.docs=[];
+    if(!wo.docs.some(d=>d.id===doc.id)){
+      wo.docs.push(doc);
+      DB.storageUsedBytes=(DB.storageUsedBytes||0)+(doc.size||0);
+      addAdminLog(wo, `${doc.tag} "${doc.name}" saved to Docs from the e-sign tool.`);
+    }
+    const moves=item.kind==='estimate' && !wo.estimateApproved && !wo.estimateDeclined && !wo.movedToHistoryAt;
+    if(moves){
+      advanceStage(wo.id, w=>{ w.estimateDone=true; w.estimateSent=true; w.estimateApproved=true; },
+        `${wo.customer&&wo.customer.name?wo.customer.name+' signed the estimate. ':''}Moved to Schedule Job.`, 'estimate signed by customer');
+    } else {
+      saveDB(DB); renderTabCounts(); renderMain();
+    }
+    if(OPEN_WO_ID!==null && String(OPEN_WO_ID)===String(wo.id)) refreshOpenWorkOrder();
+  }catch(e){
+    console.error('E-sign inbox', e);
+  }finally{
+    ESIGN_BUSY.delete(ref.id);
+  }
+}
 /* ---- Send Invoice ----
    Send asks how: by email, by text, or sending it yourself. Email and text
    first upload the invoice to the job's Docs, then open a message to the
@@ -10522,12 +10598,58 @@ function pickSendInvoice(via){
   const st=SEND_INV; if(!st) return;
   if(via==='self'){
     const id=st.id; SEND_INV=null; closeModal();
+    attachBuiltInvoice(id);
     invoiceToPayments(id, 'by hand');
     return;
   }
-  st.via=via; st.step='upload'; st.err='';
+  st.via=via; st.err='';
+  const doc=attachBuiltInvoice(st.id);
+  if(doc){ st.doc=doc; st.step='ready'; renderSendInvoice(); return; }
+  st.step='upload';
   renderSendInvoice();
 }
+/* Document Builder hands over each invoice it generates for a job (see
+   storeBuiltInvoice). Sending the invoice saves that file to the job's Docs. */
+function attachBuiltInvoice(id){
+  const wo=getWO(id), b=wo && wo.builtInvoice;
+  if(!b || !b.url) return null;
+  const ts=nowStamp();
+  const doc={id:b.id, name:'Invoice, '+ts.date, type:'application/pdf', size:b.size||0, url:b.url, storagePath:b.storagePath,
+    uploadedBy:CURRENT_USER?CURRENT_USER.displayName:'', date:ts.date, uploadedAt:Date.now(), tag:'Invoice'};
+  if(!Array.isArray(wo.docs)) wo.docs=[];
+  wo.docs.push(doc);
+  DB.storageUsedBytes=(DB.storageUsedBytes||0)+(doc.size||0);
+  delete wo.builtInvoice;
+  addAdminLog(wo, `Invoice "${doc.name}" saved to Docs when sent.`);
+  saveDB(DB);
+  return doc;
+}
+async function storeBuiltInvoice(d){
+  if(!syncStorage || !d || !d.pdf) return;
+  const wo=(DB.workOrders||[]).find(w=>String(w.id)===String(d.woId));
+  if(!wo) return;
+  if(!esignSameCustomer(d.customerName, wo.customer&&wo.customer.name)) return;
+  try{
+    const docId='d'+Date.now()+Math.random().toString(36).slice(2,7);
+    const safe=String(d.fileBase||'invoice').replace(/[^a-zA-Z0-9._-]/g,'_')+'.pdf';
+    const storagePath=`docs/${wo.id}/${docId}_${safe}`;
+    const blob=new Blob([d.pdf], {type:'application/pdf'});
+    const snap=await syncStorage.ref(storagePath).put(blob, {contentType:'application/pdf'});
+    const url=await snap.ref.getDownloadURL();
+    const live=getWO(wo.id); if(!live) return;
+    const old=live.builtInvoice;
+    live.builtInvoice={id:docId, url, storagePath, size:blob.size, at:Date.now()};
+    saveDB(DB);
+    if(old && old.storagePath && !(live.docs||[]).some(x=>x.storagePath===old.storagePath)){
+      try{ await syncStorage.ref(old.storagePath).delete(); }catch(e){}
+    }
+  }catch(e){ console.error('Saving the invoice from Document Builder failed', e); }
+}
+window.addEventListener('message', e=>{
+  const d=e.data;
+  if(!d || d.source!=='gh_builder' || d.type!=='invoice_pdf' || e.origin!==location.origin) return;
+  storeBuiltInvoice(d);
+});
 async function uploadSendInvoice(input){
   const st=SEND_INV; if(!st) return;
   const file=input.files && input.files[0];
@@ -14620,7 +14742,7 @@ function storageUsedNow(){
    an exported or synced record reads the same everywhere. */
 /* Covered Receipt: kept for the job's records, but someone else paid it, so
    the expenses calculator leaves it out. */
-const DOC_TAGS=['Pre-Site','Before','During','After','Pre-Existing Damage','Damage/Issue','Receipt','Covered Receipt','Reimbursement','Estimate','Change Order','Invoice'];
+const DOC_TAGS=['Pre-Site','Before','During','After','Pre-Existing Damage','Damage/Issue','Receipt','Covered Receipt','Reimbursement','Estimate','Signed Estimate','Change Order','Signed Change Order','Invoice'];
 /* A PDF with "estimate" in its name is labeled Estimate when it is added. */
 function looksLikeEstimate(name, type){ return /estimate/i.test(name||'') && (/pdf/i.test(type||'') || /\.pdf$/i.test(name||'')); }
 /* A PDF named as an invoice gets the Invoice label on upload. */
