@@ -3985,6 +3985,13 @@ html.dark .emPills button{color:var(--ink);}
 /* the list */
 .emDay{padding:14px 20px 6px;font-size:.7em;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);}
 .emList{padding:0 14px;}
+.emModal{position:relative;}
+.emPull{position:absolute;left:50%;top:0;z-index:6;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--muted);box-shadow:var(--sh-2);opacity:0;transform:translate(-50%,-46px);pointer-events:none;}
+.emPull svg{width:20px;height:20px;}
+.emPull.ready{color:var(--orange);}
+.emPull.spin{color:var(--orange);transition:transform .2s;}
+.emPull.spin svg{animation:emPullSpin .8s linear infinite;}
+@keyframes emPullSpin{to{transform:rotate(360deg)}}
 .emRow{position:relative;display:flex;margin:0 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh-1);}
 .emRow.unread{border-left:5px solid var(--cyan-ink);}
 .emRowSlide{position:relative;z-index:1;flex:1;min-width:0;display:flex;background:var(--paper);touch-action:pan-y;transition:transform .22s var(--e-out,ease);will-change:transform;}
@@ -6317,7 +6324,7 @@ let SYNC_FLUSHING=false, SYNC_AGAIN=false, SYNC_RETRY_T=0, SYNC_FAILS=0;
    newer number is running an old copy of the app, so it reloads itself as
    soon as nobody is mid-edit, instead of carrying on with older save rules.
    Raise it whenever a change needs every device on the newest version. */
-var APP_BUILD=2026121235;
+var APP_BUILD=2026121236;
 var NEWER_APP=false;
 /* Checking for a new version of the app. The published page is fetched now
    and then (usually answered with "unchanged" and no download) and its code
@@ -17206,9 +17213,9 @@ async function emThreadSummaries(ids){
   });
 }
 function emDecodeEntities(s){ const t=document.createElement('textarea'); t.innerHTML=s; return t.value; }
-async function emLoad(more){
+async function emLoad(more, quiet){
   if(!gmailSignedIn()) return;
-  EM.busy=true; if(!more){ EM.list=null; EM.next=null; } renderEmail();
+  if(!quiet){ EM.busy=true; if(!more){ EM.list=null; EM.next=null; } renderEmail(); }
   try{
     if(EM.folder==='drafts'){
       const r=await gapi('drafts?maxResults=25'+(more&&EM.next?'&pageToken='+encodeURIComponent(EM.next):''));
@@ -17227,10 +17234,66 @@ async function emLoad(more){
   if(EM.folder==='inbox') refreshEmailUnread();
 }
 
+/* ---- pull down to refresh ----
+   At the top of the mail list or a conversation, dragging down past the
+   line and letting go reloads it. The list stays on screen while it loads. */
+const EM_PULL={y0:null, d:0, busy:false};
+function emPullScroller(t){ const sc=t && t.closest && t.closest('#emailModal .emScroll'); return sc && !document.querySelector('#emailModal .modal.composing') ? sc : null; }
+function emPullEl(){
+  let el=document.querySelector('#emailModal .emPull');
+  if(!el){ const m=document.querySelector('#emailModal .modal'); if(!m) return null;
+    el=document.createElement('div'); el.className='emPull'; el.setAttribute('aria-hidden','true');
+    el.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const sc=m.querySelector('.emScroll'); if(sc) el.style.top=sc.offsetTop+'px';
+    m.appendChild(el); }
+  return el;
+}
+function emPullShow(d){
+  const el=emPullEl(); if(!el) return;
+  const r=Math.min(1, d/EM_PULL_AT);
+  el.style.opacity=String(Math.min(1, r*1.4));
+  el.style.transform=`translate(-50%, ${Math.min(d, 90)-46}px) rotate(${r*300}deg)`;
+  el.classList.toggle('ready', r>=1);
+}
+const EM_PULL_AT=70;
+document.addEventListener('touchstart', e=>{
+  if(EM_PULL.busy || e.touches.length!==1) return;
+  const sc=emPullScroller(e.target);
+  EM_PULL.y0 = sc && sc.scrollTop<=0 ? e.touches[0].clientY : null; EM_PULL.d=0;
+}, {passive:true});
+document.addEventListener('touchmove', e=>{
+  if(EM_PULL.y0==null) return;
+  const sc=emPullScroller(e.target); if(!sc){ EM_PULL.y0=null; return; }
+  const dy=e.touches[0].clientY-EM_PULL.y0;
+  if(dy<=0 || sc.scrollTop>0){ if(EM_PULL.d){ EM_PULL.d=0; emPullShow(0); } return; }
+  EM_PULL.d=dy*0.5;
+  if(e.cancelable) e.preventDefault();
+  emPullShow(EM_PULL.d);
+}, {passive:false});
+document.addEventListener('touchend', ()=>{
+  if(EM_PULL.y0==null) return;
+  const go=EM_PULL.d>=EM_PULL_AT; EM_PULL.y0=null; EM_PULL.d=0;
+  const el=document.querySelector('#emailModal .emPull');
+  if(!go){ if(el){ el.style.transition='transform .2s, opacity .2s'; el.style.opacity='0'; el.style.transform='translate(-50%,-46px)'; setTimeout(()=>el.remove(),220); } return; }
+  emPullRefresh();
+});
+async function emPullRefresh(){
+  if(EM_PULL.busy) return;
+  EM_PULL.busy=true;
+  const el=emPullEl(); if(el){ el.classList.add('spin'); el.style.opacity='1'; el.style.transform='translate(-50%, 24px)'; }
+  try{
+    if(EM.thread && EM.thread.id) await emOpenThread(EM.thread.id, true);
+    else await emLoad(false, true);
+  }finally{
+    EM_PULL.busy=false;
+    const e2=document.querySelector('#emailModal .emPull'); if(e2) e2.remove();
+  }
+}
+
 /* ---- a conversation ---- */
-async function emOpenThread(id){
+async function emOpenThread(id, quiet){
   if(!gmailSignedIn()){ gmailConnect(()=>emOpenThread(id)); return; }
-  EM.thread={id, loading:true, messages:[]}; EM.open={}; EM.full={}; EM.menu=false; EM.quickText=''; EM.scrollTop=true; renderEmail();
+  if(!quiet){ EM.thread={id, loading:true, messages:[]}; EM.open={}; EM.full={}; EM.menu=false; EM.quickText=''; EM.scrollTop=true; renderEmail(); }
   try{
     const th=await gapi(`threads/${id}?format=full`);
     const msgs=(th.messages||[]).map(m=>{ const p=emParts(m.payload); return {id:m.id, threadId:m.threadId, labels:m.labelIds||[], from:hdr(m,'From'), to:hdr(m,'To'), cc:hdr(m,'Cc'), subject:hdr(m,'Subject'), date:hdr(m,'Date'), ms:Number(m.internalDate)||0, msgId:hdr(m,'Message-ID')||hdr(m,'Message-Id'), refs:hdr(m,'References'), snippet:emDecodeEntities(m.snippet||''), text:p.text, html:p.html, files:p.files, inline:p.inline}; });
